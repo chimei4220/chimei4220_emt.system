@@ -94,6 +94,8 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .tm-copy{font-size:.76rem;color:#94a3b8;text-decoration:none;}
 .tm-copy:hover{color:var(--ac);}
 #panel-tutoring .card{overflow:hidden;}
+#panel-progress .card{overflow:hidden;}
+#pgBody td{vertical-align:middle;}
 .tm-cross{font-size:.84rem;}
 .tm-chart{display:flex;align-items:flex-end;gap:6px;height:190px;}
 .tm-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;}
@@ -343,6 +345,7 @@ a{color:var(--ac-dk);}
         <li><a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a></li>
       </ul>
     </div>
+    <a class="sb-link" data-panel="progress" onclick="showPanel('progress',this)"><i class="bi bi-list-check"></i>導入進度</a>
     <a class="sb-link" data-panel="changelog" onclick="showPanel('changelog',this)"><i class="bi bi-clock-history"></i>更新日誌</a>
   </nav>
   <div class="tb-right">
@@ -366,6 +369,7 @@ a{color:var(--ac-dk);}
     <div class="mnav-sec">統計分析</div>
     <a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a>
     <div class="mnav-sec">系統</div>
+    <a class="sb-link" data-panel="progress" onclick="showPanel('progress',this)"><i class="bi bi-list-check"></i>導入進度</a>
     <a class="sb-link" data-panel="changelog" onclick="showPanel('changelog',this)"><i class="bi bi-clock-history"></i>更新日誌</a>
   </div>
   <div class="mnav-foot">
@@ -824,6 +828,85 @@ a{color:var(--ac-dk);}
 </div>
 
 
+<!-- 導入進度 -->
+<div id="panel-progress" class="panel">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="pg-title">
+      <div class="pg-icon"><i class="bi bi-list-check"></i></div>
+      <div><h5>導入進度</h5><div class="pg-sub">教材組各項管理與統計功能導入系統的進度</div></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <select class="form-select form-select-sm" id="pgCatFilter" style="width:auto" onchange="renderProgress()"></select>
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadProgress()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
+      <button class="btn btn-primary btn-sm" onclick="openPgModal()"><i class="bi bi-plus-lg me-1"></i>新增項目</button>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card"><div class="card-bd" style="padding:12px 14px"><div class="nl-stat">全部項目</div><div class="nl-num" id="pgStAll">—</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-bd" style="padding:12px 14px"><div class="nl-stat">已上線</div><div class="nl-num" id="pgStDone" style="color:#2563eb">—</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-bd" style="padding:12px 14px"><div class="nl-stat">進行中<span style="color:#cbd5e1">（規劃／開發／測試）</span></div><div class="nl-num" id="pgStDoing" style="color:#d97706">—</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-bd" style="padding:12px 14px"><div class="nl-stat">舊資料已封存</div><div class="nl-num" id="pgStArch" style="color:var(--ac)">—</div></div></div></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-hd"><span><i class="bi bi-list-check me-2" style="color:var(--ac)"></i>項目清單 <span id="pgCount" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span></div>
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered mb-0" style="font-size:.84rem;min-width:1100px">
+        <thead><tr>
+          <th style="width:170px;text-align:center">項目名稱</th>
+          <th style="width:100px;text-align:center">分類</th>
+          <th style="width:90px;text-align:center">狀態</th>
+          <th style="width:170px;text-align:center">導入進度</th>
+          <th style="width:100px;text-align:center">開始年月</th>
+          <th style="width:80px;text-align:center">舊資料封存</th>
+          <th style="width:90px;text-align:center">封存年月</th>
+          <th style="width:110px;text-align:center">舊資料最後一筆</th>
+          <th style="text-align:center">舊資料存放位置</th>
+          <th style="width:40px;text-align:center">備</th>
+          <th style="width:52px;text-align:center">操作</th>
+        </tr></thead>
+        <tbody id="pgBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 導入進度 Modal -->
+<div class="modal fade" id="pgModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="pgModalTitle">新增項目</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div class="row g-3">
+          <div class="col-md-8"><label class="form-label fw-semibold">項目名稱</label><input type="text" class="form-control form-control-sm" id="pgFName" placeholder="例如：教具借用管理"></div>
+          <div class="col-md-4"><label class="form-label fw-semibold">分類</label><input type="text" class="form-control form-control-sm" id="pgFCat" list="pgCatList" autocomplete="off" placeholder="例如：行政管理"><datalist id="pgCatList"></datalist></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">狀態</label><select class="form-select form-select-sm" id="pgFStatus" onchange="pgStatusChanged()"></select></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">導入進度</label>
+            <div class="input-group input-group-sm"><input type="number" class="form-control" id="pgFPct" min="0" max="100" step="5"><span class="input-group-text">%</span></div></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">開始年月</label><input type="month" class="form-control form-control-sm" id="pgFYear"></div>
+          <div class="col-12"><hr class="my-1" style="border-color:#f1f5f9;opacity:1"><div style="font-size:.78rem;color:#94a3b8;font-weight:600">舊資料</div></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">舊資料封存</label>
+            <select class="form-select form-select-sm" id="pgFArch"><option value="否">否</option><option value="是">是</option></select></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">封存年月</label><input type="month" class="form-control form-control-sm" id="pgFArchYM"></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">舊資料最後一筆</label><input type="date" class="form-control form-control-sm" id="pgFLast"></div>
+          <div class="col-12"><label class="form-label fw-semibold">舊資料存放位置</label><input type="text" class="form-control form-control-sm" id="pgFLoc" placeholder="檔名、資料夾，或貼上雲端連結"></div>
+          <div class="col-12"><label class="form-label fw-semibold">備註</label><textarea class="form-control form-control-sm" id="pgFNote" rows="2" placeholder="選填"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm me-auto" id="pgDelBtn" onclick="deletePgNow()"><i class="bi bi-trash me-1"></i>刪除</button>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="savePgNow()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <!-- 更新日誌 -->
 <div id="panel-changelog" class="panel">
   <div class="pg-head">
@@ -1177,6 +1260,7 @@ function showPanel(name,el){
   if(name==='changelog') loadChangelog();
   if(name==='newsletter') loadNewsletter();
   if(name==='tutoring') loadTutoring();
+  if(name==='progress') loadProgress();
 }
 
 // Loading / Toast
@@ -2821,6 +2905,115 @@ function exportTutoringExcel(){
   XLSX.utils.book_append_sheet(wb, s2, '類別x職類');
   XLSX.utils.book_append_sheet(wb, s3, '紀錄明細');
   XLSX.writeFile(wb, '輔導教材統計_' + tmROC(y) + '年.xlsx');
+}
+
+// ══════════════════════════════════════════════
+//  系統 ─ 導入進度
+// ══════════════════════════════════════════════
+let pgItems = [], pgStatuses = ['未開始', '規劃中', '開發中', '測試中', '已上線'], _pgEditId = null;
+const PG_STATUS_STYLE = { '未開始':'#f1f5f9:#64748b', '規劃中':'#ede9fe:#6d28d9', '開發中':'#fef9c3:#854d0e', '測試中':'#ffedd5:#c2410c', '已上線':'#dbeafe:#1d4ed8' };
+const PG_STATUS_PCT   = { '未開始':0, '規劃中':10, '開發中':40, '測試中':80, '已上線':100 };
+
+function pgBadge(text, style){ const [bg, col] = (style || '#f1f5f9:#64748b').split(':'); return `<span style="background:${bg};color:${col};padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:600;white-space:nowrap">${escapeHtml(text)}</span>`; }
+function pgYMText(ym){ if(!ym) return '<span style="color:#cbd5e1">—</span>'; const [y, m] = ym.split('-'); return m ? y + '年' + Number(m) + '月' : y + '年'; }
+function pgSlash(d){ return d ? d.replace(/-/g, '/') : '<span style="color:#cbd5e1">—</span>'; }
+
+async function loadProgress(){
+  if(!getToken()) return;
+  showLoad('讀取導入進度...');
+  try{
+    const data = await fetchJson(API + '?action=queryProgress&token=' + encodeURIComponent(getToken()));
+    if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
+    pgItems = data.items || []; pgStatuses = data.statuses || pgStatuses;
+    const sel = document.getElementById('pgCatFilter'), keep = sel.value;
+    const cats = [...new Set(pgItems.map(i => i.分類).filter(Boolean))];
+    sel.innerHTML = '<option value="">全部分類</option>' + cats.map(c => `<option ${c === keep ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+    renderProgress();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+function renderProgress(){
+  const cat = document.getElementById('pgCatFilter').value;
+  const list = pgItems.filter(i => !cat || i.分類 === cat);
+  document.getElementById('pgStAll').textContent   = list.length;
+  document.getElementById('pgStDone').textContent  = list.filter(i => i.狀態 === '已上線').length;
+  document.getElementById('pgStDoing').textContent = list.filter(i => ['規劃中', '開發中', '測試中'].includes(i.狀態)).length;
+  document.getElementById('pgStArch').textContent  = list.filter(i => i.舊資料封存 === '是').length;
+  document.getElementById('pgCount').textContent = '（共 ' + list.length + ' 項）';
+  document.getElementById('pgBody').innerHTML = list.length ? list.map(i => {
+    const barCol = i.進度 >= 100 ? '#2563eb' : 'var(--ac)';
+    const loc = i.舊資料存放位置;
+    const locHtml = !loc ? '<span style="color:#cbd5e1">—</span>'
+      : /^https?:\/\//i.test(loc) ? `<a href="${escapeHtml(loc)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>開啟連結</a>`
+      : `<span title="${escapeHtml(loc)}">${escapeHtml(loc)}</span>`;
+    return `<tr>
+      <td style="font-weight:600;text-align:center">${escapeHtml(i.項目名稱)}</td>
+      <td style="text-align:center">${i.分類 ? pgBadge(i.分類, '#FBF1F1:#9E4F4E') : ''}</td>
+      <td style="text-align:center">${pgBadge(i.狀態, PG_STATUS_STYLE[i.狀態])}</td>
+      <td><div class="d-flex align-items-center gap-2"><div class="nl-prog flex-grow-1" style="height:8px"><div style="width:${i.進度}%;background:${barCol}"></div></div><span style="font-size:.76rem;color:#475569;min-width:34px;text-align:right">${i.進度}%</span></div></td>
+      <td style="text-align:center;white-space:nowrap">${pgYMText(i.開始年月)}</td>
+      <td style="text-align:center">${i.舊資料封存 === '是' ? pgBadge('是', '#dbeafe:#1d4ed8') : pgBadge('否', '#f1f5f9:#94a3b8')}</td>
+      <td style="text-align:center">${pgSlash(i.封存年月)}</td>
+      <td style="text-align:center">${pgSlash(i.舊資料最後一筆)}</td>
+      <td style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px">${locHtml}</td>
+      <td style="text-align:center">${i.備註 ? `<span class="nl-note" title="${escapeHtml(i.備註)}" onclick="toast('備註', pgItems.find(x=>x.ID==='${i.ID}').備註, 'info')">備</span>` : ''}</td>
+      <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openPgModal('${i.ID}')" title="編輯"><i class="bi bi-pencil"></i></button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="11" class="text-center text-muted py-4">還沒有項目，按右上角「新增項目」開始</td></tr>';
+}
+
+function openPgModal(id){
+  const i = id ? pgItems.find(x => x.ID === id) : null;
+  _pgEditId = i ? i.ID : null;
+  document.getElementById('pgModalTitle').textContent = i ? '編輯「' + i.項目名稱 + '」' : '新增項目';
+  document.getElementById('pgFName').value = i ? i.項目名稱 : '';
+  document.getElementById('pgFCat').value  = i ? i.分類 : '';
+  document.getElementById('pgCatList').innerHTML = [...new Set(pgItems.map(x => x.分類).filter(Boolean))].map(c => `<option value="${escapeHtml(c)}">`).join('');
+  document.getElementById('pgFStatus').innerHTML = pgStatuses.map(s => `<option ${s === (i ? i.狀態 : '未開始') ? 'selected' : ''}>${s}</option>`).join('');
+  document.getElementById('pgFPct').value  = i ? i.進度 : 0;
+  document.getElementById('pgFYear').value = i ? (/^\d{4}-\d{2}$/.test(i.開始年月) ? i.開始年月 : '') : twToday().slice(0, 7);
+  document.getElementById('pgFArch').value = i ? i.舊資料封存 : '否';
+  document.getElementById('pgFArchYM').value = i ? i.封存年月 : '';
+  document.getElementById('pgFLast').value = i ? i.舊資料最後一筆 : '';
+  document.getElementById('pgFLoc').value  = i ? i.舊資料存放位置 : '';
+  document.getElementById('pgFNote').value = i ? i.備註 : '';
+  document.getElementById('pgDelBtn').style.display = i ? '' : 'none';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('pgModal')).show();
+}
+// 換狀態時，自動帶入建議的百分比（之後仍可自己改）
+function pgStatusChanged(){ const s = document.getElementById('pgFStatus').value; if (s in PG_STATUS_PCT) document.getElementById('pgFPct').value = PG_STATUS_PCT[s]; }
+
+async function savePgNow(){
+  const data = { ID:_pgEditId || '', '項目名稱': document.getElementById('pgFName').value.trim(), '分類': document.getElementById('pgFCat').value.trim(),
+    '狀態': document.getElementById('pgFStatus').value, '進度': Number(document.getElementById('pgFPct').value) || 0,
+    '開始年月': document.getElementById('pgFYear').value.trim(), '舊資料封存': document.getElementById('pgFArch').value,
+    '封存年月': document.getElementById('pgFArchYM').value, '舊資料最後一筆': document.getElementById('pgFLast').value,
+    '舊資料存放位置': document.getElementById('pgFLoc').value.trim(), '備註': document.getElementById('pgFNote').value.trim() };
+  if(!data.項目名稱){ toast('請填寫項目名稱', '', 'danger'); return; }
+  if(data.進度 < 0 || data.進度 > 100){ toast('進度要在 0～100 之間', '', 'danger'); return; }
+  showLoad('儲存中...');
+  try{
+    const r = await nlPost({ action:'saveProgItem', data });
+    if(!r.success){ toast('儲存失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('pgModal')).hide();
+    toast('儲存成功', r.message, 'success');
+    await loadProgress();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+async function deletePgNow(){
+  if(!_pgEditId || !confirm('確定要刪除這個項目嗎？')) return;
+  showLoad('刪除中...');
+  try{
+    const r = await nlPost({ action:'deleteProgItem', id:_pgEditId });
+    if(!r.success){ toast('刪除失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('pgModal')).hide();
+    toast('已刪除', '', 'success');
+    await loadProgress();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
 }
 </script>
 </body>
