@@ -84,9 +84,26 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .nl-bar>div{height:100%;background:#d99a99;}
 #panel-newsletter .card{overflow:hidden;}  /* 讓表格底部也跟著卡片圓角 */
 #nlHistBody tr{cursor:pointer;}
-.nl-note{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;font-size:.66rem;font-weight:700;cursor:pointer;}
+.nl-note{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;vertical-align:middle;border-radius:50%;background:#ef4444;color:#fff;font-size:.68rem;font-weight:700;cursor:pointer;}
+#nlRecBody td,#nlRecFoot td{vertical-align:middle;border:1px solid #dee2e6;}
+#nlRecBody td:nth-child(6),#nlRecBody td:nth-child(7){padding-left:4px;padding-right:4px;}
 .nl-edit{padding:1px 7px!important;font-size:.72rem!important;line-height:1.4;border-radius:5px;}
 #nlHistBody tr.sel td{background:var(--ac-lt)!important;}
+/* 輔導教材 */
+.tm-report{border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);background:#fff;}
+.tm-copy{font-size:.76rem;color:#94a3b8;text-decoration:none;}
+.tm-copy:hover{color:var(--ac);}
+#panel-tutoring .card{overflow:hidden;}
+.tm-cross{font-size:.84rem;}
+.tm-chart{display:flex;align-items:flex-end;gap:6px;height:190px;}
+.tm-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;}
+.tm-bar{width:70%;min-height:2px;background:#e8c4c3;border-radius:5px 5px 0 0;transition:height .3s;}
+.tm-col.on .tm-bar{background:var(--ac);}
+.tm-col:hover .tm-bar{background:#d99a99;}
+.tm-n{font-size:.75rem;color:#475569;font-weight:600;min-height:1.1em;margin-bottom:2px;}
+.tm-m{font-size:.72rem;color:#94a3b8;margin-top:4px;}
+.tm-col.on .tm-m{color:var(--ac);font-weight:700;}
+.tm-edit{padding:1px 7px!important;font-size:.72rem!important;line-height:1.4;border-radius:5px;}
 /* Main */
 .main{flex:1;overflow-y:auto;padding:22px 26px;}
 .panel{display:none;}.panel.active{display:block;}
@@ -320,6 +337,12 @@ a{color:var(--ac-dk);}
         <li><a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a></li>
       </ul>
     </div>
+    <div class="nav-group dropdown">
+      <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-graph-up"></i>統計分析<i class="bi bi-chevron-down dd-caret"></i></a>
+      <ul class="dropdown-menu">
+        <li><a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a></li>
+      </ul>
+    </div>
     <a class="sb-link" data-panel="changelog" onclick="showPanel('changelog',this)"><i class="bi bi-clock-history"></i>更新日誌</a>
   </nav>
   <div class="tb-right">
@@ -340,6 +363,8 @@ a{color:var(--ac-dk);}
     <a class="sb-link active" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
     <div class="mnav-sec">行政管理</div>
     <a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a>
+    <div class="mnav-sec">統計分析</div>
+    <a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a>
     <div class="mnav-sec">系統</div>
     <a class="sb-link" data-panel="changelog" onclick="showPanel('changelog',this)"><i class="bi bi-clock-history"></i>更新日誌</a>
   </div>
@@ -686,6 +711,113 @@ a{color:var(--ac-dk);}
       <div class="modal-footer">
         <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
         <button class="btn btn-primary btn-sm" onclick="saveNlLocsNow()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 輔導教材 -->
+<div id="panel-tutoring" class="panel">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="pg-title">
+      <div class="pg-icon"><i class="bi bi-bar-chart-line"></i></div>
+      <div><h5>輔導教材</h5><div class="pg-sub">輔導教材製作件數統計</div></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <select class="form-select form-select-sm" id="tmYear" style="width:auto" onchange="renderTutoring()"></select>
+      <select class="form-select form-select-sm" id="tmMonth" style="width:auto" onchange="renderTutoring()"></select>
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadTutoring()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
+      <button class="btn btn-outline-success btn-sm" onclick="exportTutoringExcel()"><i class="bi bi-file-earmark-excel me-1"></i>匯出 Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openTmModal()"><i class="bi bi-plus-lg me-1"></i>新增紀錄</button>
+    </div>
+  </div>
+
+  <!-- 兩張報表 -->
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-xl-6">
+      <div class="tm-report tm-month" id="tmRepMonth"></div>
+      <div class="text-end mt-1"><button class="btn btn-link btn-sm p-0 tm-copy" onclick="copyTmReport('tmRepMonth')"><i class="bi bi-clipboard me-1"></i>複製表格</button></div>
+    </div>
+    <div class="col-12 col-xl-6">
+      <div class="tm-report tm-year" id="tmRepYear"></div>
+      <div class="text-end mt-1"><button class="btn btn-link btn-sm p-0 tm-copy" onclick="copyTmReport('tmRepYear')"><i class="bi bi-clipboard me-1"></i>複製表格</button></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <!-- 類別 × 職類 -->
+    <div class="col-12 col-xl-6">
+      <div class="card h-100">
+        <div class="card-hd">
+          <span><i class="bi bi-grid-3x3 me-2" style="color:var(--ac)"></i>類別 × 職類</span>
+          <div class="btn-group btn-group-sm" role="group">
+            <input type="radio" class="btn-check" name="tmCrossMode" id="tmCrossM" value="m" checked onchange="renderTutoring()"><label class="btn btn-outline-secondary" for="tmCrossM">當月</label>
+            <input type="radio" class="btn-check" name="tmCrossMode" id="tmCrossY" value="y" onchange="renderTutoring()"><label class="btn btn-outline-secondary" for="tmCrossY">年度累計</label>
+          </div>
+        </div>
+        <div class="table-responsive"><table class="table table-bordered mb-0 tm-cross" id="tmCross"></table></div>
+      </div>
+    </div>
+    <!-- 每月件數 -->
+    <div class="col-12 col-xl-6">
+      <div class="card h-100">
+        <div class="card-hd"><span><i class="bi bi-bar-chart me-2" style="color:var(--ac)"></i>每月件數</span><span id="tmChartYear" style="font-size:.78rem;color:#94a3b8"></span></div>
+        <div class="card-bd"><div class="tm-chart" id="tmChart"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 紀錄明細 -->
+  <div class="card mb-3">
+    <div class="card-hd flex-wrap gap-2">
+      <span><i class="bi bi-list-ul me-2" style="color:var(--ac)"></i>紀錄明細 <span id="tmListCount" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span>
+      <div class="d-flex gap-2 align-items-center">
+        <input type="text" class="form-control form-control-sm" id="tmSearch" placeholder="搜尋單位、姓名..." style="width:180px" oninput="renderTmList()">
+        <select class="form-select form-select-sm" id="tmListMode" style="width:auto" onchange="renderTmList()">
+          <option value="m">當月</option><option value="y">全年</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered mb-0" style="font-size:.84rem;table-layout:fixed;min-width:720px">
+        <thead><tr>
+          <th style="width:13%;text-align:center">日期</th>
+          <th style="width:13%;text-align:center">類別</th>
+          <th style="width:30%">單位</th>
+          <th style="width:10%;text-align:center">職類</th>
+          <th style="width:14%;text-align:center">姓名</th>
+          <th style="width:14%;text-align:center">教學者</th>
+          <th style="width:6%;text-align:center">操作</th>
+        </tr></thead>
+        <tbody id="tmListBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 輔導教材 Modal -->
+<div class="modal fade" id="tmModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="tmModalTitle">新增輔導教材紀錄</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label fw-semibold">日期</label><input type="date" class="form-control form-control-sm" id="tmFDate"></div>
+          <div class="col-6"><label class="form-label fw-semibold">類別</label><select class="form-select form-select-sm" id="tmFCat"></select></div>
+          <div class="col-12"><label class="form-label fw-semibold">單位</label><input type="text" class="form-control form-control-sm" id="tmFUnit" list="tmUnitList" placeholder="例如：護理部" autocomplete="off" oninput="tmSuggest(this,'單位','tmUnitList')"><datalist id="tmUnitList"></datalist></div>
+          <div class="col-6"><label class="form-label fw-semibold">職類</label><select class="form-select form-select-sm" id="tmFJob"></select></div>
+          <div class="col-6"><label class="form-label fw-semibold">姓名</label><input type="text" class="form-control form-control-sm" id="tmFName" list="tmNameList" autocomplete="off" oninput="tmSuggest(this,'姓名','tmNameList')"><datalist id="tmNameList"></datalist></div>
+          <div class="col-6"><label class="form-label fw-semibold">教學者</label><select class="form-select form-select-sm" id="tmFBy"></select></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm me-auto" id="tmDelBtn" onclick="deleteTmNow()"><i class="bi bi-trash me-1"></i>刪除</button>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="saveTmNow()">儲存</button>
       </div>
     </div>
   </div>
@@ -1044,6 +1176,7 @@ function showPanel(name,el){
   if(name==='assets'&&!allAssets.length) loadAssets();
   if(name==='changelog') loadChangelog();
   if(name==='newsletter') loadNewsletter();
+  if(name==='tutoring') loadTutoring();
 }
 
 // Loading / Toast
@@ -1251,7 +1384,7 @@ function renderGroupView() {
     <td style="text-align:center;vertical-align:top">${tagBadge(r['財產標籤'])}</td>
     <td style="font-size:.85rem;color:#475569;word-break:break-all;vertical-align:top">${r['備註']||''}</td>
     <td style="vertical-align:top">${noteBadge(r['註記'])}</td>
-    <td style="vertical-align:top"><button class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
+    <td style="vertical-align:top;text-align:center"><button class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
   </tr>`;
 
   const partRow = r => `<tr style="background:#fffdf5">
@@ -1267,7 +1400,7 @@ function renderGroupView() {
     <td style="text-align:center;vertical-align:top">${tagBadge(r['財產標籤'])}</td>
     <td style="font-size:.84rem;color:#78716c;word-break:break-all;vertical-align:top">${r['備註']||''}</td>
     <td style="vertical-align:top">${noteBadge(r['註記'])}</td>
-    <td style="vertical-align:top"><button class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
+    <td style="vertical-align:top;text-align:center"><button class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
   </tr>`;
 
   let html = '';
@@ -1371,7 +1504,7 @@ function renderGroupView() {
               <td style="font-size:.82rem;vertical-align:top;white-space:nowrap">${r['取得日期']||'—'}</td>
               <td style="text-align:center;vertical-align:top">${tagBadge(r['財產標籤'])}</td>
               <td style="font-size:.78rem;color:#475569;word-break:break-all;vertical-align:top">${r['備註']||''}</td>
-              <td style="vertical-align:top"><button class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
+              <td style="vertical-align:top;text-align:center"><button class="btn btn-xs btn-outline-secondary" style="font-size:.7rem;padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
             </tr>`).join('')}
           </tbody>
         </table>
@@ -1503,7 +1636,7 @@ function renderListView() {
       <td style="white-space:nowrap;text-align:center">${fmtROC(r['取得日期'])}</td>
       <td style="text-align:center">${tagBadge2(r['財產標籤'])}</td>
       <td style="text-align:center">${noteBadge(r['註記'])}</td>
-      <td><button class="btn btn-xs btn-outline-secondary" style="padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
+      <td style="text-align:center;vertical-align:middle"><button class="btn btn-xs btn-outline-secondary" style="padding:1px 6px" onclick="openAssetModal(${r._rowIndex})"><i class="bi bi-pencil"></i></button></td>
     </tr>`;
   }).join('');
 }
@@ -2269,7 +2402,8 @@ function renderNewsletter(){
       <td colspan="2" style="text-align:right">合計</td>
       <td style="text-align:right">${st.out.toLocaleString()}</td>
       <td style="text-align:right">${nlBundle(st.out, per)}</td>
-      <td colspan="3" style="font-weight:400;color:#64748b;font-size:.78rem">${locTxt}</td></tr>` : '';
+      <td colspan="3"></td></tr>
+    <tr style="background:#fafafa"><td colspan="7" style="color:#64748b;font-size:.78rem;text-align:right">各地點：${locTxt}</td></tr>` : '';
 
   // 各期總覽
   const maxIn = Math.max(1, ...nlIssues.map(i => Math.max(i.進貨本數, nlStats(i).out)));
@@ -2472,6 +2606,221 @@ function exportNewsletterExcel(){
   XLSX.utils.book_append_sheet(wb, ws1, '各期總覽');
   XLSX.utils.book_append_sheet(wb, ws2, '補貨明細');
   XLSX.writeFile(wb, '奇美醫訊補貨紀錄_' + twToday() + '.xlsx');
+}
+
+// ══════════════════════════════════════════════
+//  統計分析 ─ 輔導教材
+// ══════════════════════════════════════════════
+let tmRecords = [], tmOpts = { 類別:[], 職類:[], 教學者:[] }, tmLoaded = false, _tmEditId = null;
+
+function tmROC(y){ return Number(y) - 1911; }
+function tmSelYM(){ return { y: Number(document.getElementById('tmYear').value), m: Number(document.getElementById('tmMonth').value) }; }
+function tmInMonth(r, y, m){ return r.日期.slice(0, 7) === y + '-' + String(m).padStart(2, '0'); }
+function tmInYearTo(r, y, m){ return r.日期.slice(0, 4) === String(y) && Number(r.日期.slice(5, 7)) <= m; }
+function tmCount(list, key){ const c = {}; list.forEach(r => c[r[key]] = (c[r[key]] || 0) + 1); return c; }
+// 百分比取整數，並用「最大餘數法」調整成加總剛好 100%
+function tmPercents(counts){
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (!total) return counts.map(() => 0);
+  const raw = counts.map(c => c * 100 / total);
+  const out = raw.map(Math.floor);
+  let rest = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => ({ i, f: v - Math.floor(v) })).sort((a, b) => b.f - a.f).forEach(x => { if (rest > 0 && counts[x.i] > 0) { out[x.i]++; rest--; } });
+  return out;
+}
+
+async function loadTutoring(){
+  if(!getToken()) return;
+  showLoad('讀取輔導教材...');
+  try{
+    const data = await fetchJson(API + '?action=queryTutoring&token=' + encodeURIComponent(getToken()));
+    if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
+    tmRecords = data.records || []; tmOpts = data.options || tmOpts;
+    tmBuildYearMonth();
+    renderTutoring();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+function tmBuildYearMonth(){
+  const ySel = document.getElementById('tmYear'), mSel = document.getElementById('tmMonth');
+  const today = twToday(); const cy = Number(today.slice(0, 4)), cm = Number(today.slice(5, 7));
+  const keepY = tmLoaded ? Number(ySel.value) : cy, keepM = tmLoaded ? Number(mSel.value) : cm;
+  const years = [...new Set([cy, ...tmRecords.map(r => Number(r.日期.slice(0, 4))).filter(Boolean)])].sort((a, b) => b - a);
+  ySel.innerHTML = years.map(y => `<option value="${y}" ${y === keepY ? 'selected' : ''}>${tmROC(y)} 年</option>`).join('');
+  mSel.innerHTML = Array.from({ length:12 }, (_, i) => i + 1).map(m => `<option value="${m}" ${m === keepM ? 'selected' : ''}>${m} 月</option>`).join('');
+  tmLoaded = true;
+}
+
+// 報表（全部用行內樣式，複製貼到簡報時顏色才會跟著過去）
+function tmReportHtml(title, period, list, theme){
+  const cats = tmOpts.類別; const c = tmCount(list, '類別');
+  const counts = cats.map(k => c[k] || 0); const pct = tmPercents(counts);
+  const bd = 'border:2px solid #fff;padding:12px 8px;text-align:center;';
+  const lb = `${bd}background:${theme.lb};color:#334155;width:16%;`;
+  const td = `${bd}background:${theme.td};color:#1e293b;`;
+  return `<table style="width:100%;border-collapse:collapse;font-size:.9rem;font-family:inherit">
+    <tr><th colspan="${cats.length + 1}" style="${bd}background:${theme.hd};color:#fff;font-size:1.05rem;font-weight:700;padding:13px">${title}</th></tr>
+    <tr><td style="${lb}">月份</td><td colspan="${cats.length}" style="${td}font-size:1rem">${period}</td></tr>
+    <tr><td style="${lb}">總件數</td><td colspan="${cats.length}" style="${td}font-size:1.05rem;font-weight:700">${list.length}</td></tr>
+    <tr><td style="${lb}">類別</td>${cats.map(k => `<td style="${lb}width:auto;font-size:.82rem">${escapeHtml(k)}</td>`).join('')}</tr>
+    <tr><td style="${lb}">件數</td>${counts.map(n => `<td style="${td}">${n}</td>`).join('')}</tr>
+    <tr><td style="${lb}">百分比</td>${pct.map(p => `<td style="${td}">${p}%</td>`).join('')}</tr>
+  </table>`;
+}
+
+function renderTutoring(){
+  const { y, m } = tmSelYM(); if(!y) return;
+  const monthList = tmRecords.filter(r => tmInMonth(r, y, m));
+  const yearList  = tmRecords.filter(r => tmInYearTo(r, y, m));
+  document.getElementById('tmRepMonth').innerHTML = tmReportHtml('輔導教材製作', tmROC(y) + '年' + m + '月', monthList, { hd:'#4BACC6', lb:'#D3E9F0', td:'#EAF4F8' });
+  document.getElementById('tmRepYear').innerHTML  = tmReportHtml('輔導教材製作年度統計', tmROC(y) + '年' + (m === 1 ? '1月' : '1-' + m + '月'), yearList, { hd:'#4F81BD', lb:'#D3DCEC', td:'#EAEFF7' });
+
+  // 類別 × 職類
+  const crossY = document.getElementById('tmCrossY').checked;
+  const cl = crossY ? yearList : monthList;
+  const jobs = tmOpts.職類, cats = tmOpts.類別;
+  const cell = (cat, job) => cl.filter(r => (!cat || r.類別 === cat) && (!job || r.職類 === job)).length;
+  const num = n => n ? n : '<span style="color:#cbd5e1">0</span>';
+  document.getElementById('tmCross').innerHTML = `<thead><tr><th style="text-align:center">類別 ＼ 職類</th>${jobs.map(j => `<th style="text-align:center">${escapeHtml(j)}</th>`).join('')}<th style="text-align:center;background:#f1f5f9">合計</th></tr></thead>
+    <tbody>${cats.map(c => `<tr><td style="text-align:center;font-weight:600">${escapeHtml(c)}</td>${jobs.map(j => `<td style="text-align:center">${num(cell(c, j))}</td>`).join('')}<td style="text-align:center;font-weight:600;background:#f8fafc">${cell(c, null)}</td></tr>`).join('')}
+    <tr style="background:#f8fafc;font-weight:600"><td style="text-align:center">合計</td>${jobs.map(j => `<td style="text-align:center">${cell(null, j)}</td>`).join('')}<td style="text-align:center;color:var(--ac)">${cl.length}</td></tr></tbody>`;
+
+  // 每月件數長條圖
+  document.getElementById('tmChartYear').textContent = tmROC(y) + ' 年';
+  const per = Array.from({ length:12 }, (_, i) => tmRecords.filter(r => tmInMonth(r, y, i + 1)).length);
+  const max = Math.max(1, ...per);
+  document.getElementById('tmChart').innerHTML = per.map((n, i) => `<div class="tm-col ${i + 1 === m ? 'on' : ''}" onclick="document.getElementById('tmMonth').value=${i + 1};renderTutoring()" title="${i + 1} 月：${n} 件">
+      <div class="tm-n">${n || ''}</div><div class="tm-bar" style="height:${Math.round(n / max * 100)}%"></div><div class="tm-m">${i + 1}月</div></div>`).join('');
+
+  renderTmList();
+}
+
+function renderTmList(){
+  const { y, m } = tmSelYM(); if(!y) return;
+  const mode = document.getElementById('tmListMode').value;
+  const kw = document.getElementById('tmSearch').value.trim().toLowerCase();
+  let list = tmRecords.filter(r => mode === 'y' ? r.日期.slice(0, 4) === String(y) : tmInMonth(r, y, m));
+  if (kw) list = list.filter(r => [r.單位, r.姓名, r.類別, r.職類, r.教學者].join(' ').toLowerCase().includes(kw));
+  document.getElementById('tmListCount').textContent = '（' + (mode === 'y' ? tmROC(y) + ' 年' : tmROC(y) + ' 年 ' + m + ' 月') + '，共 ' + list.length + ' 筆）';
+  document.getElementById('tmListBody').innerHTML = list.length ? list.map(r => `<tr>
+      <td style="text-align:center">${escapeHtml(r.日期)}</td>
+      <td style="text-align:center">${escapeHtml(r.類別)}</td>
+      <td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(r.單位)}">${escapeHtml(r.單位)}</td>
+      <td style="text-align:center">${escapeHtml(r.職類)}</td>
+      <td style="text-align:center">${escapeHtml(r.姓名)}</td>
+      <td style="text-align:center">${escapeHtml(r.教學者)}</td>
+      <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openTmModal('${r.ID}')" title="編輯"><i class="bi bi-pencil"></i></button></td>
+    </tr>`).join('')
+    : '<tr><td colspan="7" class="text-center text-muted py-4">' + (kw ? '找不到符合的紀錄' : '這段期間還沒有紀錄') + '</td></tr>';
+}
+
+function openTmModal(id){
+  const r = id ? tmRecords.find(x => x.ID === id) : null;
+  _tmEditId = r ? r.ID : null;
+  const opt = (k, v) => tmOpts[k].map(o => `<option ${o === v ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
+  const me = sessionStorage.getItem('jczLoginName') || '';
+  document.getElementById('tmModalTitle').textContent = r ? '編輯輔導教材紀錄' : '新增輔導教材紀錄';
+  document.getElementById('tmFDate').value = r ? r.日期 : twToday();
+  document.getElementById('tmFCat').innerHTML = '<option value="">請選擇</option>' + opt('類別', r && r.類別);
+  document.getElementById('tmFJob').innerHTML = '<option value="">請選擇</option>' + opt('職類', r && r.職類);
+  document.getElementById('tmFBy').innerHTML  = '<option value="">請選擇</option>' + opt('教學者', r ? r.教學者 : me);
+  document.getElementById('tmFUnit').value = r ? r.單位 : '';
+  document.getElementById('tmFName').value = r ? r.姓名 : '';
+  document.getElementById('tmUnitList').innerHTML = '';
+  document.getElementById('tmNameList').innerHTML = '';
+  document.getElementById('tmDelBtn').style.display = r ? '' : 'none';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('tmModal')).show();
+}
+// 單位、姓名：空白時不跳清單，打了字才列出符合的建議
+function tmSuggest(input, key, listId){
+  const v = input.value.trim().toLowerCase();
+  const list = document.getElementById(listId);
+  if (!v) { list.innerHTML = ''; return; }
+  const hits = [...new Set(tmRecords.map(x => x[key]).filter(Boolean))].filter(x => x.toLowerCase().includes(v) && x.toLowerCase() !== v).slice(0, 8);
+  list.innerHTML = hits.map(x => `<option value="${escapeHtml(x)}">`).join('');
+}
+// 選了姓名時，自動帶入這個人上次的單位和職類
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'tmFName') {
+    const last = tmRecords.find(x => x.姓名 === e.target.value.trim());
+    if (last) {
+      if (!document.getElementById('tmFUnit').value) document.getElementById('tmFUnit').value = last.單位;
+      if (!document.getElementById('tmFJob').value) document.getElementById('tmFJob').value = last.職類;
+    }
+  }
+});
+
+async function saveTmNow(){
+  const data = { ID:_tmEditId || '', '日期': document.getElementById('tmFDate').value, '類別': document.getElementById('tmFCat').value,
+    '單位': document.getElementById('tmFUnit').value.trim(), '職類': document.getElementById('tmFJob').value,
+    '姓名': document.getElementById('tmFName').value.trim(), '教學者': document.getElementById('tmFBy').value };
+  for (const k of ['日期', '類別', '單位', '職類', '姓名', '教學者']) if(!data[k]){ toast('請填寫' + k, '', 'danger'); return; }
+  showLoad('儲存中...');
+  try{
+    const r = await nlPost({ action:'saveTmRecord', data });
+    if(!r.success){ toast('儲存失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('tmModal')).hide();
+    toast('儲存成功', r.message, 'success');
+    // 跳到剛儲存的年月
+    document.getElementById('tmYear').value = Number(data.日期.slice(0, 4));
+    await loadTutoring();
+    document.getElementById('tmYear').value = Number(data.日期.slice(0, 4));
+    document.getElementById('tmMonth').value = Number(data.日期.slice(5, 7));
+    renderTutoring();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+async function deleteTmNow(){
+  if(!_tmEditId || !confirm('確定要刪除這筆紀錄嗎？')) return;
+  showLoad('刪除中...');
+  try{
+    const r = await nlPost({ action:'deleteTmRecord', id:_tmEditId });
+    if(!r.success){ toast('刪除失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('tmModal')).hide();
+    toast('已刪除', '', 'success');
+    await loadTutoring();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// 複製報表：貼到 PowerPoint / Word / Excel 會是表格
+async function copyTmReport(id){
+  const table = document.querySelector('#' + id + ' table'); if(!table) return;
+  const html = table.outerHTML;
+  const text = [...table.rows].map(tr => [...tr.cells].map(td => td.innerText).join('\t')).join('\n');
+  try{
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type:'text/html' }), 'text/plain': new Blob([text], { type:'text/plain' }) })]);
+    toast('已複製', '可以直接貼到簡報或 Excel', 'success');
+  }catch(e){
+    const range = document.createRange(); range.selectNode(table);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    const ok = document.execCommand('copy'); sel.removeAllRanges();
+    toast(ok ? '已複製' : '複製失敗', ok ? '可以直接貼到簡報或 Excel' : '請改用滑鼠選取表格後複製', ok ? 'success' : 'danger');
+  }
+}
+
+function exportTutoringExcel(){
+  const { y, m } = tmSelYM();
+  const yl = tmRecords.filter(r => r.日期.slice(0, 4) === String(y)).sort((a, b) => a.日期 < b.日期 ? -1 : a.日期 > b.日期 ? 1 : 0);
+  if(!yl.length){ toast('這一年還沒有資料可以匯出', '', 'info'); return; }
+  const cats = tmOpts.類別, jobs = tmOpts.職類;
+  const det = [['日期', '月份', '類別', '單位', '職類', '姓名', '教學者']].concat(yl.map(r => [r.日期, Number(r.日期.slice(5, 7)), r.類別, r.單位, r.職類, r.姓名, r.教學者]));
+  const mon = [['月份', '總件數'].concat(cats)];
+  for (let i = 1; i <= 12; i++) { const l = yl.filter(r => tmInMonth(r, y, i)); const c = tmCount(l, '類別'); mon.push([tmROC(y) + '年' + i + '月', l.length].concat(cats.map(k => c[k] || 0))); }
+  const c = tmCount(yl, '類別'); mon.push(['全年合計', yl.length].concat(cats.map(k => c[k] || 0)));
+  const cross = [['類別 \\ 職類'].concat(jobs, ['合計'])];
+  cats.forEach(k => cross.push([k].concat(jobs.map(j => yl.filter(r => r.類別 === k && r.職類 === j).length), [yl.filter(r => r.類別 === k).length])));
+  cross.push(['合計'].concat(jobs.map(j => yl.filter(r => r.職類 === j).length), [yl.length]));
+  const wb = XLSX.utils.book_new();
+  const s1 = XLSX.utils.aoa_to_sheet(mon);   s1['!cols'] = [12, 8].concat(cats.map(() => 10)).map(w => ({ wch:w }));
+  const s2 = XLSX.utils.aoa_to_sheet(cross); s2['!cols'] = [12].concat(jobs.map(() => 8), [8]).map(w => ({ wch:w }));
+  const s3 = XLSX.utils.aoa_to_sheet(det);   s3['!cols'] = [12, 6, 10, 30, 8, 10, 10].map(w => ({ wch:w }));
+  XLSX.utils.book_append_sheet(wb, s1, '每月統計');
+  XLSX.utils.book_append_sheet(wb, s2, '類別x職類');
+  XLSX.utils.book_append_sheet(wb, s3, '紀錄明細');
+  XLSX.writeFile(wb, '輔導教材統計_' + tmROC(y) + '年.xlsx');
 }
 </script>
 </body>
