@@ -89,6 +89,105 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 #nlRecBody td:nth-child(6),#nlRecBody td:nth-child(7){padding-left:4px;padding-right:4px;}
 .nl-edit{padding:1px 7px!important;font-size:.72rem!important;line-height:1.4;border-radius:5px;}
 #nlHistBody tr.sel td{background:var(--ac-lt)!important;}
+/* 行事曆 */
+.cal-nav{color:#475569;padding:2px 8px;font-size:1rem;}
+.cal-nav:hover{background:var(--ac-lt);color:var(--ac);}
+.cal-card{overflow:hidden;display:flex;flex-direction:column;}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;border-bottom:1px solid #dfe3e8;}
+.cal-head div{text-align:center;font-size:.8rem;font-weight:700;color:#3c4043;padding:8px 0;}
+.cal-head div:first-child,.cal-head div:last-child{color:#c0392b;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);transition:opacity .2s;flex:1;min-height:0;}
+.cal-cell{min-height:118px;border-right:1px solid #dfe3e8;border-bottom:1px solid #dfe3e8;padding:4px 5px 4px;cursor:pointer;min-width:0;overflow:hidden;background:#fff;}
+.cal-cell:nth-child(7n){border-right:none;}
+.cal-cell:hover{background:#fdf6f6;}
+.cal-cell.out{background:#f8f9fa;}
+.cal-cell.out .cal-dnum{color:#9aa0a6;}
+.cal-dnum{text-align:center;font-size:.82rem;font-weight:600;color:#3c4043;margin-bottom:3px;}
+.cal-dnum span{display:inline-block;min-width:26px;height:26px;line-height:26px;border-radius:13px;padding:0 5px;}
+.cal-dnum span.today{background:var(--ac);color:#fff;font-weight:700;}
+.cal-ev{font-size:.76rem;color:#3c4043;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 5px;border-radius:5px;margin-bottom:2px;cursor:pointer;line-height:18px;}
+.cal-ev:hover{background:#f1f3f4;}
+.cal-ev.cal-bar{color:#fff;font-weight:600;border-radius:5px;}
+.cal-ev.cal-bar:hover{filter:brightness(.92);}
+.cal-ev.cal-bar.cont-l{margin-left:-5px;border-top-left-radius:0;border-bottom-left-radius:0;}
+.cal-ev.cal-bar.cont-r{margin-right:-5px;border-top-right-radius:0;border-bottom-right-radius:0;}
+.cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+.cal-t{color:#5f6368;}
+.cal-more{font-size:.74rem;color:#3c4043;font-weight:700;padding:1px 5px;cursor:pointer;}
+.cal-more:hover{color:var(--ac);}
+.cal-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px #e2e8f0;}
+.cal-swatch.on{box-shadow:0 0 0 2px #1e293b;}
+/* 左側：小月曆＋即將到來 */
+.cal-wrap{display:flex;gap:16px;align-items:flex-start;}
+.cal-side{width:290px;flex:0 0 290px;display:flex;flex-direction:column;gap:14px;}
+.cal-main{flex:1;min-width:0;}
+.cal-side .card{padding:12px 12px 10px;}
+.mini-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.mini-head b{font-size:.9rem;color:#1e293b;}
+.mini-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:2px;}
+.mini-grid .w{font-size:.68rem;color:#5f6368;font-weight:600;padding-bottom:2px;}
+.mini-grid .d{font-size:.74rem;color:#3c4043;height:28px;line-height:26px;border-radius:14px;position:relative;}
+.mini-grid .d.long,.mini-grid .d.today{width:28px;margin:0 auto;}
+.mini-grid .d.long{background:#fde68a;color:#7c4a03;font-weight:700;}
+.mini-grid .d.out{color:#b0b5ba;}
+.mini-grid .d.hol{color:#d93025;font-weight:700;}
+.mini-grid .d.today{background:var(--ac);color:#fff;font-weight:700;}
+.mini-hol{margin-top:8px;border-top:1px dashed #e5e7eb;padding-top:6px;font-size:.74rem;}
+.mini-hol div{display:flex;gap:6px;padding:1px 0;color:#3c4043;}
+.mini-hol span{color:#d93025;font-weight:700;min-width:44px;}
+.mini-legend{display:flex;gap:12px;font-size:.7rem;color:#5f6368;margin-top:6px;}
+.mini-hol .mini-legend span{color:#5f6368;font-weight:400;min-width:0;}
+.mini-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;}
+.up-title{font-size:.9rem;font-weight:700;color:#1e293b;text-align:center;padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed #e8dcc8;}
+.up-card{background:#fffdf8 !important;}
+.up-day{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px dashed #e8dcc8;}
+.up-day:last-child{border-bottom:none;}
+.up-date{flex:0 0 46px;height:56px;border-radius:10px;background:#f3ede2;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;}
+.up-date .m{font-size:.6rem;color:#8a8f98;font-weight:600;}
+.up-date .dd{font-size:1.15rem;font-weight:800;color:#3c4043;}
+.up-date .w{font-size:.6rem;color:#8a8f98;}
+.up-day.today .up-date{background:var(--ac);}
+.up-day.today .up-date *{color:#fff;}
+.up-day.tomorrow .up-date{background:#fde68a;}
+.up-day.tomorrow .up-date *{color:#7c4a03;}
+.up-evs{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;min-height:56px;justify-content:center;}
+.up-ev{display:flex;align-items:flex-start;gap:7px;padding:4px 6px;border-radius:7px;cursor:pointer;}
+.up-ev:hover{background:#f5efe4;}
+.up-ev .cal-dot{margin-top:5px;flex:0 0 8px;}
+.up-ev .n{font-size:.8rem;color:#2d2d33;font-weight:600;line-height:1.4;word-break:break-all;}
+.up-ev .t{font-size:.7rem;color:#8a8f98;margin-top:2px;line-height:1.2;}
+.up-list{overflow-y:auto;}
+@media (min-width:992px){.cal-wrap{align-items:stretch;}.cal-side .up-card{flex:1;min-height:0;display:flex;flex-direction:column;}.up-list{flex:1;min-height:0;}}
+@media (max-width:991.98px){.cal-wrap{flex-direction:column;align-items:stretch;}.cal-side{width:auto;flex:none;order:2;}.cal-side .mini-card{display:none;}.up-list{max-height:none;}}
+@media (max-width:767.98px){.cal-cell{min-height:88px;padding:2px 1px;}.cal-ev{font-size:.62rem;padding:0 2px;line-height:15px;}.cal-ev.cal-bar.cont-l{margin-left:-1px;}.cal-ev.cal-bar.cont-r{margin-right:-1px;}.cal-t{display:none;}.cal-dnum{white-space:nowrap;font-size:.68rem;}.cal-dnum span{min-width:22px;height:22px;line-height:22px;}.cal-more{font-size:.6rem;white-space:nowrap;padding:0 2px;}}
+/* 視訊影片 */
+#panel-video .card{overflow:hidden;}
+.vd-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;}
+.vd-card{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:12px 16px;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .15s;}
+.vd-card:hover{transform:translateY(-1px);}
+.vd-card.on{border-color:var(--c);}
+.vd-card .l{font-size:.9rem;color:#334155;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0;}
+.vd-card .l i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;}
+.vd-card .v{font-size:1.45rem;font-weight:800;color:var(--c);line-height:1.2;white-space:nowrap;}
+.vd-card .v small{font-size:.7rem;font-weight:600;color:#94a3b8;margin-left:3px;}
+.vd-card .lt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--c);color:#fff;font-size:1.05rem;font-weight:800;flex:0 0 30px;}
+.vd-rv-sum{display:flex;gap:10px;flex-wrap:wrap;font-size:.82rem;margin-bottom:10px;}
+.vd-rv-sum span{background:#f8fafc;border-radius:8px;padding:4px 10px;}
+.vd-rv-sum b{font-size:1rem;margin:0 2px;}
+.vd-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.vd-filter .form-select,.vd-filter .form-control{width:auto;}
+.vd-st{border:none;border-radius:20px;font-size:.74rem;font-weight:700;padding:2px 22px 2px 10px;color:#fff;cursor:pointer;background-position:right 6px center;background-size:10px;}
+.vd-st option{color:#1e293b;background:#fff;}
+.vd-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:#334155;letter-spacing:.3px;}
+.vd-cat{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:10px;background:#FBF1F1;color:#9E4F4E;white-space:nowrap;}
+.vd-due{display:inline-block;font-size:.66rem;font-weight:700;padding:0 6px;border-radius:8px;background:#fde68a;color:#7c4a03;margin-left:4px;vertical-align:1px;}
+.vd-cnt{display:inline-block;font-size:.66rem;font-weight:700;padding:0 6px;border-radius:8px;background:#e0e7ff;color:#3730a3;margin-left:3px;}
+tr.vd-cancel td{color:#94a3b8;}
+tr.vd-cancel .vd-name{text-decoration:line-through;}
+.vd-reuse-item{display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#3730a3;border-radius:14px;padding:2px 4px 2px 10px;font-size:.78rem;margin:0 6px 6px 0;}
+.vd-reuse-item button{border:none;background:none;color:#6366f1;padding:0 4px;line-height:1;}
+@media (max-width:1199.98px){.vd-cards{grid-template-columns:repeat(3,1fr);}}
+@media (max-width:575.98px){.vd-cards{grid-template-columns:repeat(3,1fr);gap:6px;}.vd-card{padding:6px 8px;flex-direction:column;align-items:flex-start;gap:2px;}.vd-card .l{font-size:.7rem;gap:4px;}.vd-card .lt{width:20px;height:20px;flex-basis:20px;font-size:.72rem;border-radius:5px;}.vd-card .v{font-size:1.05rem;}}
 /* 輔導教材 */
 .tm-report{border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);background:#fff;}
 .tm-copy{font-size:.76rem;color:#94a3b8;text-decoration:none;}
@@ -329,14 +428,16 @@ a{color:var(--ac-dk);}
     <div class="logo"><i class="bi bi-camera-reels-fill"></i></div>
     <span>教材組管理系統</span>
   </div>
-  <span class="mnav-cur" id="mnavCur">財產總覽</span>
+  <span class="mnav-cur" id="mnavCur">行事曆</span>
   <button class="mnav-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="開啟選單"><i class="bi bi-list"></i></button>
   <nav class="topnav" aria-label="主選單">
-    <a class="sb-link active" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
+    <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
+    <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
     <div class="nav-group dropdown">
       <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-briefcase"></i>行政管理<i class="bi bi-chevron-down dd-caret"></i></a>
       <ul class="dropdown-menu">
         <li><a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a></li>
+        <li><a class="sb-link" data-panel="video" onclick="showPanel('video',this)"><i class="bi bi-camera-video"></i>視訊影片</a></li>
       </ul>
     </div>
     <div class="nav-group dropdown">
@@ -363,9 +464,11 @@ a{color:var(--ac-dk);}
   </div>
   <div class="offcanvas-body">
     <div class="mnav-sec">主要功能</div>
-    <a class="sb-link active" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
+    <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
+    <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
     <div class="mnav-sec">行政管理</div>
     <a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a>
+    <a class="sb-link" data-panel="video" onclick="showPanel('video',this)"><i class="bi bi-camera-video"></i>視訊影片</a>
     <div class="mnav-sec">統計分析</div>
     <a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a>
     <div class="mnav-sec">系統</div>
@@ -382,8 +485,93 @@ a{color:var(--ac-dk);}
 <!-- Main -->
 <div class="main">
 
+<!-- 行事曆 -->
+<div id="panel-calendar" class="panel active">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="pg-icon" style="width:34px;height:34px;background:var(--ac-lt);border-radius:9px;display:flex;align-items:center;justify-content:center"><i class="bi bi-calendar3" style="color:var(--ac)"></i></div>
+      <button class="btn btn-outline-secondary btn-sm" onclick="calGo(0)">今天</button>
+      <button class="btn btn-sm cal-nav" onclick="calGo(-1)" title="上個月"><i class="bi bi-chevron-left"></i></button>
+      <button class="btn btn-sm cal-nav" onclick="calGo(1)" title="下個月"><i class="bi bi-chevron-right"></i></button>
+      <h5 class="mb-0 ms-1" id="calTitle" style="font-weight:700;color:#1e293b">—</h5>
+      <span id="calName" style="font-size:.75rem;color:#94a3b8"></span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadCalendar()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
+      <a class="btn btn-outline-secondary btn-sm" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Google 日曆</a>
+      <button class="btn btn-primary btn-sm" onclick="openCalModal()"><i class="bi bi-plus-lg me-1"></i>新增活動</button>
+    </div>
+  </div>
+  <div class="cal-wrap" id="calWrap">
+    <div class="cal-side">
+      <div class="card mini-card">
+        <div class="mini-head">
+          <b id="miniTitle">—</b>
+          <div><button class="btn btn-sm cal-nav" onclick="calGo(-1)" title="上個月"><i class="bi bi-chevron-left"></i></button><button class="btn btn-sm cal-nav" onclick="calGo(1)" title="下個月"><i class="bi bi-chevron-right"></i></button></div>
+        </div>
+        <div class="mini-grid" id="miniGrid"></div>
+        <div class="mini-hol" id="miniHol"></div>
+      </div>
+      <div class="card up-card">
+        <div class="up-title">即將到來的行程</div>
+        <div class="up-list" id="upList"><div class="text-muted" style="font-size:.78rem">讀取中…</div></div>
+      </div>
+    </div>
+    <div class="cal-main">
+      <div class="card cal-card" id="calCard">
+        <div class="cal-head"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 行事曆：活動 Modal -->
+<div class="modal fade" id="calModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="calModalTitle">新增活動</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div id="calRecurNote" class="alert alert-warning py-2" style="display:none;font-size:.8rem"><i class="bi bi-arrow-repeat me-1"></i>這是週期性活動，請到 Google 日曆修改或刪除。</div>
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label fw-semibold">活動名稱</label><input type="text" class="form-control form-control-sm" id="calFTitle" placeholder="例如：臨床技能中心財產盤點"></div>
+          <div class="col-12"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" id="calFAllDay" onchange="calAllDayToggle()"><label class="form-check-label" for="calFAllDay">全天</label></div></div>
+          <div class="col-6"><label class="form-label fw-semibold">開始</label>
+            <input type="date" class="form-control form-control-sm" id="calFSDate" onchange="calSyncEnd()">
+            <input type="time" class="form-control form-control-sm mt-1 cal-time" id="calFSTime" onchange="calSyncEnd(true)"></div>
+          <div class="col-6"><label class="form-label fw-semibold">結束</label>
+            <input type="date" class="form-control form-control-sm" id="calFEDate">
+            <input type="time" class="form-control form-control-sm mt-1 cal-time" id="calFETime"></div>
+          <div class="col-12"><label class="form-label fw-semibold">地點</label><input type="text" class="form-control form-control-sm" id="calFLoc" placeholder="選填"></div>
+          <div class="col-12"><label class="form-label fw-semibold">顏色</label><div class="d-flex flex-wrap gap-2" id="calFColors"></div></div>
+          <div class="col-12"><label class="form-label fw-semibold">說明</label><textarea class="form-control form-control-sm" id="calFDesc" rows="3" placeholder="選填"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm me-auto" id="calDelBtn" onclick="deleteCalNow()"><i class="bi bi-trash me-1"></i>刪除</button>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" id="calSaveBtn" onclick="saveCalNow()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 行事曆：某一天的全部活動 -->
+<div class="modal fade" id="calDayModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header py-2"><h6 class="modal-title" id="calDayTitle"></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="calDayBody" style="font-size:.84rem"></div>
+    </div>
+  </div>
+</div>
+
+
 <!-- 財產總覽 -->
-<div id="panel-assets" class="panel active">
+<div id="panel-assets" class="panel">
   <div class="pg-head">
     <div class="pg-title">
       <div class="pg-icon"><i class="bi bi-archive"></i></div>
@@ -907,6 +1095,163 @@ a{color:var(--ac-dk);}
 </div>
 
 
+<!-- 視訊影片 -->
+<div id="panel-video" class="panel">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="pg-title">
+      <div class="pg-icon"><i class="bi bi-camera-video"></i></div>
+      <div><h5>視訊影片</h5><div class="pg-sub">影片申請、製作進度與 2 年檢視沿用管理</div></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadVideos()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="openVdReview()"><i class="bi bi-arrow-repeat me-1"></i>年度檢視</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="openVdExport()"><i class="bi bi-file-earmark-excel me-1"></i>匯出 Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openVdModal()"><i class="bi bi-plus-lg me-1"></i>新增影片</button>
+    </div>
+  </div>
+
+  <div class="vd-cards" id="vdCards"></div>
+
+  <div class="card mb-3">
+    <div class="card-hd flex-wrap gap-2">
+      <span><i class="bi bi-film me-2" style="color:var(--ac)"></i>影片清單 <span id="vdCount" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span>
+      <div class="vd-filter">
+        <select class="form-select form-select-sm" id="vdFYear" onchange="renderVideos()"></select>
+        <select class="form-select form-select-sm" id="vdFStatus2" onchange="renderVideos()"></select>
+        <select class="form-select form-select-sm" id="vdFMaker" onchange="renderVideos()"></select>
+        <select class="form-select form-select-sm" id="vdFData" onchange="renderVideos()"><option value="">全部資料</option><option value="incomplete">只看資料未齊全</option><option value="complete">只看資料齊全</option></select>
+        <input type="search" class="form-control form-control-sm" id="vdFq" placeholder="搜尋名稱、編號、單位、申請人" style="width:220px" oninput="renderVideos()">
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered mb-0" style="font-size:.84rem;min-width:1180px">
+        <thead><tr>
+          <th style="width:86px;text-align:center">編號</th>
+          <th style="text-align:center">影片名稱</th>
+          <th style="width:80px;text-align:center">類別</th>
+          <th style="width:170px;text-align:center">申請單位</th>
+          <th style="width:80px;text-align:center">申請人</th>
+          <th style="width:70px;text-align:center">語言</th>
+          <th style="width:76px;text-align:center">製作人</th>
+          <th style="width:96px;text-align:center">製作日期</th>
+          <th style="width:96px;text-align:center">完成日期</th>
+          <th style="width:56px;text-align:center">工時</th>
+          <th style="width:120px;text-align:center">沿用日期</th>
+          <th style="width:104px;text-align:center">進度</th>
+          <th style="width:40px;text-align:center">備</th>
+          <th style="width:52px;text-align:center">操作</th>
+        </tr></thead>
+        <tbody id="vdBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 視訊影片 Modal -->
+<div class="modal fade" id="vdModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="vdModalTitle">新增影片</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div class="row g-3">
+          <div class="col-md-8"><label class="form-label fw-semibold">影片名稱</label><input type="text" class="form-control form-control-sm" id="vdFName" placeholder="例如：脊椎術後運動衛教_國語版"></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">進度</label><select class="form-select form-select-sm" id="vdFStatus" onchange="vdStatusChanged()"></select></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">類別</label><select class="form-select form-select-sm" id="vdFCatSel" onchange="vdAutoCode()"></select></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">編號</label>
+            <div class="input-group input-group-sm"><input type="text" class="form-control" id="vdFCode" placeholder="選類別會自動編號" style="text-transform:uppercase"><button class="btn btn-outline-secondary" type="button" onclick="vdAutoCode(true)" title="重新產生下一個編號"><i class="bi bi-magic"></i></button></div></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">語言</label><input type="text" class="form-control form-control-sm" id="vdFLang" list="vdLangList" autocomplete="off"><datalist id="vdLangList"></datalist></div>
+          <div class="col-12"><hr class="my-1" style="border-color:#f1f5f9;opacity:1"><div style="font-size:.78rem;color:#94a3b8;font-weight:600">申請人</div></div>
+          <div class="col-md-6"><label class="form-label fw-semibold">申請單位</label><input type="text" class="form-control form-control-sm" id="vdFUnit" list="vdUnitList" autocomplete="off" oninput="vdSuggest(this,'申請單位','vdUnitList')"><datalist id="vdUnitList"></datalist></div>
+          <div class="col-6 col-md-3"><label class="form-label fw-semibold">申請人</label><input type="text" class="form-control form-control-sm" id="vdFPerson" list="vdPersonList" autocomplete="off" oninput="vdSuggest(this,'申請人','vdPersonList')"><datalist id="vdPersonList"></datalist></div>
+          <div class="col-6 col-md-3"><label class="form-label fw-semibold">分機</label><input type="text" class="form-control form-control-sm" id="vdFExt"></div>
+          <div class="col-12"><hr class="my-1" style="border-color:#f1f5f9;opacity:1"><div style="font-size:.78rem;color:#94a3b8;font-weight:600">製作</div></div>
+          <div class="col-6 col-md-3"><label class="form-label fw-semibold">製作人</label><select class="form-select form-select-sm" id="vdFMakerSel"></select></div>
+          <div class="col-6 col-md-3"><label class="form-label fw-semibold">製作日期</label><input type="date" class="form-control form-control-sm" id="vdFMade" onchange="vdAutoCode()"></div>
+          <div class="col-6 col-md-3"><label class="form-label fw-semibold">完成日期</label><input type="date" class="form-control form-control-sm" id="vdFDone"></div>
+          <div class="col-6 col-md-3"><label class="form-label fw-semibold">工時</label><div class="input-group input-group-sm"><input type="number" class="form-control" id="vdFHours" min="0" step="0.5"><span class="input-group-text">小時</span></div></div>
+          <div class="col-12"><hr class="my-1" style="border-color:#f1f5f9;opacity:1"><div style="font-size:.78rem;color:#94a3b8;font-weight:600">2 年檢視・沿用</div></div>
+          <div class="col-12">
+            <div id="vdReuseList" class="mb-1"></div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <input type="date" class="form-control form-control-sm" id="vdFReuse" style="width:auto">
+              <button class="btn btn-outline-primary btn-sm" type="button" onclick="vdAddReuse()"><i class="bi bi-plus-lg me-1"></i>新增沿用日期</button>
+              <span id="vdReviewHint" style="font-size:.76rem;color:#94a3b8"></span>
+            </div>
+          </div>
+          <div class="col-12"><label class="form-label fw-semibold">備註</label><textarea class="form-control form-control-sm" id="vdFNote" rows="2" placeholder="選填"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm me-auto" id="vdDelBtn" onclick="deleteVdNow()"><i class="bi bi-trash me-1"></i>刪除</button>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="saveVdNow()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 視訊影片：年度檢視 -->
+<div class="modal fade" id="vdReviewModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-arrow-repeat me-1" style="color:var(--ac)"></i>年度檢視</h6>
+        <select class="form-select form-select-sm ms-3" id="vdRvYear" style="width:auto" onchange="renderVdReview()"></select>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="font-size:.84rem">
+        <div style="font-size:.78rem;color:#64748b;margin-bottom:8px">已完成的影片從上次沿用（沒有沿用就從編號年份）算起滿 2 年要檢視。可以沿用的按「沿用」，會記下沿用日期，下次檢視就往後延 2 年。</div>
+        <div class="vd-rv-sum" id="vdRvSum"></div>
+        <div class="d-flex gap-2 align-items-center mb-2 flex-wrap">
+          <span style="font-size:.8rem;color:#475569">沿用日期</span>
+          <input type="date" class="form-control form-control-sm" id="vdRvDate" style="width:auto">
+          <button class="btn btn-primary btn-sm" onclick="vdReuseChecked()"><i class="bi bi-check2-all me-1"></i>勾選的全部沿用</button>
+        </div>
+        <div class="table-responsive" style="max-height:58vh">
+          <table class="table table-hover table-bordered mb-0" style="font-size:.82rem;min-width:900px">
+            <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+              <th style="width:36px;text-align:center"><input type="checkbox" class="form-check-input" id="vdRvAll" onchange="document.querySelectorAll('.vd-rv-ck').forEach(c=>c.checked=this.checked)"></th>
+              <th style="width:86px;text-align:center">編號</th><th style="text-align:center">影片名稱</th><th style="width:80px;text-align:center">類別</th>
+              <th style="width:130px;text-align:center">申請單位</th><th style="width:96px;text-align:center">製作日期</th><th style="width:110px;text-align:center">上次沿用</th>
+              <th style="width:170px;text-align:center">檢視結果</th>
+            </tr></thead>
+            <tbody id="vdRvBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 視訊影片：匯出 Excel -->
+<div class="modal fade" id="vdExportModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title"><i class="bi bi-file-earmark-excel me-1" style="color:var(--ac)"></i>匯出影片清單</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label fw-semibold">從</label><select class="form-select form-select-sm" id="vdExFrom" onchange="vdExCount()"></select></div>
+          <div class="col-6"><label class="form-label fw-semibold">到</label><select class="form-select form-select-sm" id="vdExTo" onchange="vdExCount()"></select></div>
+          <div class="col-12">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="vdExDone" checked onchange="vdExCount()"><label class="form-check-label" for="vdExDone">只匯出「已完成」的影片</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="vdExInc" onchange="vdExCount()"><label class="form-check-label" for="vdExInc">包含「資料未齊全」的影片</label></div>
+          </div>
+          <div class="col-12" style="font-size:.8rem;color:#64748b">年份看影片編號（例如 725xx 是 2025 年）。檔案裡有兩個工作表：「影片清單」和「類別統計」（各年 A～E 類各幾支）。<div class="mt-1" id="vdExInfo" style="color:#1e293b;font-weight:600"></div></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="vdExportNow()"><i class="bi bi-download me-1"></i>匯出</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <!-- 更新日誌 -->
 <div id="panel-changelog" class="panel">
   <div class="pg-head">
@@ -1193,7 +1538,7 @@ async function doLogin(){
       sessionStorage.setItem('jczLoginName', r.name);
       document.getElementById('loginPage').classList.add('hidden');
       document.getElementById('currentUser').textContent = r.name;
-      loadChangelog(); loadAssets();
+      loadChangelog(); loadAssets(); loadCalendar();
     } else {
       errEl.textContent = r.message || '帳號或密碼錯誤';
     }
@@ -1233,7 +1578,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     _token = savedToken;
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('currentUser').textContent = savedName;
-    loadChangelog(); loadAssets();
+    loadChangelog(); loadAssets(); loadCalendar();
   }
 });
 
@@ -1261,6 +1606,8 @@ function showPanel(name,el){
   if(name==='newsletter') loadNewsletter();
   if(name==='tutoring') loadTutoring();
   if(name==='progress') loadProgress();
+  if(name==='video') loadVideos();
+  if(name==='calendar') loadCalendar();
 }
 
 // Loading / Toast
@@ -2918,6 +3265,309 @@ function pgBadge(text, style){ const [bg, col] = (style || '#f1f5f9:#64748b').sp
 function pgYMText(ym){ if(!ym) return '<span style="color:#cbd5e1">—</span>'; const [y, m] = ym.split('-'); return m ? y + '年' + Number(m) + '月' : y + '年'; }
 function pgSlash(d){ return d ? d.replace(/-/g, '/') : '<span style="color:#cbd5e1">—</span>'; }
 
+// ══════════════════════════════════════════════
+//  行政管理 ─ 視訊影片
+// ══════════════════════════════════════════════
+let vdItems = [], vdStatuses = ['申請中', '待拍攝', '製作中', '校對中', '送審中', '已完成', '取消製作'];
+let vdCats = { '簡介': 'A', '宣導': 'B', '衛教': 'B', '教學': 'C', '活動': 'D', '單位自製': 'E' };
+let vdMakers = ['沈俞汎', '王馨珮', '歐馨憶', '楊琇淳'], vdLangs = ['國語', '台語', '國台語', '英文', '印尼文', '現場音', '音樂'];
+let vdLetterFilter = '', _vdEdit = null, _vdReuse = [], _vdYearInit = false;
+const VD_COLORS = { '申請中': '#64748b', '待拍攝': '#ca8a04', '製作中': '#ea580c', '校對中': '#7c3aed', '送審中': '#db2777', '已完成': '#2563eb', '取消製作': '#94a3b8', '待檢視': '#b45309' };
+const VD_REVIEW_YEARS = 2;
+const VD_LETTERS = [['A', '簡介', '#2563eb'], ['B', '宣導・衛教', '#db2777'], ['C', '教學', '#7c3aed'], ['D', '活動', '#ea580c'], ['E', '單位自製', '#0d9488']];
+function vdLetter(v){ const m = (v.編號 || '').toUpperCase().match(/([A-E])$/); return m ? m[1] : (vdCats[v.類別] || ''); }
+
+function vdYear(v){   // 影片年份：看編號（7＋年份兩碼），沒有編號就看製作日期
+  const m = (v.編號 || '').match(/^7(\d{2})\d{2,}[A-E]$/i);
+  if (m) return '20' + m[1];
+  return (v.製作日期 || v.完成日期 || '').slice(0, 4);
+}
+// 檢視起算：最後一次沿用日期；沒有沿用就看影片年份（編號上的年份，例如 725xx → 2025）
+function vdBaseDate(v){ return v.沿用日期.length ? v.沿用日期[v.沿用日期.length - 1] : (vdYear(v) ? vdYear(v) + '-01-01' : ''); }
+function vdReviewYear(v){ const b = vdBaseDate(v); return b ? Number(b.slice(0, 4)) + VD_REVIEW_YEARS : 0; }
+function vdIsDue(v){ const y = vdReviewYear(v); return v.進度 === '已完成' && y && y <= Number(twToday().slice(0, 4)); }
+function vdIncomplete(v){ return (v.備註 || '').includes('資料未齊全'); }
+function vdSlash(d){ return d ? d.replace(/-/g, '/') : '<span style="color:#cbd5e1">—</span>'; }
+
+async function loadVideos(){
+  if(!getToken()) return;
+  showLoad('讀取視訊影片...');
+  try{
+    const data = await fetchJson(API + '?action=queryVideos&token=' + encodeURIComponent(getToken()));
+    if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
+    vdItems = data.items || [];
+    if (data.statuses) vdStatuses = data.statuses;
+    if (data.cats) vdCats = data.cats;
+    if (data.makers) vdMakers = data.makers;
+    if (data.langs) vdLangs = data.langs;
+    const fill = (id, label, opts) => { const el = document.getElementById(id), keep = el.value;
+      el.innerHTML = `<option value="">${label}</option>` + opts.map(o => `<option ${o === keep ? 'selected' : ''}>${escapeHtml(o)}</option>`).join(''); };
+    fill('vdFYear', '全部年份', [...new Set(vdItems.map(vdYear).filter(Boolean))].sort().reverse());
+    if (!_vdYearInit) { const ty = twToday().slice(0, 4); const ys = document.getElementById('vdFYear');
+      if ([...ys.options].some(o => o.value === ty)) ys.value = ty; _vdYearInit = true; }   // 預設顯示今年
+    fill('vdFStatus2', '全部進度', vdStatuses.concat(['待檢視']));
+    fill('vdFMaker', '全部製作人', vdMakers);
+    renderVideos();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+function vdSetLetter(L){ vdLetterFilter = vdLetterFilter === L ? '' : L; renderVideos(); }
+
+function renderVideos(){
+  const y = document.getElementById('vdFYear').value, st = document.getElementById('vdFStatus2').value,
+        mk = document.getElementById('vdFMaker').value, dt = document.getElementById('vdFData').value,
+        q = document.getElementById('vdFq').value.trim().toLowerCase();
+  const base = vdItems.filter(v => (!y || vdYear(v) === y) && (!st || (st === '待檢視' ? vdIsDue(v) : v.進度 === st)) && (!mk || v.製作人 === mk)
+    && (!dt || (dt === 'incomplete' ? vdIncomplete(v) : !vdIncomplete(v)))
+    && (!q || [v.影片名稱, v.編號, v.申請單位, v.申請人].join(' ').toLowerCase().includes(q)));
+  // 類別卡片（A～E 各幾支，數字跟著上面的篩選）
+  const counted = base.filter(v => v.進度 !== '取消製作');
+  document.getElementById('vdCards').innerHTML =
+    `<div class="vd-card ${vdLetterFilter ? '' : 'on'}" style="--c:#475569" onclick="vdSetLetter('')"><div class="l">全部</div><div class="v">${counted.length}<small>支</small></div></div>` +
+    VD_LETTERS.map(([L, name, c]) => `<div class="vd-card ${vdLetterFilter === L ? 'on' : ''}" style="--c:${c}" onclick="vdSetLetter('${L}')" title="只看 ${L} 類">
+      <div class="l"><span class="lt">${L}</span>${name}</div><div class="v">${counted.filter(v => vdLetter(v) === L).length}<small>支</small></div></div>`).join('');
+  const list = base.filter(v => !vdLetterFilter || vdLetter(v) === vdLetterFilter)
+    .sort((a, b) => (vdYear(b) || '0').localeCompare(vdYear(a) || '0') || (b.製作日期 || '').localeCompare(a.製作日期 || '') || (b.編號 || '').localeCompare(a.編號 || ''));
+  document.getElementById('vdCount').textContent = '（共 ' + list.length + ' 支' + (vdLetterFilter ? '・' + vdLetterFilter + ' 類' : '') + '）';
+  document.getElementById('vdBody').innerHTML = list.length ? list.map(v => {
+    const col = VD_COLORS[v.進度] || '#64748b';
+    const sel = `<select class="form-select form-select-sm vd-st" style="background-color:${col}" onchange="vdQuickStatus('${v.ID}',this)">` +
+      vdStatuses.map(s => `<option ${s === v.進度 ? 'selected' : ''}>${s}</option>`).join('') + '</select>';
+    const ru = v.沿用日期;
+    const reuse = ru.length ? `${vdSlash(ru[ru.length - 1])}${ru.length > 1 ? `<span class="vd-cnt" title="${ru.join('、')}">×${ru.length}</span>` : ''}` : '<span style="color:#cbd5e1">—</span>';
+    return `<tr class="${v.進度 === '取消製作' ? 'vd-cancel' : ''}">
+      <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號) || '<span style="color:#cbd5e1">—</span>'}</span></td>
+      <td><span class="vd-name" style="font-weight:600">${escapeHtml(v.影片名稱)}</span>${vdIsDue(v) ? '<span class="vd-due">待檢視</span>' : ''}</td>
+      <td style="text-align:center">${v.類別 ? `<span class="vd-cat">${escapeHtml(v.類別)}</span>` : ''}</td>
+      <td style="text-align:center">${escapeHtml(v.申請單位)}</td>
+      <td style="text-align:center" ${v.分機 ? `title="分機 ${escapeHtml(v.分機)}"` : ''}>${escapeHtml(v.申請人)}</td>
+      <td style="text-align:center">${escapeHtml(v.語言)}</td>
+      <td style="text-align:center">${escapeHtml(v.製作人)}</td>
+      <td style="text-align:center;white-space:nowrap">${vdSlash(v.製作日期)}</td>
+      <td style="text-align:center;white-space:nowrap">${vdSlash(v.完成日期)}</td>
+      <td style="text-align:center">${v.工時 === '' ? '' : v.工時}</td>
+      <td style="text-align:center;white-space:nowrap">${reuse}</td>
+      <td style="text-align:center">${sel}</td>
+      <td style="text-align:center">${v.備註 ? `<span class="nl-note" title="${escapeHtml(v.備註)}" onclick="toast('備註', vdItems.find(x=>x.ID==='${v.ID}').備註, 'info')">備</span>` : ''}</td>
+      <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openVdModal('${v.ID}')" title="編輯"><i class="bi bi-pencil"></i></button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="14" class="text-center text-muted py-4">沒有符合的影片</td></tr>';
+}
+
+async function vdQuickStatus(id, sel){
+  const v = vdItems.find(x => x.ID === id); const old = v.進度;
+  sel.style.backgroundColor = VD_COLORS[sel.value];
+  try{
+    const r = await nlPost({ action: 'setVideoStatus', data: { id, status: sel.value } });
+    if(!r.success){ toast('更新失敗', r.message, 'danger'); sel.value = old; sel.style.backgroundColor = VD_COLORS[old]; return; }
+    v.進度 = sel.value; if (r.完成日期) v.完成日期 = r.完成日期;
+    toast('已更新', '「' + v.影片名稱 + '」' + r.message + (r.完成日期 ? '，完成日期填入今天' : ''), 'success');
+    renderVideos();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); sel.value = old; sel.style.backgroundColor = VD_COLORS[old]; }
+}
+
+function vdSuggest(input, key, listId){
+  const v = input.value.trim().toLowerCase();
+  const list = document.getElementById(listId);
+  if (!v) { list.innerHTML = ''; return; }
+  const hits = [...new Set(vdItems.map(x => x[key]).filter(Boolean))].filter(x => x.toLowerCase().includes(v) && x.toLowerCase() !== v).slice(0, 8);
+  list.innerHTML = hits.map(x => `<option value="${escapeHtml(x)}">`).join('');
+}
+
+// 下一個編號：7＋年份兩碼＋（同年同代號最大流水號＋1）＋代號
+function vdNextCode(cat, year){
+  const L = vdCats[cat]; if (!L) return '';
+  const yy = String(year).slice(2, 4);
+  let max = 0;
+  vdItems.forEach(v => { if (_vdEdit && v.ID === _vdEdit.ID) return;
+    const m = (v.編號 || '').toUpperCase().match(/^7(\d{2})(\d{2,})([A-E])$/);
+    if (m && m[1] === yy && m[3] === L) max = Math.max(max, Number(m[2])); });
+  return '7' + yy + String(max + 1).padStart(2, '0') + L;
+}
+let _vdCodeAuto = false;
+function vdAutoCode(force){
+  const inp = document.getElementById('vdFCode');
+  if (!force && inp.value.trim() && !_vdCodeAuto) return;   // 自己打的編號不覆蓋
+  const cat = document.getElementById('vdFCatSel').value;
+  const made = document.getElementById('vdFMade').value;
+  const code = vdNextCode(cat, made ? made.slice(0, 4) : twToday().slice(0, 4));
+  if (!code) { if (force) toast('請先選類別', '選了類別才知道編號代號', 'warning'); return; }
+  inp.value = code; _vdCodeAuto = true;
+}
+
+function vdRenderReuse(){
+  document.getElementById('vdReuseList').innerHTML = _vdReuse.length
+    ? _vdReuse.map((d, i) => `<span class="vd-reuse-item">第 ${i + 1} 次沿用・${d.replace(/-/g, '/')}<button type="button" title="移除" onclick="_vdReuse.splice(${i},1);vdRenderReuse()"><i class="bi bi-x-lg"></i></button></span>`).join('')
+    : '<span style="font-size:.78rem;color:#94a3b8">還沒有沿用紀錄</span>';
+  const code = document.getElementById('vdFCode').value.trim().match(/^7(\d{2})/);
+  const base = _vdReuse.length ? _vdReuse[_vdReuse.length - 1] : code ? '20' + code[1] : (document.getElementById('vdFMade').value || document.getElementById('vdFDone').value);
+  document.getElementById('vdReviewHint').textContent = base ? '下次檢視：' + (Number(base.slice(0, 4)) + VD_REVIEW_YEARS) + ' 年' : '';
+}
+function vdAddReuse(){
+  const d = document.getElementById('vdFReuse').value;
+  if (!d) { toast('請選日期', '先選沿用日期再按新增', 'warning'); return; }
+  if (!_vdReuse.includes(d)) _vdReuse.push(d);
+  _vdReuse.sort(); document.getElementById('vdFReuse').value = ''; vdRenderReuse();
+}
+function vdStatusChanged(){
+  const st = document.getElementById('vdFStatus').value, done = document.getElementById('vdFDone');
+  if (st === '已完成' && !done.value) done.value = twToday();
+}
+
+function openVdModal(id){
+  const v = id ? vdItems.find(x => x.ID === id) : null;
+  _vdEdit = v; _vdReuse = v ? v.沿用日期.slice() : []; _vdCodeAuto = false;
+  document.getElementById('vdModalTitle').textContent = v ? '編輯影片' : '新增影片';
+  document.getElementById('vdFStatus').innerHTML = vdStatuses.map(s => `<option>${s}</option>`).join('');
+  document.getElementById('vdFCatSel').innerHTML = '<option value="">請選擇</option>' + Object.keys(vdCats).map(c => `<option value="${c}">${c}（${vdCats[c]}）</option>`).join('');
+  document.getElementById('vdFMakerSel').innerHTML = '<option value="">請選擇</option>' + vdMakers.map(m => `<option>${m}</option>`).join('');
+  document.getElementById('vdLangList').innerHTML = vdLangs.map(l => `<option value="${l}">`).join('');
+  document.getElementById('vdUnitList').innerHTML = ''; document.getElementById('vdPersonList').innerHTML = '';
+  const set = (k, val) => document.getElementById(k).value = val;
+  set('vdFName', v ? v.影片名稱 : ''); set('vdFStatus', v ? v.進度 : '申請中'); set('vdFCatSel', v ? v.類別 : '');
+  set('vdFCode', v ? v.編號 : ''); set('vdFLang', v ? v.語言 : ''); set('vdFUnit', v ? v.申請單位 : '');
+  set('vdFPerson', v ? v.申請人 : ''); set('vdFExt', v ? v.分機 : ''); set('vdFMakerSel', v ? v.製作人 : '');
+  set('vdFMade', v ? v.製作日期 : ''); set('vdFDone', v ? v.完成日期 : ''); set('vdFHours', v ? v.工時 : '');
+  set('vdFNote', v ? v.備註 : ''); set('vdFReuse', '');
+  document.getElementById('vdDelBtn').style.display = v ? '' : 'none';
+  vdRenderReuse();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('vdModal')).show();
+}
+
+async function saveVdNow(){
+  const g = k => document.getElementById(k).value.trim();
+  const data = { ID: _vdEdit ? _vdEdit.ID : '', 影片名稱: g('vdFName'), 進度: g('vdFStatus'), 類別: g('vdFCatSel'), 編號: g('vdFCode').toUpperCase(),
+    語言: g('vdFLang'), 申請單位: g('vdFUnit'), 申請人: g('vdFPerson'), 分機: g('vdFExt'), 製作人: g('vdFMakerSel'),
+    製作日期: g('vdFMade'), 完成日期: g('vdFDone'), 工時: g('vdFHours'), 沿用日期: _vdReuse.slice(), 備註: g('vdFNote') };
+  if (!data.影片名稱) { toast('請填寫影片名稱', '', 'warning'); return; }
+  if (data.編號 && !/^7\d{4,}[A-E]$/.test(data.編號)) { toast('編號格式不太對', '例如 72645B（7＋年份兩碼＋流水號＋代號）', 'warning'); return; }
+  showLoad('儲存中...');
+  try{
+    const r = await nlPost({ action: 'saveVideo', data });
+    if(!r.success){ toast('儲存失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('vdModal')).hide();
+    toast('已儲存', r.message, 'success');
+    await loadVideos();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// ── 年度檢視 ──
+// 某一年要檢視的影片：已完成，而且「那一年之前最後一次沿用（沒有就用編號年份）」＋2 年 ≤ 那一年
+function vdReviewInfo(v, Y){
+  if (v.進度 !== '已完成') return null;
+  const before = v.沿用日期.filter(d => Number(d.slice(0, 4)) < Y);
+  const inY = v.沿用日期.filter(d => Number(d.slice(0, 4)) === Y);
+  const baseY = before.length ? Number(before[before.length - 1].slice(0, 4)) : Number(vdYear(v) || 0);
+  if (!baseY || baseY + VD_REVIEW_YEARS > Y) return null;
+  return { last: before.length ? before[before.length - 1] : '', reused: inY.length ? inY[inY.length - 1] : '' };
+}
+function openVdReview(){
+  const ty = Number(twToday().slice(0, 4));
+  const sel = document.getElementById('vdRvYear'); const keep = sel.value || String(ty);
+  sel.innerHTML = [ty - 1, ty, ty + 1, ty + 2].map(y => `<option value="${y}" ${String(y) === keep ? 'selected' : ''}>${y} 年檢視</option>`).join('');
+  document.getElementById('vdRvDate').value = twToday();
+  renderVdReview();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('vdReviewModal')).show();
+}
+function renderVdReview(){
+  const Y = Number(document.getElementById('vdRvYear').value);
+  const rows = vdItems.map(v => ({ v, r: vdReviewInfo(v, Y) })).filter(x => x.r)
+    .sort((a, b) => (a.r.reused ? 1 : 0) - (b.r.reused ? 1 : 0) || (a.v.編號 || '').localeCompare(b.v.編號 || ''));
+  const done = rows.filter(x => x.r.reused).length;
+  document.getElementById('vdRvSum').innerHTML = `<span>${Y} 年應檢視 <b>${rows.length}</b> 支</span><span style="color:#2563eb">已沿用 <b>${done}</b> 支</span><span style="color:#b45309">還沒處理 <b>${rows.length - done}</b> 支</span>`;
+  document.getElementById('vdRvAll').checked = false;
+  document.getElementById('vdRvBody').innerHTML = rows.length ? rows.map(({ v, r }) => `<tr>
+      <td style="text-align:center">${r.reused ? '' : `<input type="checkbox" class="form-check-input vd-rv-ck" value="${v.ID}">`}</td>
+      <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號)}</span></td>
+      <td style="font-weight:600">${escapeHtml(v.影片名稱)}${vdIncomplete(v) ? ' <span class="vd-due" style="background:#fee2e2;color:#b91c1c">資料未齊全</span>' : ''}</td>
+      <td style="text-align:center">${v.類別 ? `<span class="vd-cat">${escapeHtml(v.類別)}</span>` : ''}</td>
+      <td style="text-align:center">${escapeHtml(v.申請單位)}</td>
+      <td style="text-align:center">${vdSlash(v.製作日期)}</td>
+      <td style="text-align:center">${vdSlash(r.last)}</td>
+      <td style="text-align:center">${r.reused
+        ? `<span style="color:#2563eb;font-weight:700"><i class="bi bi-check-circle-fill me-1"></i>已沿用 ${r.reused.replace(/-/g, '/')}</span> <button class="btn btn-link btn-sm p-0 ms-1" style="font-size:.74rem" onclick="vdReuseSet(['${v.ID}'],'${r.reused}',true)">復原</button>`
+        : `<button class="btn btn-outline-primary btn-sm py-0" onclick="vdReuseSet(['${v.ID}'])"><i class="bi bi-arrow-repeat me-1"></i>沿用</button>`}</td>
+    </tr>`).join('') : `<tr><td colspan="8" class="text-center text-muted py-4">${Y} 年沒有需要檢視的影片 🌿</td></tr>`;
+}
+function vdReuseChecked(){
+  const ids = [...document.querySelectorAll('.vd-rv-ck:checked')].map(c => c.value);
+  if (!ids.length) { toast('還沒勾選', '先勾選要沿用的影片', 'warning'); return; }
+  vdReuseSet(ids);
+}
+async function vdReuseSet(ids, date, remove){
+  const d = date || document.getElementById('vdRvDate').value || twToday();
+  showLoad(remove ? '復原中...' : '沿用中...');
+  try{
+    const r = await nlPost({ action: 'setVideoReuse', data: { ids, date: d, remove: !!remove } });
+    if(!r.success){ toast('失敗', r.message, 'danger'); return; }
+    ids.forEach(id => { const v = vdItems.find(x => x.ID === id); if (!v) return;
+      v.沿用日期 = remove ? v.沿用日期.filter(x => x !== d) : [...new Set(v.沿用日期.concat([d]))].sort(); });
+    toast('完成', r.message, 'success');
+    renderVdReview(); renderVideos();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// ── 匯出 Excel ──
+function openVdExport(){
+  const ty = Number(twToday().slice(0, 4));
+  const years = [...new Set(vdItems.map(vdYear).filter(Boolean).map(Number).concat([ty]))].sort();
+  const opt = sel => years.map(y => `<option value="${y}" ${y === sel ? 'selected' : ''}>${y} 年</option>`).join('');
+  document.getElementById('vdExFrom').innerHTML = opt(Math.max(years[0], ty - 1));
+  document.getElementById('vdExTo').innerHTML = opt(ty);
+  vdExCount();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('vdExportModal')).show();
+}
+function vdExList(){
+  let a = Number(document.getElementById('vdExFrom').value), b = Number(document.getElementById('vdExTo').value);
+  if (a > b) [a, b] = [b, a];
+  const onlyDone = document.getElementById('vdExDone').checked, inc = document.getElementById('vdExInc').checked;
+  return { a, b, list: vdItems.filter(v => { const y = Number(vdYear(v)); return y >= a && y <= b
+    && (!onlyDone || v.進度 === '已完成') && v.進度 !== '取消製作' && (inc || !vdIncomplete(v)); })
+    .sort((x, y) => (x.編號 || 'z').localeCompare(y.編號 || 'z')) };
+}
+function vdExCount(){ const { a, b, list } = vdExList(); document.getElementById('vdExInfo').textContent = `${a}～${b} 年，共 ${list.length} 支影片`; }
+function vdExportNow(){
+  const { a, b, list } = vdExList();
+  if (!list.length) { toast('沒有資料', '這個範圍沒有可以匯出的影片', 'warning'); return; }
+  const head = ['年度', '編號', '類別代號', '類別', '影片名稱', '申請單位', '申請人', '語言', '製作人', '製作日期', '完成日期', '工時', '沿用日期', '進度', '備註'];
+  const rows = list.map(v => [Number(vdYear(v)) || '', v.編號, vdLetter(v), v.類別, v.影片名稱, v.申請單位, v.申請人, v.語言, v.製作人,
+    vdSlashTxt(v.製作日期), vdSlashTxt(v.完成日期), v.工時 === '' ? '' : v.工時, v.沿用日期.map(vdSlashTxt).join('、'), v.進度, v.備註]);
+  const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
+  ws['!cols'] = [6, 9, 8, 8, 40, 22, 9, 8, 8, 11, 11, 6, 22, 8, 24].map(w => ({ wch: w }));
+  ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: head.length - 1 } }) };
+  // 類別統計
+  const yrs = []; for (let y = a; y <= b; y++) yrs.push(y);
+  const sum = [['類別'].concat(yrs.map(y => y + ' 年')).concat(['合計'])];
+  VD_LETTERS.forEach(([L, name]) => { const c = yrs.map(y => list.filter(v => Number(vdYear(v)) === y && vdLetter(v) === L).length);
+    sum.push([L + ' ' + name].concat(c).concat([c.reduce((p, q) => p + q, 0)])); });
+  const tot = yrs.map(y => list.filter(v => Number(vdYear(v)) === y).length);
+  sum.push(['合計'].concat(tot).concat([tot.reduce((p, q) => p + q, 0)]));
+  const ws2 = XLSX.utils.aoa_to_sheet(sum); ws2['!cols'] = [14].concat(yrs.map(() => 9)).concat([8]).map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '影片清單'); XLSX.utils.book_append_sheet(wb, ws2, '類別統計');
+  XLSX.writeFile(wb, `視訊影片清單_${a === b ? a : a + '-' + b}.xlsx`);
+  bootstrap.Modal.getInstance(document.getElementById('vdExportModal')).hide();
+  toast('已匯出', `${a === b ? a : a + '～' + b} 年共 ${list.length} 支影片`, 'success');
+}
+function vdSlashTxt(d){ return d ? d.replace(/-/g, '/') : ''; }
+
+async function deleteVdNow(){
+  if (!_vdEdit) return;
+  if (!confirm('確定要刪除「' + _vdEdit.影片名稱 + '」嗎？')) return;
+  showLoad('刪除中...');
+  try{
+    const r = await nlPost({ action: 'deleteVideo', id: _vdEdit.ID });
+    if(!r.success){ toast('刪除失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('vdModal')).hide();
+    toast('已刪除', r.message, 'success');
+    await loadVideos();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
 async function loadProgress(){
   if(!getToken()) return;
   showLoad('讀取導入進度...');
@@ -3012,6 +3662,265 @@ async function deletePgNow(){
     bootstrap.Modal.getInstance(document.getElementById('pgModal')).hide();
     toast('已刪除', '', 'success');
     await loadProgress();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// ══════════════════════════════════════════════
+//  行事曆 ─ Google 日曆「教材組」
+// ══════════════════════════════════════════════
+let calY = 0, calM = 0, calEvents = [], calColor = '#039be5', _calEdit = null, _calColorSel = '', calHolidays = [], calUpcoming = [], calMax = 3;
+// Google 日曆的活動顏色（編號 1～11）
+const CAL_COLORS = { '1':'#7986cb', '2':'#33b679', '3':'#8e24aa', '4':'#e67c73', '5':'#f6bf26', '6':'#f4511e', '7':'#039be5', '8':'#616161', '9':'#3f51b5', '10':'#0b8043', '11':'#d50000' };
+const CAL_COLOR_NAMES = { '1':'薰衣草紫', '2':'鼠尾草綠', '3':'葡萄紫', '4':'紅鶴粉', '5':'香蕉黃', '6':'橘子橙', '7':'孔雀藍', '8':'石墨灰', '9':'藍莓藍', '10':'羅勒綠', '11':'番茄紅' };
+
+function calYMD(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function calAddDays(s, n){ const [y, m, d] = s.split('-').map(Number); return calYMD(new Date(y, m - 1, d + n)); }
+function calEvColor(ev){ return CAL_COLORS[ev.color] || calColor; }
+// 活動涵蓋哪幾天（全天活動的結束日不含當天；跨夜活動結束在 00:00 也不算那天）
+function calEvDays(ev){
+  const s = ev.start.slice(0, 10);
+  let e = ev.end.slice(0, 10);
+  if (ev.allDay || ev.end.slice(11) === '00:00') e = calAddDays(e, -1);
+  if (e < s) e = s;
+  const out = []; for (let d = s; d <= e; d = calAddDays(d, 1)) out.push(d);
+  return out;
+}
+function calRange(){
+  const first = new Date(calY, calM - 1, 1);
+  const start = new Date(calY, calM - 1, 1 - first.getDay());
+  const days = new Date(calY, calM, 0).getDate();
+  const weeks = Math.ceil((first.getDay() + days) / 7);
+  return { start: calYMD(start), end: calYMD(new Date(start.getFullYear(), start.getMonth(), start.getDate() + weeks * 7)), weeks };
+}
+
+function calGo(step){
+  if (!calY || step === 0) { const t = twToday(); calY = Number(t.slice(0, 4)); calM = Number(t.slice(5, 7)); }
+  else { calM += step; if (calM < 1) { calM = 12; calY--; } if (calM > 12) { calM = 1; calY++; } }
+  loadCalendar(true);
+}
+
+async function loadCalendar(navOnly){
+  if(!getToken()) return;
+  if(!calY){ const t = twToday(); calY = Number(t.slice(0, 4)); calM = Number(t.slice(5, 7)); }
+  document.getElementById('calTitle').textContent = calY + '年' + calM + '月';
+  calHolidays = [];
+  renderCalendar();   // 先畫空的月曆
+  const r = calRange();
+  const grid = document.getElementById('calGrid'); grid.style.opacity = '.55';
+  const tok = '&token=' + encodeURIComponent(getToken());
+  if(!navOnly) loadUpcoming(tok);
+  try{
+    const data = await fetchJson(API + '?action=queryCalendar&holidays=1&start=' + r.start + '&end=' + r.end + tok);
+    if(!data.success){ toast('讀取日曆失敗', data.message, 'danger'); return; }
+    calEvents = data.events || [];
+    calHolidays = (data.holidays || []).filter(h => calIsOffHoliday(h.name));   // 只留有放假的國定假日
+    document.getElementById('calName').textContent = 'Google 日曆「教材組」';
+    renderCalendar();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ grid.style.opacity = ''; }
+}
+
+// 即將到來的行程：今天起 30 天
+async function loadUpcoming(tok){
+  const t = twToday();
+  try{
+    const data = await fetchJson(API + '?action=queryCalendar&start=' + t + '&end=' + calAddDays(t, 30) + tok);
+    calUpcoming = data.success ? (data.events || []).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0) : [];
+  }catch(err){ calUpcoming = []; }
+  renderUpcoming();
+}
+const CAL_WD = ['日', '一', '二', '三', '四', '五', '六'];
+function calWd(d){ const [y, m, x] = d.split('-').map(Number); return CAL_WD[new Date(y, m - 1, x).getDay()]; }
+function renderUpcoming(){
+  const box = document.getElementById('upList'); const t = twToday(); const tm = calAddDays(t, 1);
+  if(!calUpcoming.length){ box.innerHTML = '<div class="text-muted" style="font-size:.78rem">未來 30 天沒有行程 🌿</div>'; return; }
+  const groups = []; const LIMIT = 12;
+  calUpcoming.slice(0, LIMIT).forEach((ev, i) => {
+    let d = ev.start.slice(0, 10); if (d < t) d = t;
+    if (!groups.length || groups[groups.length - 1].d !== d) groups.push({ d, items: [] });
+    groups[groups.length - 1].items.push(i);
+  });
+  let html = groups.map(g => {
+    const d = g.d, cls = d === t ? 'today' : d === tm ? 'tomorrow' : '';
+    const evs = g.items.map(i => { const ev = calUpcoming[i];
+      const days = calEvDays(ev);
+      const time = ev.allDay ? (days.length > 1 ? '全天・到 ' + Number(days[days.length - 1].slice(5, 7)) + '/' + Number(days[days.length - 1].slice(8)) : '全天')
+                             : ev.start.slice(11) + ' – ' + ev.end.slice(11);
+      return `<div class="up-ev" onclick="openCalUp(${i})" title="${escapeHtml(ev.title)}"><span class="cal-dot" style="background:${calEvColor(ev)}"></span><div style="min-width:0"><div class="n">${escapeHtml(ev.title)}</div><div class="t">${time}${ev.location ? '　📍' + escapeHtml(ev.location) : ''}</div></div></div>`;
+    }).join('');
+    return `<div class="up-day ${cls}"><div class="up-date"><div class="m">${Number(d.slice(5, 7))}月</div><div class="dd">${Number(d.slice(8))}</div><div class="w">${d === t ? '今天' : d === tm ? '明天' : '週' + calWd(d)}</div></div><div class="up-evs">${evs}</div></div>`;
+  }).join('');
+  if (calUpcoming.length > LIMIT) html += `<div class="text-muted mt-2" style="font-size:.72rem">還有 ${calUpcoming.length - LIMIT} 項，請看月曆</div>`;
+  box.innerHTML = html;
+}
+function openCalUp(i){
+  const ev = calUpcoming[i];
+  let k = calEvents.findIndex(e => e.id === ev.id && e.start === ev.start);
+  if (k < 0) { calEvents.push(ev); k = calEvents.length - 1; }
+  openCalModal(k);
+}
+
+// 會放假的國定假日（Google 的節慶日曆也有冬至、聖誕節這類不放假的節日，用名稱判斷）
+const CAL_OFF_KEYS = ['開國紀念','元旦','除夕','春節','初一','初二','初三','初四','初五','小年夜','和平紀念','兒童節','婦幼節','清明','民族掃墓','勞動節','端午','中秋','國慶','行憲紀念','光復','教師節','孔子誕辰','補假','放假'];
+function calIsOffHoliday(name){ return !/上班|補班/.test(name) && CAL_OFF_KEYS.some(k => name.includes(k)); }
+// 連假：週末＋放假的國定假日連在一起，至少 3 天、而且有包含國定假日
+function calLongDays(start, days){
+  const off = {}; calHolidays.forEach(h => { if (calIsOffHoliday(h.name)) off[h.date] = 1; });
+  const isOff = d => { const [y, m, x] = d.split('-').map(Number); const w = new Date(y, m - 1, x).getDay(); return w === 0 || w === 6 || !!off[d]; };
+  const out = {}; let run = [];
+  const flush = () => { if (run.length >= 3 && run.some(d => off[d])) run.forEach(d => out[d] = 1); run = []; };
+  for (let i = -4; i < days + 4; i++) { const d = calAddDays(start, i); if (isOff(d)) run.push(d); else flush(); }
+  flush();
+  return out;
+}
+// 小月曆（跟主月曆同一個月），紅字＝國定假日、黃底＝連假
+function renderMini(){
+  const r = calRange(); const today = twToday();
+  const hol = {}; calHolidays.forEach(h => { (hol[h.date] = hol[h.date] || []).push(h.name); });
+  document.getElementById('miniTitle').textContent = calY + '年' + calM + '月';
+  const longD = calLongDays(r.start, r.weeks * 7);
+  let html = CAL_WD.map(w => `<div class="w">${w}</div>`).join('');
+  for (let i = 0; i < r.weeks * 7; i++) {
+    const d = calAddDays(r.start, i);
+    const inMonth = Number(d.slice(5, 7)) === calM;
+    const cls = ['d', inMonth ? '' : 'out', hol[d] ? 'hol' : '', longD[d] && d !== today ? 'long' : '', d === today ? 'today' : ''].join(' ');
+    const tip = [].concat(hol[d] || [], longD[d] ? ['連假'] : []).join('、');
+    html += `<div class="${cls}" ${tip ? `title="${escapeHtml(tip)}"` : ''}>${Number(d.slice(8))}</div>`;
+  }
+  document.getElementById('miniGrid').innerHTML = html;
+  const list = calHolidays.filter(h => Number(h.date.slice(5, 7)) === calM).sort((x, y) => x.date < y.date ? -1 : 1);
+  document.getElementById('miniHol').innerHTML = list.length
+    ? list.map(h => `<div><span>${Number(h.date.slice(5, 7))}/${Number(h.date.slice(8))}（${calWd(h.date)}）</span>${escapeHtml(h.name)}</div>`).join('')
+    : '<div class="text-muted">這個月沒有國定假日</div>';
+}
+
+// 月曆剛好填滿畫面高度（電腦版）
+function calFit(){
+  const card = document.getElementById('calCard'); const wrap = document.getElementById('calWrap');
+  if (!card || !card.offsetParent) return false;
+  const r = calRange();
+  if (window.innerWidth < 992) { card.style.height = ''; wrap.style.height = ''; document.getElementById('calGrid').style.gridTemplateRows = ''; const ch = calMax; calMax = 3; return ch !== calMax; }
+  const h = Math.max(520, window.innerHeight - card.getBoundingClientRect().top - 18);
+  card.style.height = h + 'px'; wrap.style.height = h + 'px';
+  document.getElementById('calGrid').style.gridTemplateRows = 'repeat(' + r.weeks + ', minmax(0, 1fr))';
+  const cellH = (h - 36) / r.weeks;
+  const m = Math.max(2, Math.floor((cellH - 36) / 20));
+  const changed = m !== calMax; calMax = m; return changed;
+}
+let _calFitT = null;
+window.addEventListener('resize', () => { clearTimeout(_calFitT); _calFitT = setTimeout(() => { if (calFit()) renderCalendar(); }, 120); });
+
+function renderCalendar(){
+  calFit();
+  const r = calRange(); const today = twToday();
+  const byDay = {};
+  calEvents.forEach((ev, i) => calEvDays(ev).forEach(d => (byDay[d] = byDay[d] || []).push(i)));
+  const sortIdx = (a, b) => {
+    const A = calEvents[a], B = calEvents[b];
+    const aBar = A.allDay || calEvDays(A).length > 1, bBar = B.allDay || calEvDays(B).length > 1;
+    if (aBar !== bBar) return aBar ? -1 : 1;
+    return A.start < B.start ? -1 : A.start > B.start ? 1 : 0;
+  };
+  const MAX = calMax; let html = '';
+  for (let i = 0; i < r.weeks * 7; i++) {
+    const d = calAddDays(r.start, i);
+    const inMonth = Number(d.slice(5, 7)) === calM;
+    const list = (byDay[d] || []).sort(sortIdx);
+    const dayNum = Number(d.slice(8));
+    const label = dayNum === 1 ? Number(d.slice(5, 7)) + '月' + dayNum + '日' : dayNum;
+    const evHtml = list.slice(0, list.length > MAX ? MAX - 1 : MAX).map(idx => {
+      const ev = calEvents[idx]; const col = calEvColor(ev);
+      const bar = ev.allDay || calEvDays(ev).length > 1;
+      const tip = escapeHtml(ev.title + (ev.allDay ? '' : '（' + ev.start.slice(11) + '～' + ev.end.slice(11) + '）') + (ev.location ? '　📍' + ev.location : ''));
+      const days = calEvDays(ev);
+      const contL = d !== days[0] && i % 7 !== 0, contR = d !== days[days.length - 1] && i % 7 !== 6;
+      return bar
+        ? `<div class="cal-ev cal-bar ${contL ? 'cont-l' : ''} ${contR ? 'cont-r' : ''}" style="background:${col}" title="${tip}" onclick="event.stopPropagation();openCalModal(${idx})">${ev.start.slice(0, 10) === d || i % 7 === 0 ? escapeHtml(ev.title) : '&nbsp;'}</div>`
+        : `<div class="cal-ev" title="${tip}" onclick="event.stopPropagation();openCalModal(${idx})"><span class="cal-dot" style="background:${col}"></span><span class="cal-t">${ev.start.slice(11)}</span> ${escapeHtml(ev.title)}</div>`;
+    }).join('');
+    const more = list.length > MAX ? `<div class="cal-more" onclick="event.stopPropagation();openCalDay('${d}')">還有 ${list.length - (MAX - 1)} 項</div>` : '';
+    html += `<div class="cal-cell ${inMonth ? '' : 'out'}" onclick="openCalModal(null,'${d}')">
+      <div class="cal-dnum"><span class="${d === today ? 'today' : ''}">${label}</span></div>${evHtml}${more}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+  renderMini();
+}
+
+function openCalDay(d){
+  const list = calEvents.map((ev, i) => i).filter(i => calEvDays(calEvents[i]).includes(d)).sort((a, b) => calEvents[a].start < calEvents[b].start ? -1 : 1);
+  document.getElementById('calDayTitle').textContent = Number(d.slice(5, 7)) + '月' + Number(d.slice(8)) + '日';
+  document.getElementById('calDayBody').innerHTML = list.map(i => { const ev = calEvents[i];
+    return `<div class="cal-ev" style="padding:5px 4px" onclick="bootstrap.Modal.getInstance(document.getElementById('calDayModal')).hide();openCalModal(${i})"><span class="cal-dot" style="background:${calEvColor(ev)}"></span><span class="cal-t">${ev.allDay ? '全天' : ev.start.slice(11)}</span> ${escapeHtml(ev.title)}</div>`; }).join('');
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('calDayModal')).show();
+}
+
+function calRenderColors(){
+  const opts = [['', calColor, '預設']].concat(Object.keys(CAL_COLORS).map(k => [k, CAL_COLORS[k], CAL_COLOR_NAMES[k]]));
+  document.getElementById('calFColors').innerHTML = opts.map(([k, c, n]) =>
+    `<span class="cal-swatch ${k === _calColorSel ? 'on' : ''}" style="background:${c}" title="${n}" onclick="_calColorSel='${k}';calRenderColors()"></span>`).join('');
+}
+function calAllDayToggle(){ const on = document.getElementById('calFAllDay').checked; document.querySelectorAll('#calModal .cal-time').forEach(i => i.style.display = on ? 'none' : ''); }
+// 改開始日期／時間時，結束跟著往後推，保持原本的長度
+function calSyncEnd(isTime){
+  const sd = document.getElementById('calFSDate').value, ed = document.getElementById('calFEDate');
+  if (!isTime) { if (!ed.value || ed.value < sd) ed.value = sd; return; }
+  const st = document.getElementById('calFSTime').value, et = document.getElementById('calFETime');
+  if (st && ed.value === sd && (!et.value || et.value <= st)) { const [h, m] = st.split(':').map(Number); const t = Math.min(h * 60 + m + 60, 23 * 60 + 59); et.value = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+}
+
+function openCalModal(idx, date){
+  const ev = (idx !== null && idx !== undefined) ? calEvents[idx] : null;
+  _calEdit = ev; _calColorSel = ev ? (ev.color || '') : '';
+  const d0 = date || twToday();
+  document.getElementById('calModalTitle').textContent = ev ? '編輯活動' : '新增活動';
+  document.getElementById('calFTitle').value = ev ? ev.title : '';
+  document.getElementById('calFAllDay').checked = ev ? ev.allDay : false;
+  document.getElementById('calFSDate').value = ev ? ev.start.slice(0, 10) : d0;
+  document.getElementById('calFSTime').value = ev && !ev.allDay ? ev.start.slice(11) : '09:00';
+  document.getElementById('calFEDate').value = ev ? (ev.allDay ? calAddDays(ev.end, -1) : ev.end.slice(0, 10)) : d0;
+  document.getElementById('calFETime').value = ev && !ev.allDay ? ev.end.slice(11) : '10:00';
+  document.getElementById('calFLoc').value = ev ? ev.location : '';
+  document.getElementById('calFDesc').value = ev ? ev.description : '';
+  const recur = !!(ev && ev.recurring);
+  document.getElementById('calRecurNote').style.display = recur ? '' : 'none';
+  document.getElementById('calDelBtn').style.display = ev && !recur ? '' : 'none';
+  document.getElementById('calSaveBtn').style.display = recur ? 'none' : '';
+  calRenderColors(); calAllDayToggle();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('calModal')).show();
+}
+
+async function saveCalNow(){
+  const data = { id: _calEdit ? _calEdit.id : '', origStart: _calEdit ? _calEdit.start : '',
+    title: document.getElementById('calFTitle').value.trim(), allDay: document.getElementById('calFAllDay').checked,
+    startDate: document.getElementById('calFSDate').value, startTime: document.getElementById('calFSTime').value,
+    endDate: document.getElementById('calFEDate').value, endTime: document.getElementById('calFETime').value,
+    location: document.getElementById('calFLoc').value.trim(), description: document.getElementById('calFDesc').value.trim(), color: _calColorSel };
+  if(!data.title){ toast('請填寫活動名稱', '', 'danger'); return; }
+  if(!data.startDate || !data.endDate){ toast('請選擇日期', '', 'danger'); return; }
+  const s = data.startDate + (data.allDay ? '' : ' ' + data.startTime), e = data.endDate + (data.allDay ? '' : ' ' + data.endTime);
+  if (data.allDay ? e < s : e <= s) { toast('結束時間要晚於開始時間', '', 'danger'); return; }
+  showLoad('寫入 Google 日曆...');
+  try{
+    const r = await nlPost({ action:'saveCalEvent', data });
+    if(!r.success){ toast('儲存失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('calModal')).hide();
+    toast('儲存成功', r.message, 'success');
+    calY = Number(data.startDate.slice(0, 4)); calM = Number(data.startDate.slice(5, 7));
+    await loadCalendar();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+async function deleteCalNow(){
+  if(!_calEdit || !confirm('確定要刪除「' + _calEdit.title + '」嗎？\nGoogle 日曆上也會一起刪除。')) return;
+  showLoad('刪除中...');
+  try{
+    const r = await nlPost({ action:'deleteCalEvent', data:{ id:_calEdit.id, origStart:_calEdit.start } });
+    if(!r.success){ toast('刪除失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('calModal')).hide();
+    toast('已刪除', r.message, 'success');
+    await loadCalendar();
   }catch(err){ toast('連線失敗', err.message, 'danger'); }
   finally{ hideLoad(); }
 }
