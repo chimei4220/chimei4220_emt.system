@@ -1159,7 +1159,7 @@ a{color:var(--ac-dk);}
         <div class="row g-3">
           <div class="col-md-8"><label class="form-label fw-semibold">影片名稱</label><input type="text" class="form-control form-control-sm" id="vdFName" placeholder="例如：脊椎術後運動衛教_國語版"></div>
           <div class="col-6 col-md-4"><label class="form-label fw-semibold">進度</label><select class="form-select form-select-sm" id="vdFStatus" onchange="vdStatusChanged()"></select></div>
-          <div class="col-6 col-md-4"><label class="form-label fw-semibold">類別</label><select class="form-select form-select-sm" id="vdFCatSel" onchange="vdAutoCode()"></select></div>
+          <div class="col-6 col-md-4"><label class="form-label fw-semibold">類別</label><select class="form-select form-select-sm" id="vdFCatSel" onchange="vdAutoCode();vdReuseSecToggle()"></select></div>
           <div class="col-6 col-md-4"><label class="form-label fw-semibold">編號</label>
             <div class="input-group input-group-sm"><input type="text" class="form-control" id="vdFCode" placeholder="選類別會自動編號" style="text-transform:uppercase"><button class="btn btn-outline-secondary" type="button" onclick="vdAutoCode(true)" title="重新產生下一個編號"><i class="bi bi-magic"></i></button></div></div>
           <div class="col-6 col-md-4"><label class="form-label fw-semibold">語言</label><input type="text" class="form-control form-control-sm" id="vdFLang" list="vdLangList" autocomplete="off"><datalist id="vdLangList"></datalist></div>
@@ -1172,8 +1172,8 @@ a{color:var(--ac-dk);}
           <div class="col-6 col-md-3"><label class="form-label fw-semibold">製作日期</label><input type="date" class="form-control form-control-sm" id="vdFMade" onchange="vdAutoCode()"></div>
           <div class="col-6 col-md-3"><label class="form-label fw-semibold">完成日期</label><input type="date" class="form-control form-control-sm" id="vdFDone"></div>
           <div class="col-6 col-md-3"><label class="form-label fw-semibold">工時</label><div class="input-group input-group-sm"><input type="number" class="form-control" id="vdFHours" min="0" step="0.5"><span class="input-group-text">小時</span></div></div>
-          <div class="col-12"><hr class="my-1" style="border-color:#f1f5f9;opacity:1"><div style="font-size:.78rem;color:#94a3b8;font-weight:600">2 年檢視・沿用</div></div>
-          <div class="col-12">
+          <div class="col-12 vd-reuse-sec"><hr class="my-1" style="border-color:#f1f5f9;opacity:1"><div style="font-size:.78rem;color:#94a3b8;font-weight:600">2 年檢視・沿用</div></div>
+          <div class="col-12 vd-reuse-sec">
             <div id="vdReuseList" class="mb-1"></div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
               <input type="date" class="form-control form-control-sm" id="vdFReuse" style="width:auto">
@@ -1204,7 +1204,7 @@ a{color:var(--ac-dk);}
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body" style="font-size:.84rem">
-        <div style="font-size:.78rem;color:#64748b;margin-bottom:8px">已完成的影片從上次沿用（沒有沿用就從編號年份）算起滿 2 年要檢視。可以沿用的按「沿用」，會記下沿用日期，下次檢視就往後延 2 年。</div>
+        <div style="font-size:.78rem;color:#64748b;margin-bottom:8px">已完成的影片（活動類除外）從上次沿用（沒有沿用就從編號年份）算起滿 2 年要檢視。可以沿用的按「沿用」，會記下沿用日期，下次檢視就往後延 2 年。</div>
         <div class="vd-rv-sum" id="vdRvSum"></div>
         <div class="d-flex gap-2 align-items-center mb-2 flex-wrap">
           <span style="font-size:.8rem;color:#475569">沿用日期</span>
@@ -3285,7 +3285,11 @@ function vdYear(v){   // 影片年份：看編號（7＋年份兩碼），沒有
 // 檢視起算：最後一次沿用日期；沒有沿用就看影片年份（編號上的年份，例如 725xx → 2025）
 function vdBaseDate(v){ return v.沿用日期.length ? v.沿用日期[v.沿用日期.length - 1] : (vdYear(v) ? vdYear(v) + '-01-01' : ''); }
 function vdReviewYear(v){ const b = vdBaseDate(v); return b ? Number(b.slice(0, 4)) + VD_REVIEW_YEARS : 0; }
-function vdIsDue(v){ const y = vdReviewYear(v); return v.進度 === '已完成' && y && y <= Number(twToday().slice(0, 4)); }
+// 活動類（D）不需要 2 年檢視，也不記沿用日期
+function vdNoReview(v){ return vdLetter(v) === 'D'; }
+function vdIsDue(v){ if (vdNoReview(v)) return false; const y = vdReviewYear(v); return v.進度 === '已完成' && y && y <= Number(twToday().slice(0, 4)); }
+function vdReuseSecToggle(){ const D = vdCats[document.getElementById('vdFCatSel').value] === 'D' || /D$/i.test(document.getElementById('vdFCode').value.trim());
+  document.querySelectorAll('.vd-reuse-sec').forEach(e => e.style.display = D ? 'none' : ''); }
 function vdIncomplete(v){ return (v.備註 || '').includes('資料未齊全'); }
 function vdSlash(d){ return d ? d.replace(/-/g, '/') : '<span style="color:#cbd5e1">—</span>'; }
 
@@ -3335,7 +3339,7 @@ function renderVideos(){
     const sel = `<select class="form-select form-select-sm vd-st" style="background-color:${col}" onchange="vdQuickStatus('${v.ID}',this)">` +
       vdStatuses.map(s => `<option ${s === v.進度 ? 'selected' : ''}>${s}</option>`).join('') + '</select>';
     const ru = v.沿用日期;
-    const reuse = ru.length ? `${vdSlash(ru[ru.length - 1])}${ru.length > 1 ? `<span class="vd-cnt" title="${ru.join('、')}">×${ru.length}</span>` : ''}` : '<span style="color:#cbd5e1">—</span>';
+    const reuse = vdNoReview(v) ? '' : ru.length ? `${vdSlash(ru[ru.length - 1])}${ru.length > 1 ? `<span class="vd-cnt" title="${ru.join('、')}">×${ru.length}</span>` : ''}` : '<span style="color:#cbd5e1">—</span>';
     return `<tr class="${v.進度 === '取消製作' ? 'vd-cancel' : ''}">
       <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號) || '<span style="color:#cbd5e1">—</span>'}</span></td>
       <td><span class="vd-name" style="font-weight:600">${escapeHtml(v.影片名稱)}</span>${vdIsDue(v) ? '<span class="vd-due">待檢視</span>' : ''}</td>
@@ -3431,7 +3435,7 @@ function openVdModal(id){
   set('vdFMade', v ? v.製作日期 : ''); set('vdFDone', v ? v.完成日期 : ''); set('vdFHours', v ? v.工時 : '');
   set('vdFNote', v ? v.備註 : ''); set('vdFReuse', '');
   document.getElementById('vdDelBtn').style.display = v ? '' : 'none';
-  vdRenderReuse();
+  vdRenderReuse(); vdReuseSecToggle();
   bootstrap.Modal.getOrCreateInstance(document.getElementById('vdModal')).show();
 }
 
@@ -3456,7 +3460,7 @@ async function saveVdNow(){
 // ── 年度檢視 ──
 // 某一年要檢視的影片：已完成，而且「那一年之前最後一次沿用（沒有就用編號年份）」＋2 年 ≤ 那一年
 function vdReviewInfo(v, Y){
-  if (v.進度 !== '已完成') return null;
+  if (v.進度 !== '已完成' || vdNoReview(v)) return null;
   const before = v.沿用日期.filter(d => Number(d.slice(0, 4)) < Y);
   const inY = v.沿用日期.filter(d => Number(d.slice(0, 4)) === Y);
   const baseY = before.length ? Number(before[before.length - 1].slice(0, 4)) : Number(vdYear(v) || 0);
