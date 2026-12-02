@@ -117,6 +117,10 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .cal-more:hover{color:var(--ac);}
 .cal-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px #e2e8f0;}
 .cal-swatch.on{box-shadow:0 0 0 2px #1e293b;}
+#calFColors{gap:4px!important;}
+.cal-sw-item{display:flex;flex-direction:column;align-items:center;gap:7px;width:32px;cursor:pointer;}
+.cal-sw-item small{font-size:.68rem;color:#475569;font-weight:600;line-height:1;height:.7rem;white-space:nowrap;}
+.cal-sw-item.on small{color:#1e293b;font-weight:800;}
 /* 左側：小月曆＋即將到來 */
 .cal-wrap{display:flex;gap:16px;align-items:flex-start;}
 .cal-side{width:290px;flex:0 0 290px;display:flex;flex-direction:column;gap:14px;}
@@ -3859,10 +3863,13 @@ function openCalDay(d){
   bootstrap.Modal.getOrCreateInstance(document.getElementById('calDayModal')).show();
 }
 
+// 顏色用途（空字串＝預設色）
+const CAL_COLOR_USE = { '': '活動', '2': '拍照', '3': '錄影', '4': '庶務', '5': '臨技', '6': '重要', '11': '年假' };
 function calRenderColors(){
-  const opts = [['', calColor, '預設']].concat(Object.keys(CAL_COLORS).map(k => [k, CAL_COLORS[k], CAL_COLOR_NAMES[k]]));
-  document.getElementById('calFColors').innerHTML = opts.map(([k, c, n]) =>
-    `<span class="cal-swatch ${k === _calColorSel ? 'on' : ''}" style="background:${c}" title="${n}" onclick="_calColorSel='${k}';calRenderColors()"></span>`).join('');
+  const order = ['2', '3', '4', '5', '6', '11'].concat(Object.keys(CAL_COLORS).filter(k => !CAL_COLOR_USE[k]));   // 有用途的排前面
+  const opts = [['', calColor, '預設']].concat(order.map(k => [k, CAL_COLORS[k], CAL_COLOR_NAMES[k]]));
+  document.getElementById('calFColors').innerHTML = opts.map(([k, c, n]) => { const use = CAL_COLOR_USE[k] || '';
+    return `<div class="cal-sw-item ${k === _calColorSel ? 'on' : ''}" title="${use ? use + '（' + n + '）' : n}" onclick="_calColorSel='${k}';calRenderColors()"><span class="cal-swatch ${k === _calColorSel ? 'on' : ''}" style="background:${c}"></span><small>${use}</small></div>`; }).join('');
 }
 function calAllDayToggle(){ const on = document.getElementById('calFAllDay').checked; document.querySelectorAll('#calModal .cal-time').forEach(i => i.style.display = on ? 'none' : ''); }
 // 改開始日期／時間時，結束跟著往後推，保持原本的長度
