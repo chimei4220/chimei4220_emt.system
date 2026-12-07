@@ -1541,7 +1541,7 @@ async function doLogin(){
       sessionStorage.setItem('jczLoginName', r.name);
       document.getElementById('loginPage').classList.add('hidden');
       document.getElementById('currentUser').textContent = r.name;
-      loadChangelog(); loadCalendar();   // 財產清單改成點進「財產總覽」才讀取
+      showSavedVersion(); loadCalendar();   // 財產清單、更新日誌改成點進頁籤才讀取
     } else {
       errEl.textContent = r.message || '帳號或密碼錯誤';
     }
@@ -1581,7 +1581,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     _token = savedToken;
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('currentUser').textContent = savedName;
-    loadChangelog(); loadCalendar();   // 財產清單改成點進「財產總覽」才讀取
+    showSavedVersion(); loadCalendar();   // 財產清單、更新日誌改成點進頁籤才讀取
   }
 });
 
@@ -2617,9 +2617,15 @@ function formatChangelogContent(text){
   return html;
 }
 
+// 右上角版本：登入時不讀更新日誌，先顯示上次看到的版次（存在這台電腦的瀏覽器）
+function showSavedVersion(){
+  const verEl=document.getElementById('sidebarVersion'); const v=localStorage.getItem('lastVersion');
+  if(verEl && v) verEl.textContent='版本 '+v;
+}
 function renderChangelog(){
   const verEl=document.getElementById('sidebarVersion');
   if(verEl) verEl.textContent = changelogData.length ? ('版本 '+changelogData[0].版次) : '版本 v—';
+  if(changelogData.length) localStorage.setItem('lastVersion', changelogData[0].版次);
 
   const wrap=document.getElementById('changelogList');
   if(!changelogData.length){
