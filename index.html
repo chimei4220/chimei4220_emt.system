@@ -1139,7 +1139,6 @@ a{color:var(--ac-dk);}
           <th style="width:76px;text-align:center">製作人</th>
           <th style="width:96px;text-align:center">製作日期</th>
           <th style="width:96px;text-align:center">完成日期</th>
-          <th style="width:56px;text-align:center">工時</th>
           <th style="width:120px;text-align:center">沿用日期</th>
           <th style="width:104px;text-align:center">進度</th>
           <th style="width:40px;text-align:center">備</th>
@@ -1208,7 +1207,7 @@ a{color:var(--ac-dk);}
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body" style="font-size:.84rem">
-        <div style="font-size:.78rem;color:#64748b;margin-bottom:8px">已完成的影片（活動類除外）從上次沿用（沒有沿用就從編號年份）算起滿 2 年要檢視。可以沿用的按「沿用」，會記下沿用日期，下次檢視就往後延 2 年。</div>
+        <div style="font-size:.78rem;color:#64748b;margin-bottom:8px">已完成的影片（活動類除外）從上次沿用（沒有沿用就從編號年份）算起滿 2 年要檢視。可以沿用的按「沿用」，會記下沿用日期並換成沿用那一年的新編號（舊編號會保留），下次檢視就往後延 2 年。</div>
         <div class="vd-rv-sum" id="vdRvSum"></div>
         <div class="d-flex gap-2 align-items-center mb-2 flex-wrap">
           <span style="font-size:.8rem;color:#475569">沿用日期</span>
@@ -3275,11 +3274,12 @@ function pgSlash(d){ return d ? d.replace(/-/g, '/') : '<span style="color:#cbd5
 let vdItems = [], vdStatuses = ['申請中', '待拍攝', '製作中', '校對中', '送審中', '已完成', '取消製作'];
 let vdCats = { '簡介': 'A', '宣導': 'B', '衛教': 'B', '教學': 'C', '活動': 'D', '單位自製': 'E' };
 let vdMakers = ['沈俞汎', '王馨珮', '歐馨憶', '楊琇淳'], vdLangs = ['國語', '台語', '國台語', '英文', '印尼文', '現場音', '音樂'];
-let vdLetterFilter = '', _vdEdit = null, _vdReuse = [], _vdYearInit = false;
+let vdLetterFilter = '', _vdEdit = null, _vdReuse = [], _vdOld = [], _vdYearInit = false;
 const VD_COLORS = { '申請中': '#64748b', '待拍攝': '#ca8a04', '製作中': '#ea580c', '校對中': '#7c3aed', '送審中': '#db2777', '已完成': '#2563eb', '取消製作': '#94a3b8', '待檢視': '#b45309' };
 const VD_REVIEW_YEARS = 2;
 const VD_LETTERS = [['A', '簡介', '#2563eb'], ['B', '宣導・衛教', '#db2777'], ['C', '教學', '#7c3aed'], ['D', '活動', '#ea580c'], ['E', '單位自製', '#0d9488']];
-function vdLetter(v){ const m = (v.編號 || '').toUpperCase().match(/([A-E])$/); return m ? m[1] : (vdCats[v.類別] || ''); }
+// 類別以「類別」欄為準（例如活動影片後來改成教學示範用，編號可以保留原本的 D）；沒填類別才看編號最後的代號
+function vdLetter(v){ if (vdCats[v.類別]) return vdCats[v.類別]; const m = (v.編號 || '').toUpperCase().match(/([A-E])$/); return m ? m[1] : ''; }
 
 function vdYear(v){   // 影片年份：看編號（7＋年份兩碼），沒有編號就看製作日期
   const m = (v.編號 || '').match(/^7(\d{2})\d{2,}[A-E]$/i);
@@ -3292,7 +3292,8 @@ function vdReviewYear(v){ const b = vdBaseDate(v); return b ? Number(b.slice(0, 
 // 活動類（D）不需要 2 年檢視，也不記沿用日期
 function vdNoReview(v){ return vdLetter(v) === 'D'; }
 function vdIsDue(v){ if (vdNoReview(v)) return false; const y = vdReviewYear(v); return v.進度 === '已完成' && y && y <= Number(twToday().slice(0, 4)); }
-function vdReuseSecToggle(){ const D = vdCats[document.getElementById('vdFCatSel').value] === 'D' || /D$/i.test(document.getElementById('vdFCode').value.trim());
+function vdReuseSecToggle(){ const cat = document.getElementById('vdFCatSel').value;
+  const D = cat ? vdCats[cat] === 'D' : /D$/i.test(document.getElementById('vdFCode').value.trim());
   document.querySelectorAll('.vd-reuse-sec').forEach(e => e.style.display = D ? 'none' : ''); }
 function vdIncomplete(v){ return (v.備註 || '').includes('資料未齊全'); }
 function vdSlash(d){ return d ? d.replace(/-/g, '/') : '<span style="color:#cbd5e1">—</span>'; }
@@ -3328,7 +3329,7 @@ function renderVideos(){
         q = document.getElementById('vdFq').value.trim().toLowerCase();
   const base = vdItems.filter(v => (!y || vdYear(v) === y) && (!st || (st === '待檢視' ? vdIsDue(v) : v.進度 === st)) && (!mk || v.製作人 === mk)
     && (!dt || (dt === 'incomplete' ? vdIncomplete(v) : !vdIncomplete(v)))
-    && (!q || [v.影片名稱, v.編號, v.申請單位, v.申請人].join(' ').toLowerCase().includes(q)));
+    && (!q || [v.影片名稱, v.編號, (v.舊編號 || []).join(' '), v.申請單位, v.申請人].join(' ').toLowerCase().includes(q)));
   // 類別卡片（A～E 各幾支，數字跟著上面的篩選）
   const counted = base.filter(v => v.進度 !== '取消製作');
   document.getElementById('vdCards').innerHTML =
@@ -3345,7 +3346,7 @@ function renderVideos(){
     const ru = v.沿用日期;
     const reuse = vdNoReview(v) ? '' : ru.length ? `${vdSlash(ru[ru.length - 1])}${ru.length > 1 ? `<span class="vd-cnt" title="${ru.join('、')}">×${ru.length}</span>` : ''}` : '<span style="color:#cbd5e1">—</span>';
     return `<tr class="${v.進度 === '取消製作' ? 'vd-cancel' : ''}">
-      <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號) || '<span style="color:#cbd5e1">—</span>'}</span></td>
+      <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號) || '<span style="color:#cbd5e1">—</span>'}</span>${(v.舊編號 || []).length ? `<div style="font-size:.68rem;color:#94a3b8;white-space:nowrap" title="編號紀錄：${escapeHtml(v.舊編號.concat([v.編號]).join(' → '))}">原 ${escapeHtml(v.舊編號[v.舊編號.length - 1])}</div>` : ''}</td>
       <td><span class="vd-name" style="font-weight:600">${escapeHtml(v.影片名稱)}</span>${vdIsDue(v) ? '<span class="vd-due">待檢視</span>' : ''}</td>
       <td style="text-align:center">${v.類別 ? `<span class="vd-cat">${escapeHtml(v.類別)}</span>` : ''}</td>
       <td style="text-align:center">${escapeHtml(v.申請單位)}</td>
@@ -3354,13 +3355,12 @@ function renderVideos(){
       <td style="text-align:center">${escapeHtml(v.製作人)}</td>
       <td style="text-align:center;white-space:nowrap">${vdSlash(v.製作日期)}</td>
       <td style="text-align:center;white-space:nowrap">${vdSlash(v.完成日期)}</td>
-      <td style="text-align:center">${v.工時 === '' ? '' : v.工時}</td>
       <td style="text-align:center;white-space:nowrap">${reuse}</td>
       <td style="text-align:center">${sel}</td>
       <td style="text-align:center">${v.備註 ? `<span class="nl-note" title="${escapeHtml(v.備註)}" onclick="toast('備註', vdItems.find(x=>x.ID==='${v.ID}').備註, 'info')">備</span>` : ''}</td>
       <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openVdModal('${v.ID}')" title="編輯"><i class="bi bi-pencil"></i></button></td>
     </tr>`;
-  }).join('') : '<tr><td colspan="14" class="text-center text-muted py-4">沒有符合的影片</td></tr>';
+  }).join('') : '<tr><td colspan="13" class="text-center text-muted py-4">沒有符合的影片</td></tr>';
 }
 
 async function vdQuickStatus(id, sel){
@@ -3384,15 +3384,20 @@ function vdSuggest(input, key, listId){
 }
 
 // 下一個編號：7＋年份兩碼＋（同年同代號最大流水號＋1）＋代號
-function vdNextCode(cat, year){
-  const L = vdCats[cat]; if (!L) return '';
+function vdNextCode(cat, year, extra){ return vdNextCodeL(vdCats[cat], year, extra); }
+// 下一個編號（代號 L、年份 year）：所有影片的現在編號和舊編號都算，extra＝這一批已經配出去的號碼
+function vdNextCodeL(L, year, extra){
+  if (!L) return '';
   const yy = String(year).slice(2, 4);
   let max = 0;
-  vdItems.forEach(v => { if (_vdEdit && v.ID === _vdEdit.ID) return;
-    const m = (v.編號 || '').toUpperCase().match(/^7(\d{2})(\d{2,})([A-E])$/);
-    if (m && m[1] === yy && m[3] === L) max = Math.max(max, Number(m[2])); });
+  const scan = c => { const m = String(c || '').toUpperCase().match(/^7(\d{2})(\d{2,})([A-E])$/);
+    if (m && m[1] === yy && m[3] === L) max = Math.max(max, Number(m[2])); };
+  vdItems.forEach(v => { if (!(_vdEdit && v.ID === _vdEdit.ID)) scan(v.編號); (v.舊編號 || []).forEach(scan); });
+  if (_vdEdit) _vdOld.forEach(scan);
+  (extra || []).forEach(scan);
   return '7' + yy + String(max + 1).padStart(2, '0') + L;
 }
+function vdCodeYear(c){ const m = String(c || '').match(/^7(\d{2})/); return m ? Number('20' + m[1]) : 0; }
 let _vdCodeAuto = false;
 function vdAutoCode(force){
   const inp = document.getElementById('vdFCode');
@@ -3405,18 +3410,35 @@ function vdAutoCode(force){
 }
 
 function vdRenderReuse(){
-  document.getElementById('vdReuseList').innerHTML = _vdReuse.length
-    ? _vdReuse.map((d, i) => `<span class="vd-reuse-item">第 ${i + 1} 次沿用・${d.replace(/-/g, '/')}<button type="button" title="移除" onclick="_vdReuse.splice(${i},1);vdRenderReuse()"><i class="bi bi-x-lg"></i></button></span>`).join('')
-    : '<span style="font-size:.78rem;color:#94a3b8">還沒有沿用紀錄</span>';
+  document.getElementById('vdReuseList').innerHTML = (_vdReuse.length
+    ? _vdReuse.map((d, i) => `<span class="vd-reuse-item">第 ${i + 1} 次沿用・${d.replace(/-/g, '/')}<button type="button" title="移除" onclick="vdRemoveReuse(${i})"><i class="bi bi-x-lg"></i></button></span>`).join('')
+    : '<span style="font-size:.78rem;color:#94a3b8">還沒有沿用紀錄</span>')
+    + (_vdOld.length ? `<div style="font-size:.76rem;color:#64748b;margin-top:2px">編號紀錄：${_vdOld.concat([document.getElementById('vdFCode').value.trim() || '—']).map(escapeHtml).join(' → ')}</div>` : '');
   const code = document.getElementById('vdFCode').value.trim().match(/^7(\d{2})/);
   const base = _vdReuse.length ? _vdReuse[_vdReuse.length - 1] : code ? '20' + code[1] : (document.getElementById('vdFMade').value || document.getElementById('vdFDone').value);
   document.getElementById('vdReviewHint').textContent = base ? '下次檢視：' + (Number(base.slice(0, 4)) + VD_REVIEW_YEARS) + ' 年' : '';
 }
+// 沿用＝換新編號（沿用那一年），原本的編號記到編號紀錄
 function vdAddReuse(){
   const d = document.getElementById('vdFReuse').value;
   if (!d) { toast('請選日期', '先選沿用日期再按新增', 'warning'); return; }
-  if (!_vdReuse.includes(d)) _vdReuse.push(d);
-  _vdReuse.sort(); document.getElementById('vdFReuse').value = ''; vdRenderReuse();
+  if (_vdReuse.includes(d)) return;
+  _vdReuse.push(d); _vdReuse.sort();
+  const inp = document.getElementById('vdFCode'), cur = inp.value.trim().toUpperCase(), y = Number(d.slice(0, 4));
+  const L = vdCats[document.getElementById('vdFCatSel').value] || (cur.match(/([A-E])$/) || [])[1];
+  if (L && (!cur || vdCodeYear(cur) < y || !cur.endsWith(L))) {   // 年份比較舊、或類別代號不同（例如活動改教學）就換新編號
+    const nc = vdNextCodeL(L, y);
+    if (cur) _vdOld.push(cur);
+    inp.value = nc;
+    toast('已換新編號', (cur ? cur + ' → ' : '') + nc + '（' + y + ' 年沿用）', 'info');
+  }
+  document.getElementById('vdFReuse').value = ''; vdRenderReuse();
+}
+function vdRemoveReuse(i){
+  const d = _vdReuse.splice(i, 1)[0];
+  const inp = document.getElementById('vdFCode');
+  if (_vdOld.length && vdCodeYear(inp.value.trim()) === Number(d.slice(0, 4))) inp.value = _vdOld.pop();   // 換回原本的編號
+  vdRenderReuse();
 }
 function vdStatusChanged(){
   const st = document.getElementById('vdFStatus').value, done = document.getElementById('vdFDone');
@@ -3425,7 +3447,7 @@ function vdStatusChanged(){
 
 function openVdModal(id){
   const v = id ? vdItems.find(x => x.ID === id) : null;
-  _vdEdit = v; _vdReuse = v ? v.沿用日期.slice() : []; _vdCodeAuto = false;
+  _vdEdit = v; _vdReuse = v ? v.沿用日期.slice() : []; _vdOld = v ? (v.舊編號 || []).slice() : []; _vdCodeAuto = false;
   document.getElementById('vdModalTitle').textContent = v ? '編輯影片' : '新增影片';
   document.getElementById('vdFStatus').innerHTML = vdStatuses.map(s => `<option>${s}</option>`).join('');
   document.getElementById('vdFCatSel').innerHTML = '<option value="">請選擇</option>' + Object.keys(vdCats).map(c => `<option value="${c}">${c}（${vdCats[c]}）</option>`).join('');
@@ -3450,7 +3472,7 @@ async function saveVdNow(){
   const g = k => document.getElementById(k).value.trim();
   const data = { ID: _vdEdit ? _vdEdit.ID : '', 影片名稱: g('vdFName'), 進度: g('vdFStatus'), 類別: g('vdFCatSel'), 編號: g('vdFCode').toUpperCase(),
     語言: g('vdFLang'), 申請單位: g('vdFUnit'), 申請人: g('vdFPerson'), 分機: g('vdFExt'), 製作人: g('vdFMakerSel'),
-    製作日期: g('vdFMade'), 完成日期: g('vdFDone'), 工時: g('vdFHours'), 沿用日期: _vdReuse.slice(), 備註: g('vdFNote') };
+    製作日期: g('vdFMade'), 完成日期: g('vdFDone'), 工時: g('vdFHours'), 沿用日期: _vdReuse.slice(), 舊編號: _vdOld.slice(), 備註: g('vdFNote') };
   if (!data.影片名稱) { toast('請填寫影片名稱', '', 'warning'); return; }
   if (data.編號 && !/^7\d{4,}[A-E]$/.test(data.編號)) { toast('編號格式不太對', '例如 72645B（7＋年份兩碼＋流水號＋代號）', 'warning'); return; }
   showLoad('儲存中...');
@@ -3470,7 +3492,9 @@ function vdReviewInfo(v, Y){
   if (v.進度 !== '已完成' || vdNoReview(v)) return null;
   const before = v.沿用日期.filter(d => Number(d.slice(0, 4)) < Y);
   const inY = v.沿用日期.filter(d => Number(d.slice(0, 4)) === Y);
-  const baseY = before.length ? Number(before[before.length - 1].slice(0, 4)) : Number(vdYear(v) || 0);
+  const years = before.map(d => Number(d.slice(0, 4))).concat((v.舊編號 || []).concat([v.編號]).map(vdCodeYear)).filter(y => y && y < Y);
+  if (!years.length && !v.編號 && vdYear(v)) years.push(Number(vdYear(v)));
+  const baseY = years.length ? Math.max(...years) : 0;
   if (!baseY || baseY + VD_REVIEW_YEARS > Y) return null;
   return { last: before.length ? before[before.length - 1] : '', reused: inY.length ? inY[inY.length - 1] : '' };
 }
@@ -3491,7 +3515,7 @@ function renderVdReview(){
   document.getElementById('vdRvAll').checked = false;
   document.getElementById('vdRvBody').innerHTML = rows.length ? rows.map(({ v, r }) => `<tr>
       <td style="text-align:center">${r.reused ? '' : `<input type="checkbox" class="form-check-input vd-rv-ck" value="${v.ID}">`}</td>
-      <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號)}</span></td>
+      <td style="text-align:center"><span class="vd-code">${escapeHtml(v.編號)}</span>${r.reused && (v.舊編號 || []).length ? `<div style="font-size:.68rem;color:#94a3b8">原 ${escapeHtml(v.舊編號[v.舊編號.length - 1])}</div>` : ''}</td>
       <td style="font-weight:600">${escapeHtml(v.影片名稱)}${vdIncomplete(v) ? ' <span class="vd-due" style="background:#fee2e2;color:#b91c1c">資料未齊全</span>' : ''}</td>
       <td style="text-align:center">${v.類別 ? `<span class="vd-cat">${escapeHtml(v.類別)}</span>` : ''}</td>
       <td style="text-align:center">${escapeHtml(v.申請單位)}</td>
@@ -3509,13 +3533,23 @@ function vdReuseChecked(){
 }
 async function vdReuseSet(ids, date, remove){
   const d = date || document.getElementById('vdRvDate').value || twToday();
+  const y = Number(d.slice(0, 4)); const assigned = [];
+  const items = ids.map(id => { const v = vdItems.find(x => x.ID === id); if (!v) return null;
+    if (remove) return { id, restore: !!((v.舊編號 || []).length && vdCodeYear(v.編號) === y) };
+    const L = vdLetter(v);
+    if (!L || (v.編號 && vdCodeYear(v.編號) >= y && v.編號.toUpperCase().endsWith(L))) return { id };
+    const code = vdNextCodeL(L, y, assigned); assigned.push(code);
+    return { id, code };
+  }).filter(Boolean);
   showLoad(remove ? '復原中...' : '沿用中...');
   try{
-    const r = await nlPost({ action: 'setVideoReuse', data: { ids, date: d, remove: !!remove } });
+    const r = await nlPost({ action: 'setVideoReuse', data: { items, date: d, remove: !!remove } });
     if(!r.success){ toast('失敗', r.message, 'danger'); return; }
-    ids.forEach(id => { const v = vdItems.find(x => x.ID === id); if (!v) return;
-      v.沿用日期 = remove ? v.沿用日期.filter(x => x !== d) : [...new Set(v.沿用日期.concat([d]))].sort(); });
-    toast('完成', r.message, 'success');
+    items.forEach(it => { const v = vdItems.find(x => x.ID === it.id); if (!v) return;
+      v.舊編號 = v.舊編號 || [];
+      if (remove) { v.沿用日期 = v.沿用日期.filter(x => x !== d); if (it.restore) v.編號 = v.舊編號.pop(); }
+      else { v.沿用日期 = [...new Set(v.沿用日期.concat([d]))].sort(); if (it.code) { if (v.編號) v.舊編號.push(v.編號); v.編號 = it.code; } } });
+    toast('完成', r.message + (assigned.length ? '，已換新編號' : ''), 'success');
     renderVdReview(); renderVideos();
   }catch(err){ toast('連線失敗', err.message, 'danger'); }
   finally{ hideLoad(); }
@@ -3543,11 +3577,11 @@ function vdExCount(){ const { a, b, list } = vdExList(); document.getElementById
 function vdExportNow(){
   const { a, b, list } = vdExList();
   if (!list.length) { toast('沒有資料', '這個範圍沒有可以匯出的影片', 'warning'); return; }
-  const head = ['年度', '編號', '類別代號', '類別', '影片名稱', '申請單位', '申請人', '語言', '製作人', '製作日期', '完成日期', '工時', '沿用日期', '進度', '備註'];
-  const rows = list.map(v => [Number(vdYear(v)) || '', v.編號, vdLetter(v), v.類別, v.影片名稱, v.申請單位, v.申請人, v.語言, v.製作人,
+  const head = ['年度', '編號', '舊編號', '類別代號', '類別', '影片名稱', '申請單位', '申請人', '語言', '製作人', '製作日期', '完成日期', '工時', '沿用日期', '進度', '備註'];
+  const rows = list.map(v => [Number(vdYear(v)) || '', v.編號, (v.舊編號 || []).join('、'), vdLetter(v), v.類別, v.影片名稱, v.申請單位, v.申請人, v.語言, v.製作人,
     vdSlashTxt(v.製作日期), vdSlashTxt(v.完成日期), v.工時 === '' ? '' : v.工時, v.沿用日期.map(vdSlashTxt).join('、'), v.進度, v.備註]);
   const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
-  ws['!cols'] = [6, 9, 8, 8, 40, 22, 9, 8, 8, 11, 11, 6, 22, 8, 24].map(w => ({ wch: w }));
+  ws['!cols'] = [6, 9, 14, 8, 8, 40, 22, 9, 8, 8, 11, 11, 6, 22, 8, 24].map(w => ({ wch: w }));
   ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: head.length - 1 } }) };
   // 類別統計
   const yrs = []; for (let y = a; y <= b; y++) yrs.push(y);
