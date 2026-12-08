@@ -1541,7 +1541,7 @@ async function doLogin(){
       sessionStorage.setItem('jczLoginName', r.name);
       document.getElementById('loginPage').classList.add('hidden');
       document.getElementById('currentUser').textContent = r.name;
-      showSavedVersion(); loadCalendar();   // 財產清單、更新日誌改成點進頁籤才讀取
+      showSavedVersion(); loadCalendar(); loadChangelog(true);   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
     } else {
       errEl.textContent = r.message || '帳號或密碼錯誤';
     }
@@ -1581,7 +1581,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     _token = savedToken;
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('currentUser').textContent = savedName;
-    showSavedVersion(); loadCalendar();   // 財產清單、更新日誌改成點進頁籤才讀取
+    showSavedVersion(); loadCalendar(); loadChangelog(true);   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
   }
 });
 
@@ -1605,7 +1605,7 @@ function showPanel(name,el){
   const mn=document.getElementById('mobileNav'); if(mn&&mn.classList.contains('show')) bootstrap.Offcanvas.getInstance(mn)?.hide();
   const mu=document.getElementById('mnavUser'),cu=document.getElementById('currentUser'); if(mu&&cu) mu.textContent=cu.textContent;
   if(name==='assets'&&!allAssets.length) loadAssets();
-  if(name==='changelog') loadChangelog();
+  if(name==='changelog'){ if(_clgLoaded){ renderChangelog(); loadChangelog(true); } else loadChangelog(); }   // 背景讀好了就直接顯示，同時在背景抓最新
   if(name==='newsletter') loadNewsletter();
   if(name==='tutoring') loadTutoring();
   if(name==='progress') loadProgress();
@@ -2577,18 +2577,21 @@ async function loadRetired() {
 // 更新日誌
 let changelogData = [];
 
-async function loadChangelog(){
+// silent＝在背景讀：不跳遮罩、失敗也不跳提示（點進更新日誌時會再正常讀一次）
+let _clgLoaded = false;
+async function loadChangelog(silent){
   if(!getToken())return;
-  showLoad('讀取更新日誌...');
+  if(!silent) showLoad('讀取更新日誌...');
   try{
     const r=await fetch(API+'?action=queryChangelog&token='+encodeURIComponent(getToken()));
     const data=await r.json();
-    hideLoad();
-    if(!data.success){toast('載入失敗',data.message,'danger');return;}
-    changelogData = data.data||[];
-    renderChangelog();
-  }catch(err){hideLoad();toast('連線失敗',err.message,'danger');}
-  finally{hideLoad();}
+    if(!silent) hideLoad();
+    if(!data.success){ if(!silent) toast('載入失敗',data.message,'danger'); return; }
+    const changed = JSON.stringify(data.data||[]) !== JSON.stringify(changelogData);
+    changelogData = data.data||[]; _clgLoaded = true;
+    if(!silent || changed) renderChangelog();
+  }catch(err){ if(!silent){ hideLoad(); toast('連線失敗',err.message,'danger'); } }
+  finally{ if(!silent) hideLoad(); }
 }
 
 function escapeHtml(s){
@@ -3907,9 +3910,9 @@ function openCalDay(d){
 }
 
 // 顏色用途（空字串＝預設色）
-const CAL_COLOR_USE = { '': '活動', '2': '拍照', '3': '錄影', '4': '庶務', '5': '臨技', '6': '重要', '11': '年假' };
+const CAL_COLOR_USE = { '': '活動', '2': '拍照', '3': '錄影', '4': '庶務', '5': '臨技', '6': '重要', '11': '年假', '1': '會議' };
 function calRenderColors(){
-  const order = ['2', '3', '4', '5', '6', '11'].concat(Object.keys(CAL_COLORS).filter(k => !CAL_COLOR_USE[k]));   // 有用途的排前面
+  const order = ['2', '3', '4', '5', '6', '11', '1'].concat(Object.keys(CAL_COLORS).filter(k => !CAL_COLOR_USE[k]));   // 有用途的排前面
   const opts = [['', calColor, '預設']].concat(order.map(k => [k, CAL_COLORS[k], CAL_COLOR_NAMES[k]]));
   document.getElementById('calFColors').innerHTML = opts.map(([k, c, n]) => { const use = CAL_COLOR_USE[k] || '';
     return `<div class="cal-sw-item ${k === _calColorSel ? 'on' : ''}" title="${use ? use + '（' + n + '）' : n}" onclick="_calColorSel='${k}';calRenderColors()"><span class="cal-swatch ${k === _calColorSel ? 'on' : ''}" style="background:${c}"></span><small>${use}</small></div>`; }).join('');
