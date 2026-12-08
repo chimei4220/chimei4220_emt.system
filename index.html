@@ -178,6 +178,28 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .vd-rv-sum{display:flex;gap:10px;flex-wrap:wrap;font-size:.82rem;margin-bottom:10px;}
 .vd-rv-sum span{background:#f8fafc;border-radius:8px;padding:4px 10px;}
 .vd-rv-sum b{font-size:1rem;margin:0 2px;}
+/* 申請單 */
+#panel-apply .card{overflow:hidden;}
+.ap-cards{grid-template-columns:repeat(5,1fr);}
+.ap-sec{font-size:.84rem;color:var(--ac);font-weight:700;padding:6px 0 6px;margin-bottom:6px;border-bottom:1px solid #f1e4e4;}
+.ap-sec i{margin-right:6px;}
+.ap-form .form-label{font-size:.76rem;margin-bottom:2px;color:#475569;font-weight:600;}
+.ap-item{border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px 12px;margin:8px 0;background:#fcfcfd;}
+.ap-item .ap-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:.74rem;font-weight:700;}
+.ap-subhd{font-size:.74rem;color:#94a3b8;font-weight:700;margin:8px 0 2px;}
+.ap-job-tip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:6px 12px;color:#9a3412;font-size:.82rem;font-weight:600;}
+.ap-direct{color:#1d4ed8;font-weight:800;}
+.ap-msg{font-size:.78rem;color:#dc2626;font-weight:600;max-width:520px;text-align:right;}
+.ap-auto{background:#f8fafc!important;color:#475569;}
+.ap-form .is-invalid{border-color:#dc2626!important;background-color:#fef2f2;}
+.ap-table tr.ap-first td{border-top:2px solid #e2e8f0;}
+.ap-st{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;border-radius:20px;padding:2px 10px;white-space:nowrap;}
+.ap-sub-no{font-size:.68rem;font-weight:700;color:#fff;background:#94a3b8;border-radius:8px;padding:0 5px;margin-left:3px;vertical-align:1px;}
+.ap-late{display:inline-block;font-size:.66rem;font-weight:700;padding:0 6px;border-radius:8px;background:#fee2e2;color:#b91c1c;margin-left:4px;}
+.ap-soon{display:inline-block;font-size:.66rem;font-weight:700;padding:0 6px;border-radius:8px;background:#fde68a;color:#7c4a03;margin-left:4px;}
+tr.ap-cancel td{color:#94a3b8;}
+tr.ap-cancel .ap-desc{text-decoration:line-through;}
+@media (max-width:1199.98px){.ap-cards{grid-template-columns:repeat(3,1fr);}}
 .vd-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .vd-filter .form-select,.vd-filter .form-control{width:auto;}
 .vd-st{border:none;border-radius:20px;font-size:.74rem;font-weight:700;padding:2px 22px 2px 10px;color:#fff;cursor:pointer;background-position:right 6px center;background-size:10px;}
@@ -436,6 +458,7 @@ a{color:var(--ac-dk);}
   <button class="mnav-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="開啟選單"><i class="bi bi-list"></i></button>
   <nav class="topnav" aria-label="主選單">
     <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
+    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單</a>
     <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
     <div class="nav-group dropdown">
       <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-briefcase"></i>行政管理<i class="bi bi-chevron-down dd-caret"></i></a>
@@ -469,6 +492,7 @@ a{color:var(--ac-dk);}
   <div class="offcanvas-body">
     <div class="mnav-sec">主要功能</div>
     <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
+    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單</a>
     <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
     <div class="mnav-sec">行政管理</div>
     <a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a>
@@ -1099,6 +1123,116 @@ a{color:var(--ac-dk);}
 </div>
 
 
+<!-- 申請單 -->
+<div id="panel-apply" class="panel">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="pg-title">
+      <div class="pg-icon"><i class="bi bi-file-earmark-text"></i></div>
+      <div><h5>申請單</h5><div class="pg-sub">教材製作申請單：派單、接單、交件與結案紀錄</div></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadApps()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="apExport()"><i class="bi bi-file-earmark-excel me-1"></i>匯出 Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openApModal()"><i class="bi bi-plus-lg me-1"></i>新增申請單</button>
+    </div>
+  </div>
+
+  <div class="vd-cards ap-cards" id="apCards"></div>
+
+  <div class="card mb-3">
+    <div class="card-hd flex-wrap gap-2">
+      <span><i class="bi bi-card-list me-2" style="color:var(--ac)"></i>申請單清單 <span id="apCount" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span>
+      <div class="vd-filter">
+        <select class="form-select form-select-sm" id="apFYear" onchange="renderApps()"></select>
+        <select class="form-select form-select-sm" id="apFMonth" onchange="renderApps()"></select>
+        <select class="form-select form-select-sm" id="apFStatus" onchange="renderApps()"></select>
+        <select class="form-select form-select-sm" id="apFTaker" onchange="renderApps()"></select>
+        <select class="form-select form-select-sm" id="apFCat" onchange="renderApps()"></select>
+        <input type="search" class="form-control form-control-sm" id="apFq" placeholder="搜尋編號、部門、申請人、內容" style="width:220px" oninput="renderApps()">
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered mb-0 ap-table" style="font-size:.84rem;min-width:1240px">
+        <thead><tr>
+          <th style="width:100px;text-align:center">編號</th>
+          <th style="width:72px;text-align:center">製作人</th>
+          <th style="width:76px;text-align:center">派單日</th>
+          <th style="width:100px;text-align:center">需用日</th>
+          <th style="width:140px;text-align:center">部門</th>
+          <th style="width:72px;text-align:center">申請人</th>
+          <th style="width:26%;text-align:center">用途及內容說明</th>
+          <th style="width:88px;text-align:center">類別</th>
+          <th style="width:190px;text-align:center">尺寸・張數</th>
+          <th style="width:76px;text-align:center">製作日</th>
+          <th style="width:76px;text-align:center">交件日</th>
+          <th style="width:86px;text-align:center">狀態</th>
+          <th style="width:52px;text-align:center">操作</th>
+        </tr></thead>
+        <tbody id="apBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 申請單 Modal -->
+<div class="modal fade" id="apModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="apModalTitle">新增申請單</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body ap-form" style="font-size:.85rem">
+        <div class="ap-sec">接單</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3"><label class="form-label">申請單編號</label><input type="text" class="form-control form-control-sm" id="apFNo" readonly placeholder="儲存後自動產生" style="background:#f8fafc"></div>
+          <div class="col-6 col-md-3"><label class="form-label">接單人</label><select class="form-select form-select-sm ap-req" id="apFTakerSel"></select></div>
+          <div class="col-6 col-md-3"><label class="form-label">填單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFFillDate" onchange="apItemsDays()"></div>
+          <div class="col-6 col-md-3"><label class="form-label">需用日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFNeedDate"></div>
+        </div>
+        <div class="ap-sec">派單</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3"><label class="form-label">派單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFDispDate" onchange="apNoHint()"></div>
+          <div class="col-6 col-md-3"><label class="form-label">製作人</label><select class="form-select form-select-sm ap-close" id="apFMaker"></select></div>
+        </div>
+        <div class="ap-sec">申請者資料</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-2"><label class="form-label">部門代號</label><input type="text" class="form-control form-control-sm ap-req" id="apFDeptCode" list="apDeptCodeList" autocomplete="off" oninput="apDeptFromCode();apJobToggle()"><datalist id="apDeptCodeList"></datalist></div>
+          <div class="col-6 col-md-2"><label class="form-label">部門名稱</label><input type="text" class="form-control form-control-sm ap-req" id="apFDeptName" list="apDeptNameList" autocomplete="off" oninput="apDeptFromName();apJobToggle()"><datalist id="apDeptNameList"></datalist></div>
+          <div class="col-6 col-md-2"><label class="form-label">申請人</label><input type="text" class="form-control form-control-sm ap-req" id="apFPerson" list="apPersonList" autocomplete="off" onchange="apPersonFill();apJobToggle()"><datalist id="apPersonList"></datalist></div>
+          <div class="col-6 col-md-2"><label class="form-label">分機／手機</label><input type="text" class="form-control form-control-sm ap-req" id="apFExt"></div>
+          <div class="col-6 col-md-2"><label class="form-label">單位主管</label><input type="text" class="form-control form-control-sm ap-req" id="apFBoss"></div>
+          <div class="col-6 col-md-2"><label class="form-label">校稿 E-mail</label><input type="email" class="form-control form-control-sm ap-req" id="apFMail"></div>
+          <div class="col-12" id="apJobRow" style="display:none">
+            <div class="ap-job-tip">
+              <span>復健科有物理治療師和職能治療師，請選申請人的職類：</span>
+              <select class="form-select form-select-sm ap-req" id="apFJob" style="width:auto" disabled><option value="">請選擇</option><option>物理治療師</option><option>職能治療師</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="ap-sec d-flex align-items-center flex-wrap gap-2">
+          <span>用途、規格與結單 <span id="apItemCount" style="font-weight:400;color:#94a3b8"></span></span>
+          <span class="ms-auto d-flex align-items-center gap-2" style="font-weight:400">
+            <span style="font-size:.76rem;color:#94a3b8">狀態全部改成</span>
+            <select class="form-select form-select-sm" id="apAllStatus" style="width:auto" onchange="apSetAllStatus(this)"></select>
+          </span>
+        </div>
+        <div id="apItems"></div>
+        <button class="btn btn-outline-primary btn-sm" type="button" onclick="apAddItem()"><i class="bi bi-plus-lg me-1"></i>新增一項規格</button>
+        <span style="font-size:.76rem;color:#94a3b8;margin-left:8px">同一張申請單有不同規格時，一項一張卡片，編號都一樣</span>
+      </div>
+      <div class="modal-footer">
+        <div class="me-auto d-flex gap-2"><button class="btn btn-success btn-sm" onclick="closeApNow()">我要結單</button>
+        <button class="btn btn-outline-danger btn-sm" id="apDelBtn" onclick="deleteApNow()">刪除整張申請單</button></div>
+        <span id="apMsg" class="ap-msg"></span>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="saveApNow()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 <!-- 視訊影片 -->
 <div id="panel-video" class="panel">
   <div class="pg-head flex-wrap gap-2">
@@ -1610,6 +1744,7 @@ function showPanel(name,el){
   if(name==='tutoring') loadTutoring();
   if(name==='progress') loadProgress();
   if(name==='video') loadVideos();
+  if(name==='apply') loadApps();
   if(name==='calendar') loadCalendar();
 }
 
@@ -3287,6 +3422,370 @@ let vdLetterFilter = '', _vdEdit = null, _vdReuse = [], _vdOld = [], _vdYearInit
 const VD_COLORS = { '申請中': '#64748b', '待拍攝': '#ca8a04', '製作中': '#ea580c', '校對中': '#7c3aed', '送審中': '#db2777', '已完成': '#2563eb', '取消製作': '#94a3b8', '待檢視': '#b45309' };
 const VD_REVIEW_YEARS = 2;
 const VD_LETTERS = [['A', '簡介', '#2563eb'], ['B', '宣導・衛教', '#db2777'], ['C', '教學', '#7c3aed'], ['D', '活動', '#ea580c'], ['E', '單位自製', '#0d9488']];
+// ══════════════════════════════════════════════
+//  申請單
+// ══════════════════════════════════════════════
+let apItems = [], apDepts = [], apHolidays = {}, apMakers = ['沈俞汎', '王馨珮', '歐馨憶', '楊琇淳'],
+    apStatuses = ['已結案', '未收到紙本', '未收到檔案', '已取消'], apTypes = ['教材', '衛教', '其他'], apCats = [], apSizes = [],
+    _apEdit = null, _apCardFilter = '', _apInit = false, apRehabCodes = ['5100', '510B', '510C'], apTherapists = {};
+const AP_COLORS = { '': '#ea580c', '已結案': '#16a34a', '未收到紙本': '#7c3aed', '未收到檔案': '#0284c7', '已取消': '#94a3b8' };
+const AP_SOON_DAYS = 3;   // 需用日期幾天內算「快到期」
+function apStName(s){ return s || '進行中'; }
+function apSlash(d){ return d ? d.slice(5).replace('-', '/') : '<span style="color:#cbd5e1">—</span>'; }
+function apAddDays(d, n){ const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return twToday(t); }
+// 工作天數（含頭尾，扣掉週六日和國定假日），跟試算表的 NETWORKDAYS 一樣
+function apWorkdays(a, b){
+  if (!a || !b) return '';
+  if (b < a) return -apWorkdays(b, a);
+  let n = 0, d = new Date(a + 'T00:00:00'); const end = new Date(b + 'T00:00:00');
+  for (let i = 0; d <= end && i < 1000; i++, d.setDate(d.getDate() + 1)) {
+    const wd = d.getDay(), s = twToday(d);
+    if (wd !== 0 && wd !== 6 && !apHolidays[s]) n++;
+  }
+  return n;
+}
+function apOpen(x){ return !x.狀態; }
+function apLate(x){ return apOpen(x) && x.需用日期 && x.需用日期 < twToday(); }
+function apSoon(x){ return apOpen(x) && x.需用日期 && x.需用日期 >= twToday() && x.需用日期 <= apAddDays(twToday(), AP_SOON_DAYS); }
+function apSizeText(x){
+  let s = x.尺寸類別 === '其他' && (x['其他尺寸(寬)'] || x['其他尺寸(長)']) ? (x['其他尺寸(寬)'] || '?') + '×' + (x['其他尺寸(長)'] || '?') : x.尺寸類別;
+  if (x.張數 !== '' && x.張數 !== undefined) s = (s ? s + '・' : '') + x.張數 + ' 張';
+  return s;
+}
+// 用途及內容說明：<直接輸出> 標成粗藍色
+function apDescHtml(t){ return escapeHtml(t).replace(/&lt;直接輸出&gt;/g, '<span class="ap-direct">&lt;直接輸出&gt;</span>'); }
+// 復健科（物理、職能治療師都有）要選職類
+function apIsRehab(){
+  const c = document.getElementById('apFDeptCode').value.trim().toUpperCase(), n = document.getElementById('apFDeptName').value.trim();
+  const d = apDepts.find(x => x.代號.toUpperCase() === c);
+  return apRehabCodes.includes(c) || (d && d.各師 === '物理治療師') || /復健/.test(n);
+}
+function apJobToggle(){
+  const on = apIsRehab(), sel = document.getElementById('apFJob');
+  document.getElementById('apJobRow').style.display = on ? '' : 'none';
+  sel.disabled = !on;
+  if (on && !sel.value) { const t = apTherapists[document.getElementById('apFPerson').value.trim()]; if (t) sel.value = t; }
+  if (!on) sel.classList.remove('is-invalid');
+}
+function apSizeHtml(x){   // 表格用：尺寸和張數排在同一行
+  const sz = x.尺寸類別 === '其他' && (x['其他尺寸(寬)'] || x['其他尺寸(長)']) ? (x['其他尺寸(寬)'] || '?') + '×' + (x['其他尺寸(長)'] || '?') : x.尺寸類別;
+  const n = x.張數 !== '' && x.張數 !== undefined ? x.張數 + ' 張' : '';
+  return escapeHtml(sz || '') + (sz && n ? '<span style="color:#cbd5e1">・</span>' : '') + (n ? `<span style="color:#64748b">${n}</span>` : '');
+}
+
+async function loadApps(){
+  if(!getToken()) return;
+  showLoad('讀取申請單...');
+  try{
+    const data = await fetchJson(API + '?action=queryApplications&token=' + encodeURIComponent(getToken()));
+    if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
+    apItems = data.items || []; apDepts = data.depts || [];
+    if (data.makers) apMakers = data.makers;
+    if (data.statuses) apStatuses = data.statuses;
+    if (data.types) apTypes = data.types;
+    if (data.cats) apCats = data.cats;
+    if (data.sizes) apSizes = data.sizes;
+    if (data.rehabCodes) apRehabCodes = data.rehabCodes;
+    if (data.therapists) apTherapists = data.therapists;
+    apHolidays = {}; (data.holidays || []).forEach(h => { if (calIsOffHoliday(h.name)) apHolidays[h.date] = h.name; });
+    const fill = (id, label, opts) => { const el = document.getElementById(id), keep = el.value;
+      el.innerHTML = `<option value="">${label}</option>` + opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o];
+        return `<option value="${escapeHtml(v)}" ${v === keep ? 'selected' : ''}>${escapeHtml(t)}</option>`; }).join(''); };
+    const ty = twToday().slice(0, 4);
+    fill('apFYear', '全部年份', [...new Set(apItems.map(x => (x.派單日期 || '').slice(0, 4)).filter(Boolean).concat([ty]))].sort().reverse());
+    fill('apFMonth', '全部月份', Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, '0'), (i + 1) + ' 月']));
+    fill('apFStatus', '全部狀態', [['open', '進行中']].concat(apStatuses));
+    fill('apFTaker', '全部製作人', apMakers.concat([...new Set(apItems.map(x => x.製作人).filter(n => n && !apMakers.includes(n)))].sort()));
+    fill('apFCat', '全部類別', apCats.concat([...new Set(apItems.map(x => x.類別).filter(c => c && !apCats.includes(c)))]));
+    if (!_apInit) { document.getElementById('apFYear').value = ty; _apInit = true; }   // 預設今年
+    renderApps();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+function apSetCard(k){ _apCardFilter = _apCardFilter === k ? '' : k; renderApps(); }
+
+function apFiltered(){
+  const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value,
+        st = document.getElementById('apFStatus').value, tk = document.getElementById('apFTaker').value,
+        cat = document.getElementById('apFCat').value, q = document.getElementById('apFq').value.trim().toLowerCase();
+  return apItems.filter(x => (!y || (x.派單日期 || '').slice(0, 4) === y) && (!m || (x.派單日期 || '').slice(5, 7) === m)
+    && (!st || (st === 'open' ? apOpen(x) : x.狀態 === st)) && (!tk || x.製作人 === tk) && (!cat || x.類別 === cat)
+    && (!q || [x.申請單編號, x.部門代號, x.部門名稱, x.申請人, x.用途及內容說明, x.單位主管].join(' ').toLowerCase().includes(q)));
+}
+
+function renderApps(){
+  // 卡片：本月（看派單日期）申請單張數、工時；進行中、快到期（全部年份都算，才不會漏掉）
+  const ym = twToday().slice(0, 7), mon = apItems.filter(x => (x.派單日期 || '').slice(0, 7) === ym);
+  const hours = mon.reduce((s, x) => s + (Number(x.工時) || 0), 0);
+  const cards = [
+    ['', '本月申請單', new Set(mon.map(x => x.申請單編號)).size, '張', '#475569', 'bi-file-earmark-text'],
+    ['open', '進行中', apItems.filter(apOpen).length, '項', AP_COLORS[''], 'bi-hourglass-split'],
+    ['due', '快到期・逾期', apItems.filter(x => apLate(x) || apSoon(x)).length, '項', '#dc2626', 'bi-alarm'],
+    ['', '本月已結案', mon.filter(x => x.狀態 === '已結案').length, '項', AP_COLORS['已結案'], 'bi-check2-circle'],
+    ['', '本月工時', Math.round(hours * 10) / 10, 'H', '#2563eb', 'bi-clock']];
+  document.getElementById('apCards').innerHTML = cards.map(([k, l, v, u, c, ic]) =>
+    `<div class="vd-card ${k && _apCardFilter === k ? 'on' : ''}" style="--c:${c};${k ? '' : 'cursor:default'}" ${k ? `onclick="apSetCard('${k}')" title="只看${l}（不分年月）"` : ''}>
+      <div class="l"><i class="bi ${ic}" style="width:auto;height:auto;background:none;color:${c}"></i>${l}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+  let list = _apCardFilter === 'open' ? apItems.filter(apOpen) : _apCardFilter === 'due' ? apItems.filter(x => apLate(x) || apSoon(x)) : apFiltered();
+  if (_apCardFilter) { const q = document.getElementById('apFq').value.trim().toLowerCase();
+    if (q) list = list.filter(x => [x.申請單編號, x.部門代號, x.部門名稱, x.申請人, x.用途及內容說明].join(' ').toLowerCase().includes(q)); }
+  list = list.slice().sort((a, b) => _apCardFilter === 'due' ? (a.需用日期 || '').localeCompare(b.需用日期 || '') || a.申請單編號.localeCompare(b.申請單編號) || a.項次 - b.項次
+    : b.申請單編號.localeCompare(a.申請單編號) || a.項次 - b.項次);
+  const nos = new Set(list.map(x => x.申請單編號));
+  document.getElementById('apCount').textContent = '（' + nos.size + ' 張・' + list.length + ' 項' + (_apCardFilter ? '・' + (_apCardFilter === 'open' ? '進行中' : '快到期・逾期') + '，再點一次卡片取消' : '') + '）';
+  const groupSize = {}; apItems.forEach(x => groupSize[x.申請單編號] = (groupSize[x.申請單編號] || 0) + 1);
+  let prev = ''; const dm = apDeptMap();
+  document.getElementById('apBody').innerHTML = list.length ? list.map(x => {
+    const first = x.申請單編號 !== prev; prev = x.申請單編號;
+    const col = AP_COLORS[x.狀態] || '#64748b';
+    const badge = `<span class="ap-st" style="background:${col}">${apStName(x.狀態)}</span>`;
+    const need = x.需用日期 ? apSlash(x.需用日期) + (apLate(x) ? '<span class="ap-late">逾期</span>' : apSoon(x) ? '<span class="ap-soon">快到期</span>' : '') : apSlash('');
+    const days = x.交件日期 && x.填單日期 ? `title="交件天數 ${apWorkdays(x.填單日期, x.交件日期)} 天${x.製作日期 ? '・製作天數 ' + apWorkdays(x.製作日期, x.交件日期) + ' 天' : ''}"` : '';
+    const sub = groupSize[x.申請單編號] > 1 ? `<span class="ap-sub-no" title="這張申請單共 ${groupSize[x.申請單編號]} 項">${x.項次}/${groupSize[x.申請單編號]}</span>` : '';
+    return `<tr class="${first ? 'ap-first' : ''} ${x.狀態 === '已取消' ? 'ap-cancel' : ''}">
+      <td style="text-align:center;white-space:nowrap"><span class="vd-code">${escapeHtml(x.申請單編號)}</span>${sub}</td>
+      <td style="text-align:center" ${x.接單人 ? `title="接單人：${escapeHtml(x.接單人)}"` : ''}>${x.製作人 ? escapeHtml(x.製作人) : '<span style="color:#cbd5e1">未派單</span>'}</td>
+      <td style="text-align:center;white-space:nowrap">${apSlash(x.派單日期)}</td>
+      <td style="text-align:center;white-space:nowrap">${need}</td>
+      <td style="text-align:center" ${x.部門代號 ? `title="部門代號 ${escapeHtml(x.部門代號)}"` : ''}>${escapeHtml(x.部門名稱 || dm[(x.部門代號 || '').toUpperCase()] || x.部門代號)}</td>
+      <td style="text-align:center" ${x.分機 ? `title="分機 ${escapeHtml(x.分機)}"` : ''}>${escapeHtml(x.申請人)}</td>
+      <td><span class="ap-desc">${apDescHtml(x.用途及內容說明)}</span></td>
+      <td style="text-align:center">${x.類別 ? `<span class="vd-cat">${escapeHtml(x.類別)}</span>` : ''}</td>
+      <td style="text-align:center;white-space:nowrap">${apSizeHtml(x)}</td>
+      <td style="text-align:center;white-space:nowrap">${apSlash(x.製作日期)}</td>
+      <td style="text-align:center;white-space:nowrap" ${days}>${apSlash(x.交件日期)}</td>
+      <td style="text-align:center">${badge}</td>
+      <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openApModal('${escapeHtml(x.申請單編號)}')" title="編輯整張申請單"><i class="bi bi-pencil"></i></button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="13" class="text-center text-muted py-4">沒有符合的申請單</td></tr>';
+}
+
+async function apQuickStatus(id, sel){
+  const x = apItems.find(i => i.ID === id); const old = x.狀態;
+  sel.style.backgroundColor = AP_COLORS[sel.value];
+  try{
+    const r = await nlPost({ action: 'setApplicationStatus', data: { id, status: sel.value } });
+    if(!r.success){ toast('更新失敗', r.message, 'danger'); sel.value = old; sel.style.backgroundColor = AP_COLORS[old]; return; }
+    x.狀態 = sel.value; if (r.交件日期) x.交件日期 = r.交件日期;
+    toast('已更新', x.申請單編號 + (x.項次 > 1 ? '（第 ' + x.項次 + ' 項）' : '') + ' ' + r.message + (r.交件日期 ? '，交件日期填入今天' : ''), 'success');
+    renderApps();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); sel.value = old; sel.style.backgroundColor = AP_COLORS[old]; }
+}
+
+// ── 新增／編輯 ──
+let _apRows = [];   // 編輯中的規格
+function apBlankItem(from){
+  return { ID: '', 用途及內容說明: '', 類型: from ? from.類型 : '', 類別: from ? from.類別 : '', 尺寸類別: '', '其他尺寸(寬)': '', '其他尺寸(長)': '', 張數: '',
+           製作日期: from ? from.製作日期 : '', 交件日期: from ? from.交件日期 : '', 工時: '', 狀態: from ? from.狀態 : '' };
+}
+function apDeptMap(){   // 部門代號 → 名稱：對照表優先，沒有的用以前填過的
+  const m = {};
+  apItems.forEach(x => { if (x.部門代號 && x.部門名稱) m[x.部門代號.toUpperCase()] = x.部門名稱; });
+  apDepts.forEach(d => m[d.代號.toUpperCase()] = d.名稱);
+  return m;
+}
+function apDeptFromCode(){
+  const c = document.getElementById('apFDeptCode').value.trim().toUpperCase(), n = apDeptMap()[c];
+  if (n) document.getElementById('apFDeptName').value = n;
+}
+function apDeptFromName(){
+  const n = document.getElementById('apFDeptName').value.trim(), m = apDeptMap();
+  const c = Object.keys(m).find(k => m[k] === n);
+  if (c && !document.getElementById('apFDeptCode').value.trim()) document.getElementById('apFDeptCode').value = c;
+}
+// 選到以前的申請人：空白的部門、分機、主管、E-mail 自動帶入最近一次的資料
+function apPersonFill(){
+  const p = document.getElementById('apFPerson').value.trim(); if (!p) return;
+  const last = apItems.filter(x => x.申請人 === p).sort((a, b) => b.申請單編號.localeCompare(a.申請單編號))[0]; if (!last) return;
+  [['apFDeptCode', '部門代號'], ['apFDeptName', '部門名稱'], ['apFExt', '分機'], ['apFBoss', '單位主管'], ['apFMail', '校稿E-mail']]
+    .forEach(([id, k]) => { const el = document.getElementById(id); if (!el.value.trim() && last[k]) el.value = last[k]; });
+}
+function apNoHint(){
+  if (_apEdit) return;
+  const d = document.getElementById('apFDispDate').value;
+  document.getElementById('apFNo').placeholder = d ? '儲存後自動產生（' + d.slice(2, 4) + d.slice(5, 7) + 'xxx）' : '儲存後自動產生';
+}
+
+function openApModal(no){
+  const rows = no ? apItems.filter(x => x.申請單編號 === no).sort((a, b) => a.項次 - b.項次) : [];
+  const h = rows[0] || null;
+  _apEdit = h ? no : null;
+  _apRows = rows.length ? rows.map(r => Object.assign({}, r)) : [apBlankItem()];
+  document.getElementById('apModalTitle').textContent = h ? '編輯申請單 ' + no : '新增申請單';
+  const opts = (list, blank) => (blank !== undefined ? `<option value="">${blank}</option>` : '') + list.map(o => `<option>${escapeHtml(o)}</option>`).join('');
+  const names = h ? [...new Set([h.製作人, h.接單人].filter(n => n && !apMakers.includes(n)))] : [];
+  document.getElementById('apFMaker').innerHTML = opts(apMakers.concat(names), '請選擇');
+  document.getElementById('apFTakerSel').innerHTML = opts(apMakers.concat(names), '請選擇');
+  document.getElementById('apAllStatus').innerHTML = '<option value="-">—</option>' + [''].concat(apStatuses).map(s => `<option value="${s}">${apStName(s)}</option>`).join('');
+  const m = apDeptMap();
+  document.getElementById('apDeptCodeList').innerHTML = Object.keys(m).sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(m[c])}</option>`).join('');
+  document.getElementById('apDeptNameList').innerHTML = [...new Set(Object.values(m))].sort().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  document.getElementById('apPersonList').innerHTML = [...new Set(apItems.map(x => x.申請人).filter(Boolean))].sort().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  const set = (id, v) => document.getElementById(id).value = v || '';
+  const me = (document.getElementById('currentUser').textContent || '').trim();
+  set('apFNo', h ? h.申請單編號 : ''); set('apFTakerSel', h ? h.接單人 : (apMakers.includes(me) ? me : ''));
+  set('apFDispDate', h ? h.派單日期 : twToday()); set('apFMaker', h ? h.製作人 : '');
+  set('apFFillDate', h ? h.填單日期 : twToday()); set('apFNeedDate', h ? h.需用日期 : '');
+  set('apFDeptCode', h ? h.部門代號 : ''); set('apFDeptName', h ? h.部門名稱 : ''); set('apFPerson', h ? h.申請人 : '');
+  set('apFExt', h ? h.分機 : ''); set('apFBoss', h ? h.單位主管 : ''); set('apFMail', h ? h['校稿E-mail'] : '');
+  set('apFJob', h ? h.職類 : ''); apJobToggle();
+  apNoHint();
+  document.querySelectorAll('#apModal .is-invalid').forEach(e => e.classList.remove('is-invalid')); document.getElementById('apMsg').textContent = '';
+  document.getElementById('apDelBtn').style.display = h ? '' : 'none';
+  apRenderItems();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('apModal')).show();
+}
+
+function apRenderItems(){
+  const op = (list, v, blank) => `<option value="">${blank}</option>` + list.concat(v && !list.includes(v) ? [v] : []).map(o => `<option ${o === v ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
+  document.getElementById('apItemCount').textContent = '（' + _apRows.length + ' 項）';
+  document.getElementById('apItems').innerHTML = _apRows.map((it, i) => `
+    <div class="ap-item" data-i="${i}">
+      <div class="d-flex align-items-end gap-2">
+        <span class="ap-n mb-1">${i + 1}</span>
+        <div class="flex-grow-1"><label class="form-label">用途及內容說明</label><input type="text" class="form-control form-control-sm ap-req" data-k="用途及內容說明" value="${escapeHtml(it.用途及內容說明)}" placeholder="例如：0129捐血活動海報-4K"></div>
+        <button class="btn btn-outline-danger btn-sm" type="button" title="移除這一項" onclick="apRemoveItem(${i})" ${_apRows.length < 2 ? 'disabled' : ''}><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="ap-subhd">類型與規格</div>
+      <div class="row g-2">
+        <div class="col-6 col-md-2"><label class="form-label">類型</label><select class="form-select form-select-sm ap-req" data-k="類型">${op(apTypes, it.類型, '請選擇')}</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">類別</label><select class="form-select form-select-sm ap-req" data-k="類別" onchange="apSizeToggle(this)">${op(apCats, it.類別, '請選擇')}</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">尺寸類別</label><select class="form-select form-select-sm ap-req" data-k="尺寸類別" onchange="apSizeToggle(this)">${op(apSizes, it.尺寸類別, '請選擇')}</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">其他尺寸(寬)</label><div class="input-group input-group-sm"><input type="number" min="0" step="0.1" class="form-control" data-k="其他尺寸(寬)" value="${escapeHtml(it['其他尺寸(寬)'])}"><span class="input-group-text">cm</span></div></div>
+        <div class="col-6 col-md-2"><label class="form-label">其他尺寸(長)</label><div class="input-group input-group-sm"><input type="number" min="0" step="0.1" class="form-control" data-k="其他尺寸(長)" value="${escapeHtml(it['其他尺寸(長)'])}"><span class="input-group-text">cm</span></div></div>
+        <div class="col-6 col-md-2"><label class="form-label">張數</label><input type="number" min="0" class="form-control form-control-sm" data-k="張數" value="${escapeHtml(it.張數)}"></div>
+      </div>
+      <div class="ap-subhd">結單資訊</div>
+      <div class="row g-2">
+        <div class="col-6 col-md-2"><label class="form-label">製作日期</label><input type="date" class="form-control form-control-sm" data-k="製作日期" value="${it.製作日期 || ''}" onchange="apItemsDays()"></div>
+        <div class="col-6 col-md-2"><label class="form-label">交件日期</label><input type="date" class="form-control form-control-sm" data-k="交件日期" value="${it.交件日期 || ''}" onchange="apItemsDays()"></div>
+        <div class="col-6 col-md-2"><label class="form-label">製作天數</label><input type="text" class="form-control form-control-sm ap-auto" data-auto="mk" readonly placeholder="自動帶入"></div>
+        <div class="col-6 col-md-2"><label class="form-label">交件天數</label><input type="text" class="form-control form-control-sm ap-auto" data-auto="dl" readonly placeholder="自動帶入"></div>
+        <div class="col-6 col-md-2"><label class="form-label">工時</label><div class="input-group input-group-sm"><input type="number" min="0" step="0.1" class="form-control" data-k="工時" value="${escapeHtml(it.工時)}"><span class="input-group-text">H</span></div></div>
+        <div class="col-6 col-md-2"><label class="form-label">狀態</label><select class="form-select form-select-sm" data-k="狀態">${[''].concat(apStatuses).map(s => `<option value="${s}" ${s === (it.狀態 || '') ? 'selected' : ''}>${apStName(s)}</option>`).join('')}</select></div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#apItems .ap-item').forEach(box => apSizeToggle(box.querySelector('[data-k="尺寸類別"]')));
+  apItemsDays();
+}
+// 沒有尺寸的類別（現場拍、網頁、視訊媒體）不用填尺寸；張數都不用填（有時只要電子檔）；尺寸選「其他」才要填寬、長
+const AP_NO_SIZE = ['現場拍', '網頁', '視訊媒體'];
+function apSizeToggle(el){
+  const box = el.closest('.ap-item'), g = k => box.querySelector(`[data-k="${k}"]`);
+  const noSize = AP_NO_SIZE.includes(g('類別').value), other = g('尺寸類別').value === '其他';
+  g('尺寸類別').classList.toggle('ap-req', !noSize);
+  ['其他尺寸(寬)', '其他尺寸(長)'].forEach(k => { const e = g(k); e.disabled = !other; e.classList.toggle('ap-req', other); if (!other) { e.value = ''; e.classList.remove('is-invalid'); } });
+}
+function apItemsDays(){
+  const fill = document.getElementById('apFFillDate').value;
+  document.querySelectorAll('#apItems .ap-item').forEach(box => {
+    const g = k => box.querySelector(`[data-k="${k}"]`).value;
+    const mk = g('製作日期'), dl = g('交件日期');
+    box.querySelector('[data-auto="mk"]').value = mk && dl ? apWorkdays(mk, dl) + ' 天' : '';
+    box.querySelector('[data-auto="dl"]').value = fill && dl ? apWorkdays(fill, dl) + ' 天' : '';
+  });
+}
+function apSyncItems(){   // 畫面上的規格 → _apRows
+  document.querySelectorAll('#apItems .ap-item').forEach(box => {
+    const it = _apRows[Number(box.dataset.i)];
+    box.querySelectorAll('[data-k]').forEach(el => it[el.dataset.k] = el.value.trim());
+  });
+}
+function apAddItem(){ apSyncItems(); _apRows.push(apBlankItem(_apRows[_apRows.length - 1])); apRenderItems();
+  const boxes = document.querySelectorAll('#apItems .ap-item'); boxes[boxes.length - 1].querySelector('[data-k="用途及內容說明"]').focus(); }
+function apRemoveItem(i){ apSyncItems(); if (_apRows.length < 2) return; _apRows.splice(i, 1); apRenderItems(); }
+function apSetAllStatus(sel){
+  if (sel.value === '-') return;
+  document.querySelectorAll('#apItems [data-k="狀態"]').forEach(s => s.value = sel.value);
+  sel.value = '-';
+}
+
+// 檢查必填：儲存時檢查接單、派單日期、申請者資料、類型與規格；結單時連製作人和結單資訊（製作日期、交件日期、工時）也要填
+//  已取消的那一項不用檢查
+function apValidate(closing){
+  const box = document.getElementById('apModal');
+  box.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+  document.getElementById('apMsg').textContent = '';
+  const bad = [];
+  const chk = el => { if (!el.disabled && !String(el.value).trim()) { el.classList.add('is-invalid'); bad.push(el); } };
+  box.querySelectorAll('.modal-body > .row .ap-req').forEach(chk);
+  if (closing) box.querySelectorAll('.modal-body > .row .ap-close').forEach(chk);   // 製作人：組長派單後才填，結單時才檢查
+  document.querySelectorAll('#apItems .ap-item').forEach(it => {
+    if (it.querySelector('[data-k="狀態"]').value === '已取消') return;
+    it.querySelectorAll('.ap-req').forEach(chk);
+    if (closing) ['製作日期', '交件日期', '工時'].forEach(k => chk(it.querySelector(`[data-k="${k}"]`)));
+  });
+  const mail = document.getElementById('apFMail');
+  if (mail.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())) { mail.classList.add('is-invalid'); bad.push(mail); }
+  if (bad.length) {
+    const names = [...new Set(bad.map(e => e.id === 'apFJob' ? '職類' : (e.closest('[class*="col"]') || e.parentElement).querySelector('label')?.textContent.trim() || e.closest('.ap-item') && '用途及內容說明').filter(Boolean))];
+    document.getElementById('apMsg').innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>' + (closing ? '還不能結單，' : '') + '請填寫紅框的欄位：' + escapeHtml(names.slice(0, 6).join('、')) + (names.length > 6 ? '…等' : '');
+    bad[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => bad[0].focus(), 300);
+    return false;
+  }
+  return true;
+}
+// 填了就把紅框拿掉
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#apModal')) e.target.classList.remove('is-invalid'); });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#apModal')) e.target.classList.remove('is-invalid'); });
+
+function saveApNow(){ return apSave(false); }
+// 我要結單：所有欄位都填好了，才把每一項（已取消的除外）改成已結案
+function closeApNow(){ return apSave(true); }
+
+async function apSave(closing){
+  if (!apValidate(closing)) return;
+  apSyncItems();
+  const g = id => document.getElementById(id).value.trim();
+  const items = _apRows.map(it => Object.assign({}, it));
+  if (closing) items.forEach(it => { if (it.狀態 !== '已取消') it.狀態 = '已結案'; });
+  const data = { 申請單編號: _apEdit || '', 製作人: g('apFMaker'), 派單日期: g('apFDispDate'), 接單人: g('apFTakerSel'),
+    填單日期: g('apFFillDate'), 需用日期: g('apFNeedDate'), 部門代號: g('apFDeptCode').toUpperCase(), 部門名稱: g('apFDeptName'),
+    申請人: g('apFPerson'), 分機: g('apFExt'), 單位主管: g('apFBoss'), '校稿E-mail': g('apFMail'), 職類: apIsRehab() ? g('apFJob') : '', items };
+  showLoad(closing ? '結單中...' : '儲存中...');
+  try{
+    const r = await nlPost({ action: 'saveApplication', data });
+    if(!r.success){ toast(closing ? '結單失敗' : '儲存失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('apModal')).hide();
+    toast(closing ? '已結單' : '已儲存', closing ? '申請單 ' + r.申請單編號 + ' 已結案（' + items.length + ' 項）' : r.message, 'success');
+    await loadApps();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+async function deleteApNow(){
+  if (!_apEdit) return;
+  const n = apItems.filter(x => x.申請單編號 === _apEdit).length;
+  if (!confirm('確定要刪除申請單 ' + _apEdit + '（共 ' + n + ' 項）嗎？')) return;
+  showLoad('刪除中...');
+  try{
+    const r = await nlPost({ action: 'deleteApplication', id: _apEdit });
+    if(!r.success){ toast('刪除失敗', r.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('apModal')).hide();
+    toast('已刪除', r.message, 'success');
+    await loadApps();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// 匯出目前清單（跟著篩選）
+function apExport(){
+  const list = (_apCardFilter === 'open' ? apItems.filter(apOpen) : _apCardFilter === 'due' ? apItems.filter(x => apLate(x) || apSoon(x)) : apFiltered())
+    .slice().sort((a, b) => a.申請單編號.localeCompare(b.申請單編號) || a.項次 - b.項次);
+  if (!list.length) { toast('沒有資料可以匯出', '', 'danger'); return; }
+  const head = ['申請單編號', '多筆單', '製作人', '派單日期', '接單人', '填單日期', '需用日期', '部門代號', '部門名稱', '申請人', '分機/手機', '單位主管', '校稿E-mail',
+    '用途及內容說明', '類型', '類別', '尺寸類別', '其他尺寸(寬)', '其他尺寸(長)', '張數', '製作日期', '交件日期', '製作天數', '交件天數', '工時(H)', '狀態', '職類'];
+  const rows = list.map(x => [x.申請單編號, x.項次, x.製作人, x.派單日期, x.接單人, x.填單日期, x.需用日期, x.部門代號, x.部門名稱, x.申請人, x.分機, x.單位主管, x['校稿E-mail'],
+    x.用途及內容說明, x.類型, x.類別, x.尺寸類別, x['其他尺寸(寬)'], x['其他尺寸(長)'], x.張數, x.製作日期, x.交件日期,
+    x.製作日期 && x.交件日期 ? apWorkdays(x.製作日期, x.交件日期) : '', x.填單日期 && x.交件日期 ? apWorkdays(x.填單日期, x.交件日期) : '', x.工時, x.狀態, x.職類 || '']);
+  const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
+  ws['!cols'] = [10,6,8,11,8,11,11,8,18,8,11,8,22,40,6,12,14,8,8,6,11,11,8,8,7,9,10].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '申請單');
+  const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value;
+  XLSX.writeFile(wb, '教材製作申請單_' + (y || '全部') + (m ? '-' + m : '') + '_' + twToday() + '.xlsx');
+}
+
 // 類別以「類別」欄為準（例如活動影片後來改成教學示範用，編號可以保留原本的 D）；沒填類別才看編號最後的代號
 function vdLetter(v){ if (vdCats[v.類別]) return vdCats[v.類別]; const m = (v.編號 || '').toUpperCase().match(/([A-E])$/); return m ? m[1] : ''; }
 
