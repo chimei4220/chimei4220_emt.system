@@ -180,13 +180,27 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .vd-rv-sum b{font-size:1rem;margin:0 2px;}
 /* 申請單 */
 #panel-apply .card{overflow:hidden;}
-.ap-cards{grid-template-columns:repeat(5,1fr);}
+.ap-cards{grid-template-columns:repeat(6,1fr);}
 .ap-sec{font-size:.84rem;color:var(--ac);font-weight:700;padding:6px 0 6px;margin-bottom:6px;border-bottom:1px solid #f1e4e4;}
 .ap-sec i{margin-right:6px;}
 .ap-form .form-label{font-size:.76rem;margin-bottom:2px;color:#475569;font-weight:600;}
 .ap-item{border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px 12px;margin:8px 0;background:#fcfcfd;}
 .ap-item .ap-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:.74rem;font-weight:700;}
 .ap-subhd{font-size:.74rem;color:#94a3b8;font-weight:700;margin:8px 0 2px;}
+.ap-steps{display:flex;align-items:center;gap:6px;margin-right:auto;}
+.ap-step{border:1px solid #e2e8f0;background:#fff;border-radius:20px;padding:4px 14px 4px 5px;font-size:.84rem;font-weight:700;color:#64748b;display:flex;align-items:center;gap:7px;}
+.ap-step b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#64748b;font-size:.76rem;}
+.ap-step.on{border-color:var(--ac);color:var(--ac);background:#fdf6f6;}
+.ap-step.on b{background:var(--ac);color:#fff;}
+.ap-step.locked{opacity:.5;}
+.ap-step-line{width:24px;height:2px;background:#e2e8f0;}
+.ap-guide{background:#f8fafc;border-radius:8px;padding:8px 12px;color:#475569;font-size:.82rem;margin-bottom:12px;}
+.ap-summary{display:flex;flex-wrap:wrap;gap:6px 22px;background:#f8fafc;border-radius:8px;padding:8px 14px;margin-bottom:12px;font-size:.86rem;color:#1e293b;font-weight:600;}
+.ap-summary em{font-style:normal;color:#94a3b8;font-weight:600;margin-right:6px;font-size:.78rem;}
+.ap-close-tb{font-size:.84rem;}
+.ap-close-tb th{text-align:center;background:#f8fafc;font-size:.78rem;color:#475569;}
+.ap-close-tb td{vertical-align:middle;}
+.ap-spec{font-size:.78rem;color:#94a3b8;margin-top:2px;}
 .ap-job-tip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:6px 12px;color:#9a3412;font-size:.82rem;font-weight:600;}
 .ap-direct{color:#1d4ed8;font-weight:800;}
 .ap-msg{font-size:.78rem;color:#dc2626;font-weight:600;max-width:520px;text-align:right;}
@@ -194,10 +208,13 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .ap-form .is-invalid{border-color:#dc2626!important;background-color:#fef2f2;}
 .ap-table tr.ap-first td{border-top:2px solid #e2e8f0;}
 .ap-st{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;border-radius:20px;padding:2px 10px;white-space:nowrap;}
+.ap-sub-row .vd-code{color:#cbd5e1;font-weight:600;}
+.ap-sub-row .ap-sub-no{background:#e2e8f0;color:#94a3b8;}
 .ap-sub-no{font-size:.68rem;font-weight:700;color:#fff;background:#94a3b8;border-radius:8px;padding:0 5px;margin-left:3px;vertical-align:1px;}
 .ap-late{display:inline-block;font-size:.66rem;font-weight:700;padding:0 6px;border-radius:8px;background:#fee2e2;color:#b91c1c;margin-left:4px;}
 .ap-soon{display:inline-block;font-size:.66rem;font-weight:700;padding:0 6px;border-radius:8px;background:#fde68a;color:#7c4a03;margin-left:4px;}
 tr.ap-cancel td{color:#94a3b8;}
+.ap-table tr.ap-done td{background:#e9edf2;}
 tr.ap-cancel .ap-desc{text-decoration:line-through;}
 @media (max-width:1199.98px){.ap-cards{grid-template-columns:repeat(3,1fr);}}
 .vd-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
@@ -218,6 +235,33 @@ tr.vd-cancel .vd-name{text-decoration:line-through;}
 .tm-report{border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);background:#fff;}
 .tm-copy{font-size:.76rem;color:#94a3b8;text-decoration:none;}
 .tm-copy:hover{color:var(--ac);}
+/* 申請單統計 */
+#panel-apstats .card{overflow:hidden;}
+.as-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.as-tabs button,.as-months button{border:1px solid #e2e8f0;background:#fff;border-radius:20px;padding:4px 14px;font-size:.84rem;font-weight:600;color:#475569;}
+.as-tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff;}
+.as-months{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}
+.as-months button{padding:2px 11px;font-size:.8rem;}
+.as-months button.on{border-color:var(--ac);color:var(--ac);background:#fdf6f6;}
+.as-tb{font-size:.98rem;margin:0;table-layout:fixed;width:100%;}
+.as-tb th,.as-tb td{text-align:center;vertical-align:middle;white-space:nowrap;padding:7px 6px;overflow:hidden;text-overflow:ellipsis;}
+.as-tb thead th{background:#f8fafc;color:#475569;font-size:.86rem;white-space:normal;overflow:visible;line-height:1.3;}
+.as-tb td.as-p{color:#64748b;font-size:.84rem;background:#fcfcfd;}
+.as-view{display:inline-flex;margin-left:auto;}
+.as-view button{border-radius:0!important;margin:0!important;}
+.as-view button:first-child{border-radius:20px 0 0 20px!important;}
+.as-view button:last-child{border-radius:0 20px 20px 0!important;margin-left:-1px!important;}
+.as-tb thead tr.as-yr th{background:#fdf6f6;color:var(--ac);font-weight:700;}
+.as-tb td.as-lbl,.as-tb th.as-lbl{text-align:left;font-weight:600;color:#334155;}
+.as-tb tr.as-total td{font-weight:700;background:#f8fafc;}
+.as-tb tr.as-pct td{color:#64748b;font-size:.86rem;}
+.as-tb td.as-sum{font-weight:700;background:#fcfcfd;}
+.as-tb .as-sep{border-left:2px solid #e2e8f0!important;}
+.as-tb td.as-zero{color:#cbd5e1;}
+.as-chart-wrap{padding:16px 18px;}
+.as-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;font-weight:600;color:#334155;margin-bottom:6px;}
+.as-legend span{display:inline-flex;align-items:center;gap:6px;}
+.as-legend i{width:18px;height:3px;border-radius:2px;display:inline-block;}
 #panel-tutoring .card{overflow:hidden;}
 #panel-progress .card{overflow:hidden;}
 #pgBody td{vertical-align:middle;}
@@ -470,6 +514,7 @@ a{color:var(--ac-dk);}
     <div class="nav-group dropdown">
       <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-graph-up"></i>統計分析<i class="bi bi-chevron-down dd-caret"></i></a>
       <ul class="dropdown-menu">
+        <li><a class="sb-link" data-panel="apstats" onclick="showPanel('apstats',this)"><i class="bi bi-file-earmark-bar-graph"></i>申請單</a></li>
         <li><a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a></li>
       </ul>
     </div>
@@ -498,6 +543,7 @@ a{color:var(--ac-dk);}
     <a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a>
     <a class="sb-link" data-panel="video" onclick="showPanel('video',this)"><i class="bi bi-camera-video"></i>視訊影片</a>
     <div class="mnav-sec">統計分析</div>
+    <a class="sb-link" data-panel="apstats" onclick="showPanel('apstats',this)"><i class="bi bi-file-earmark-bar-graph"></i>申請單</a>
     <a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a>
     <div class="mnav-sec">系統</div>
     <a class="sb-link" data-panel="progress" onclick="showPanel('progress',this)"><i class="bi bi-list-check"></i>導入進度</a>
@@ -938,6 +984,37 @@ a{color:var(--ac-dk);}
 
 
 <!-- 輔導教材 -->
+<!-- 統計分析：申請單 -->
+<div id="panel-apstats" class="panel">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="pg-title">
+      <div class="pg-icon"><i class="bi bi-graph-up"></i></div>
+      <div><h5>申請單統計</h5><div class="pg-sub">教材製作申請單：類型、四職類、各師、總和分析與年度圖表（單位：件，一張申請單算 1 件）</div></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <select class="form-select form-select-sm" id="asYear" style="width:auto" onchange="renderApStats()"></select>
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadApStats()">重新整理</button>
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">匯出 Excel</button>
+        <ul class="dropdown-menu dropdown-menu-end" style="font-size:.84rem">
+          <li><a class="dropdown-item" href="#" onclick="event.preventDefault();asExportShi()">各師統計（各月份＋總表）</a></li>
+          <li><a class="dropdown-item" href="#" onclick="event.preventDefault();asExportYear()">教材製作申請單年度統計（類型、四職類、總和）</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="as-tabs" id="asTabs">
+    <button class="on" data-t="shi" onclick="asTab('shi')">各師統計</button>
+    <button data-t="type" onclick="asTab('type')">類型分析</button>
+    <button data-t="job4" onclick="asTab('job4')">四職類分析</button>
+    <button data-t="sum" onclick="asTab('sum')">總和分析</button>
+    <button data-t="chart" onclick="asTab('chart')">總和圖表</button>
+  </div>
+  <div class="as-months" id="asMonths"></div>
+  <div class="card mb-3"><div class="card-body p-0" id="asBody"></div></div>
+  <div id="asNote" style="font-size:.78rem;color:#94a3b8"></div>
+</div>
+
 <div id="panel-tutoring" class="panel">
   <div class="pg-head flex-wrap gap-2">
     <div class="pg-title">
@@ -986,6 +1063,22 @@ a{color:var(--ac-dk);}
         <div class="card-bd"><div class="tm-chart" id="tmChart"></div></div>
       </div>
     </div>
+  </div>
+
+  <!-- 年度分析（照原本 Excel 的四職類分析、總和分析、總和圖表） -->
+  <div class="card mb-3">
+    <div class="card-hd flex-wrap gap-2">
+      <span>年度分析 <span id="tmAnSub" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span>
+      <div class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="btn-group btn-group-sm" role="group" id="tmAnView"></div>
+      <div class="btn-group btn-group-sm" role="group">
+        <input type="radio" class="btn-check" name="tmAnTab" id="tmAnJob4" value="job4" checked onchange="renderTmAnalysis()"><label class="btn btn-outline-secondary" for="tmAnJob4">四職類分析</label>
+        <input type="radio" class="btn-check" name="tmAnTab" id="tmAnSum" value="sum" onchange="renderTmAnalysis()"><label class="btn btn-outline-secondary" for="tmAnSum">總和分析</label>
+        <input type="radio" class="btn-check" name="tmAnTab" id="tmAnChart" value="chart" onchange="renderTmAnalysis()"><label class="btn btn-outline-secondary" for="tmAnChart">總和圖表</label>
+      </div>
+      </div>
+    </div>
+    <div id="tmAnBody"></div>
   </div>
 
   <!-- 紀錄明細 -->
@@ -1178,52 +1271,80 @@ a{color:var(--ac-dk);}
 <div class="modal fade" id="apModal" tabindex="-1">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header">
-        <h6 class="modal-title" id="apModalTitle">新增申請單</h6>
+      <div class="modal-header flex-wrap gap-2">
+        <h6 class="modal-title me-3" id="apModalTitle">新增申請單</h6>
+        <div class="ap-steps">
+          <button type="button" class="ap-step on" data-step="1" onclick="apGoStep(1)"><b>1</b>接單</button>
+          <span class="ap-step-line"></span>
+          <button type="button" class="ap-step" data-step="2" onclick="apGoStep(2)"><b>2</b>派單與結單</button>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body ap-form" style="font-size:.85rem">
-        <div class="ap-sec">接單</div>
-        <div class="row g-2 mb-3">
-          <div class="col-6 col-md-3"><label class="form-label">申請單編號</label><input type="text" class="form-control form-control-sm" id="apFNo" readonly placeholder="儲存後自動產生" style="background:#f8fafc"></div>
-          <div class="col-6 col-md-3"><label class="form-label">接單人</label><select class="form-select form-select-sm ap-req" id="apFTakerSel"></select></div>
-          <div class="col-6 col-md-3"><label class="form-label">填單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFFillDate" onchange="apItemsDays()"></div>
-          <div class="col-6 col-md-3"><label class="form-label">需用日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFNeedDate"></div>
-        </div>
-        <div class="ap-sec">派單</div>
-        <div class="row g-2 mb-3">
-          <div class="col-6 col-md-3"><label class="form-label">派單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFDispDate" onchange="apNoHint()"></div>
-          <div class="col-6 col-md-3"><label class="form-label">製作人</label><select class="form-select form-select-sm ap-close" id="apFMaker"></select></div>
-        </div>
-        <div class="ap-sec">申請者資料</div>
-        <div class="row g-2 mb-3">
-          <div class="col-6 col-md-2"><label class="form-label">部門代號</label><input type="text" class="form-control form-control-sm ap-req" id="apFDeptCode" list="apDeptCodeList" autocomplete="off" oninput="apDeptFromCode();apJobToggle()"><datalist id="apDeptCodeList"></datalist></div>
-          <div class="col-6 col-md-2"><label class="form-label">部門名稱</label><input type="text" class="form-control form-control-sm ap-req" id="apFDeptName" list="apDeptNameList" autocomplete="off" oninput="apDeptFromName();apJobToggle()"><datalist id="apDeptNameList"></datalist></div>
-          <div class="col-6 col-md-2"><label class="form-label">申請人</label><input type="text" class="form-control form-control-sm ap-req" id="apFPerson" list="apPersonList" autocomplete="off" onchange="apPersonFill();apJobToggle()"><datalist id="apPersonList"></datalist></div>
-          <div class="col-6 col-md-2"><label class="form-label">分機／手機</label><input type="text" class="form-control form-control-sm ap-req" id="apFExt"></div>
-          <div class="col-6 col-md-2"><label class="form-label">單位主管</label><input type="text" class="form-control form-control-sm ap-req" id="apFBoss"></div>
-          <div class="col-6 col-md-2"><label class="form-label">校稿 E-mail</label><input type="email" class="form-control form-control-sm ap-req" id="apFMail"></div>
-          <div class="col-12" id="apJobRow" style="display:none">
-            <div class="ap-job-tip">
-              <span>復健科有物理治療師和職能治療師，請選申請人的職類：</span>
-              <select class="form-select form-select-sm ap-req" id="apFJob" style="width:auto" disabled><option value="">請選擇</option><option>物理治療師</option><option>職能治療師</option></select>
+        <!-- 第 1 步：接單 -->
+        <div id="apStep1">
+          <div class="ap-guide">接單時只要填申請單上的內容。存檔後組長派單，製作人做完再按鉛筆，到「2 派單與結單」填製作日期、交件日期、工時。</div>
+          <div class="ap-sec">接單</div>
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3"><label class="form-label">申請單編號</label><input type="text" class="form-control form-control-sm" id="apFNo" readonly placeholder="儲存後自動產生" style="background:#f8fafc"></div>
+            <div class="col-6 col-md-3"><label class="form-label">接單人</label><select class="form-select form-select-sm ap-req" id="apFTakerSel"></select></div>
+            <div class="col-6 col-md-3"><label class="form-label">填單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFFillDate" onchange="apItemsDays()"></div>
+            <div class="col-6 col-md-3"><label class="form-label">需用日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFNeedDate"></div>
+          </div>
+          <div class="ap-sec">申請者資料</div>
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-2"><label class="form-label">部門代號</label><input type="text" class="form-control form-control-sm ap-req" id="apFDeptCode" list="apDeptCodeList" autocomplete="off" oninput="apDeptFromCode();apJobToggle()"><datalist id="apDeptCodeList"></datalist></div>
+            <div class="col-6 col-md-2"><label class="form-label">部門名稱</label><input type="text" class="form-control form-control-sm ap-req" id="apFDeptName" list="apDeptNameList" autocomplete="off" oninput="apDeptFromName();apJobToggle()"><datalist id="apDeptNameList"></datalist></div>
+            <div class="col-6 col-md-2"><label class="form-label">申請人</label><input type="text" class="form-control form-control-sm ap-req" id="apFPerson" list="apPersonList" autocomplete="off" onchange="apPersonFill();apJobToggle()"><datalist id="apPersonList"></datalist></div>
+            <div class="col-6 col-md-2"><label class="form-label">分機／手機</label><input type="text" class="form-control form-control-sm ap-req" id="apFExt"></div>
+            <div class="col-6 col-md-2"><label class="form-label">單位主管</label><input type="text" class="form-control form-control-sm ap-req" id="apFBoss"></div>
+            <div class="col-6 col-md-2"><label class="form-label">校稿 E-mail</label><input type="email" class="form-control form-control-sm ap-req" id="apFMail"></div>
+            <div class="col-12" id="apJobRow" style="display:none">
+              <div class="ap-job-tip">
+                <span>復健科有物理治療師和職能治療師，請選申請人的職類：</span>
+                <select class="form-select form-select-sm ap-req" id="apFJob" style="width:auto" disabled><option value="">請選擇</option><option>物理治療師</option><option>職能治療師</option></select>
+              </div>
             </div>
           </div>
+          <div class="ap-sec">用途與規格 <span id="apItemCount" style="font-weight:400;color:#94a3b8"></span></div>
+          <div id="apItems"></div>
+          <button class="btn btn-outline-primary btn-sm" type="button" onclick="apAddItem()">新增一項規格</button>
+          <span style="font-size:.76rem;color:#94a3b8;margin-left:8px">同一張申請單有不同規格時，一項一張卡片，編號都一樣</span>
         </div>
-        <div class="ap-sec d-flex align-items-center flex-wrap gap-2">
-          <span>用途、規格與結單 <span id="apItemCount" style="font-weight:400;color:#94a3b8"></span></span>
-          <span class="ms-auto d-flex align-items-center gap-2" style="font-weight:400">
-            <span style="font-size:.76rem;color:#94a3b8">狀態全部改成</span>
-            <select class="form-select form-select-sm" id="apAllStatus" style="width:auto" onchange="apSetAllStatus(this)"></select>
-          </span>
+        <!-- 第 2 步：派單與結單 -->
+        <div id="apStep2" style="display:none">
+          <div class="ap-summary" id="apSummary"></div>
+          <div class="ap-sec">派單</div>
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3"><label class="form-label">派單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFDispDate" onchange="apNoHint()"></div>
+            <div class="col-6 col-md-3"><label class="form-label">製作人</label><select class="form-select form-select-sm ap-close" id="apFMaker"></select></div>
+          </div>
+          <div class="ap-sec d-flex align-items-center flex-wrap gap-2">
+            <span>結單資訊</span>
+            <span class="ms-auto d-flex align-items-center gap-2" style="font-weight:400">
+              <button class="btn btn-link btn-sm p-0" type="button" onclick="apCopyFirst()" style="font-size:.78rem">第 1 項的日期和工時套用到全部</button>
+              <span style="font-size:.76rem;color:#94a3b8;margin-left:8px">狀態全部改成</span>
+              <select class="form-select form-select-sm" id="apAllStatus" style="width:auto" onchange="apSetAllStatus(this)"></select>
+            </span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered mb-0 ap-close-tb">
+              <thead><tr>
+                <th style="width:36px">#</th><th>用途及內容說明</th>
+                <th style="width:140px">製作日期</th><th style="width:140px">交件日期</th>
+                <th style="width:72px">製作天數</th><th style="width:72px">交件天數</th>
+                <th style="width:100px">工時 (H)</th><th style="width:128px">狀態</th>
+              </tr></thead>
+              <tbody id="apCloseBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div id="apItems"></div>
-        <button class="btn btn-outline-primary btn-sm" type="button" onclick="apAddItem()"><i class="bi bi-plus-lg me-1"></i>新增一項規格</button>
-        <span style="font-size:.76rem;color:#94a3b8;margin-left:8px">同一張申請單有不同規格時，一項一張卡片，編號都一樣</span>
       </div>
       <div class="modal-footer">
-        <div class="me-auto d-flex gap-2"><button class="btn btn-success btn-sm" onclick="closeApNow()">我要結單</button>
-        <button class="btn btn-outline-danger btn-sm" id="apDelBtn" onclick="deleteApNow()">刪除整張申請單</button></div>
+        <div class="me-auto d-flex gap-2">
+          <button class="btn btn-success btn-sm ap-s2" onclick="closeApNow()">我要結單</button>
+          <button class="btn btn-outline-danger btn-sm ap-s1" id="apDelBtn" onclick="deleteApNow()">刪除整張申請單</button>
+        </div>
         <span id="apMsg" class="ap-msg"></span>
         <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
         <button class="btn btn-primary btn-sm" onclick="saveApNow()">儲存</button>
@@ -1745,6 +1866,7 @@ function showPanel(name,el){
   if(name==='progress') loadProgress();
   if(name==='video') loadVideos();
   if(name==='apply') loadApps();
+  if(name==='apstats') loadApStats();
   if(name==='calendar') loadCalendar();
 }
 
@@ -3214,6 +3336,7 @@ async function loadTutoring(){
     const data = await fetchJson(API + '?action=queryTutoring&token=' + encodeURIComponent(getToken()));
     if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
     tmRecords = data.records || []; tmOpts = data.options || tmOpts;
+    tmHist = data.history || []; tmHistStart = data.histStart || {};
     tmBuildYearMonth();
     renderTutoring();
   }catch(err){ toast('連線失敗', err.message, 'danger'); }
@@ -3271,7 +3394,117 @@ function renderTutoring(){
   document.getElementById('tmChart').innerHTML = per.map((n, i) => `<div class="tm-col ${i + 1 === m ? 'on' : ''}" onclick="document.getElementById('tmMonth').value=${i + 1};renderTutoring()" title="${i + 1} 月：${n} 件">
       <div class="tm-n">${n || ''}</div><div class="tm-bar" style="height:${Math.round(n / max * 100)}%"></div><div class="tm-m">${i + 1}月</div></div>`).join('');
 
+  renderTmAnalysis();
   renderTmList();
+}
+
+// ── 年度分析：四職類分析、總和分析、總和圖表 ──
+// 某個月有系統紀錄就用紀錄，沒有的話用 2025 年的歷史件數；還沒開始或還沒到的月份回傳 null
+let tmHist = [], tmHistStart = {}, _tmCmp = false;
+const TM_J4 = ['行政', '醫技', '醫療', '護理'];
+function tmMonthOn(y, m){
+  const today = twToday(), cy = Number(today.slice(0, 4)), cm = Number(today.slice(5, 7));
+  if (y > cy || (y === cy && m > cm)) return false;
+  if (tmHistStart[y] && m < tmHistStart[y]) return false;
+  return tmRecords.some(r => r.日期.slice(0, 4) === String(y)) || tmHist.some(h => h[0] === y);
+}
+function tmStat(y, m){
+  if (!tmMonthOn(y, m)) return null;
+  const o = {}; tmOpts.類別.forEach(c => { o[c] = {}; TM_J4.forEach(j => o[c][j] = 0); });
+  const recs = tmRecords.filter(r => tmInMonth(r, y, m));
+  if (recs.length) recs.forEach(r => { if (o[r.類別] && r.職類 in o[r.類別]) o[r.類別][r.職類]++; });
+  else tmHist.filter(h => h[0] === y && h[1] === m).forEach(h => { if (o[h[2]] && h[3] in o[h[2]]) o[h[2]][h[3]] += h[4]; });
+  return o;
+}
+function tmStatSum(o, cat, job){ if (!o) return null; let n = 0; tmOpts.類別.forEach(c => { if (cat && c !== cat) return; TM_J4.forEach(j => { if (!job || j === job) n += o[c][j]; }); }); return n; }
+function tmYearCat(y){ const o = {}; tmOpts.類別.forEach(c => o[c] = 0); for (let m = 1; m <= 12; m++) { const s = tmStat(y, m); if (s) tmOpts.類別.forEach(c => o[c] += tmStatSum(s, c)); } return o; }
+function tmYearHas(y){ for (let m = 1; m <= 12; m++) if (tmMonthOn(y, m)) return true; return false; }
+function tmDataYears(){ return [...new Set(tmRecords.map(r => Number(r.日期.slice(0, 4))).concat(tmHist.map(h => h[0])))].filter(Boolean).sort((a, b) => b - a); }
+function tmLastDay(y, m){ return new Date(y, m, 0).getDate(); }
+const tmZ = n => n === null ? '-' : n ? n : '<span style="color:#cbd5e1">0</span>';
+
+function tmJob4Block(y, m){
+  const o = tmStat(y, m), cats = tmOpts.類別;
+  const title = m ? `${y}/${m}/1~${m}/${tmLastDay(y, m)}` : `${y}/1/1~12/31`;
+  if (!m) {
+    const yc = tmYearCat(y), tot = cats.reduce((a, c) => a + yc[c], 0);
+    return `<table class="table table-bordered as-tb"><thead><tr class="as-yr"><th colspan="${cats.length + 2}">${title}</th></tr>
+      <tr><th></th>${cats.map(c => `<th>${escapeHtml(c)}</th>`).join('')}<th>類別小計</th></tr></thead>
+      <tbody><tr class="as-total"><td class="as-lbl">總和</td>${cats.map(c => `<td>${yc[c]}</td>`).join('')}<td>${tot}</td></tr>
+      <tr class="as-pct"><td class="as-lbl">百分比</td>${cats.map(c => `<td>${tot ? (yc[c] * 100 / tot).toFixed(1) : '0.0'}%</td>`).join('')}<td>${tot ? '100%' : '0%'}</td></tr></tbody></table>`;
+  }
+  return `<table class="table table-bordered as-tb"><thead><tr class="as-yr"><th colspan="6">${title}</th></tr>
+    <tr><th></th>${TM_J4.map(j => `<th>${j}部門</th>`).join('')}<th>類別小計</th></tr></thead><tbody>
+    ${cats.map(c => `<tr><td class="as-lbl">${escapeHtml(c)}</td>${TM_J4.map(j => `<td>${tmZ(o ? o[c][j] : null)}</td>`).join('')}<td class="as-sum">${tmZ(tmStatSum(o, c))}</td></tr>`).join('')}
+    <tr class="as-total"><td class="as-lbl">TOTAL</td>${TM_J4.map(j => `<td>${tmZ(tmStatSum(o, null, j))}</td>`).join('')}<td>${tmZ(tmStatSum(o))}</td></tr></tbody></table>`;
+}
+function tmSumBlock(y){
+  const cats = tmOpts.類別, ss = Array.from({ length: 12 }, (_, i) => tmStat(y, i + 1));
+  const rowOf = c => ss.map(s => tmStatSum(s, c));
+  const sum = a => a.reduce((x, v) => x + (v || 0), 0);
+  return `<table class="table table-bordered as-tb"><thead><tr class="as-yr"><th colspan="14">${y} 年</th></tr>
+    <tr><th></th>${AS_MON.map(n => `<th>${n}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>
+    ${cats.map(c => { const r = rowOf(c); return `<tr><td class="as-lbl">${escapeHtml(c)}</td>${r.map(v => `<td>${tmZ(v)}</td>`).join('')}<td class="as-sum">${sum(r)}</td></tr>`; }).join('')}
+    ${(() => { const r = rowOf(null); return `<tr class="as-total"><td class="as-lbl">TOTAL</td>${r.map(v => `<td>${v === null ? '-' : v}</td>`).join('')}<td>${sum(r)}</td></tr>`; })()}
+    </tbody></table>`;
+}
+function tmLineSvg(ys, series, label){
+  const W = Math.max(900, (document.getElementById('tmAnBody').clientWidth || 1200) - 36), H = 380, L = 48, R = 24, T = 22, B = 40;
+  const vals = series.flat().filter(v => v !== null), max = Math.max(5, ...vals);
+  const step = max <= 10 ? 2 : max <= 50 ? 10 : max <= 150 ? 25 : 50, top = Math.ceil(max / step) * step;
+  const x = i => L + (W - L - R) * i / 11, yv = v => T + (H - T - B) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" stroke="#eef2f6"/><text x="${L - 8}" y="${yv(v) + 4}" text-anchor="end" font-size="12" fill="#94a3b8">${v}</text>`;
+  AS_MON.forEach((n, i) => g += `<text x="${x(i)}" y="${H - 14}" text-anchor="middle" font-size="12" fill="#64748b">${n}</text>`);
+  series.forEach((s, k) => { const c = AS_COLORS[k % AS_COLORS.length]; let d = '', pen = false;
+    s.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i) + ' ' + yv(v) + ' '; pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k ? 2 : 3}"/>`;
+    s.forEach((v, i) => { if (v !== null) g += `<circle cx="${x(i)}" cy="${yv(v)}" r="${k ? 3 : 4}" fill="#fff" stroke="${c}" stroke-width="2"><title>${ys[k]} 年${AS_MON[i]}：${v} 件</title></circle>`
+      + (label && k === 0 ? `<text x="${x(i)}" y="${yv(v) - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="${c}">${v}</text>` : ''); });
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${g}</svg>`;
+}
+function tmChartData(){
+  const ys = tmDataYears();
+  return { ys, series: ys.map(y => Array.from({ length: 12 }, (_, i) => tmStatSum(tmStat(y, i + 1)))) };
+}
+function tmChartBlock(old, title){
+  const { ys, series } = tmChartData(old);
+  if (!ys.length) return '';
+  return `<div class="as-chart-wrap"><div class="d-flex align-items-center mb-2 flex-wrap gap-2"><b style="font-size:.9rem;color:#334155">${title}</b><div class="as-legend mb-0 ms-2">`
+    + ys.map((y, k) => `<span><i style="background:${AS_COLORS[k % AS_COLORS.length]}"></i>${y} 年</span>`).join('')
+    + `</div><button class="btn btn-outline-secondary btn-sm ms-auto" onclick="tmChartPng(${old ? 1 : 0})">下載圖表圖片</button></div>${tmLineSvg(ys, series, !old)}</div>`
+    + '<div class="table-responsive"><table class="table table-bordered as-tb"><thead><tr><th class="as-lbl">年份</th>' + AS_MON.map(n => `<th>${n}</th>`).join('') + '<th>TOTAL</th></tr></thead><tbody>'
+    + ys.map((y, k) => `<tr><td class="as-lbl" style="color:${AS_COLORS[k % AS_COLORS.length]}">${y}</td>` + series[k].map(v => `<td>${v === null ? '-' : v}</td>`).join('')
+      + `<td class="as-sum">${series[k].reduce((a, b) => a + (b || 0), 0)}</td></tr>`).join('') + '</tbody></table></div>';
+}
+function tmChartPng(old){
+  const { ys, series } = tmChartData(old), img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); const sv = tmLineSvg(ys, series, !old), W = Number(sv.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+)/)[1]), H = Number(sv.match(/viewBox="0 0 [\d.]+ (\d+)/)[1]); c.width = W * 2; c.height = H * 2; c.getContext('2d').drawImage(img, 0, 0, W * 2, H * 2);
+    const a = document.createElement('a'); a.download = '輔導教材總和圖表' + '_' + twToday() + '.png'; a.href = c.toDataURL('image/png'); a.click(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tmLineSvg(ys, series, !old));
+}
+function renderTmAnalysis(){
+  const { y, m } = tmSelYM(); if (!y) return;
+  const tab = document.querySelector('input[name="tmAnTab"]:checked').value;
+  const ys = _tmCmp ? [y, y - 1].filter(tmYearHas) : [y];
+  const vw = document.getElementById('tmAnView');
+  vw.style.display = tab === 'chart' ? 'none' : '';
+  vw.innerHTML = `<button class="btn btn-outline-secondary ${_tmCmp ? '' : 'active'}" onclick="_tmCmp=false;renderTmAnalysis()">只看 ${y} 年</button>`
+    + `<button class="btn btn-outline-secondary ${_tmCmp ? 'active' : ''}" onclick="_tmCmp=true;renderTmAnalysis()" ${tmYearHas(y - 1) ? '' : 'disabled title="去年沒有資料"'}>和 ${y - 1} 年比較</button>`;
+  const pair = f => '<div class="row g-0">' + ys.map((yy, i) => `<div class="col-12 ${ys.length > 1 ? 'col-xl-6' : ''} ${i ? 'as-sep' : ''}"><div class="table-responsive">${f(yy)}</div></div>`).join('') + '</div>';
+  let h = '';
+  if (tab === 'job4') {
+    document.getElementById('tmAnSub').textContent = '（' + m + ' 月' + (ys.length > 1 ? '，與去年同月比較' : '') + '）';
+    h = pair(yy => tmJob4Block(yy, m)) + '<div style="border-top:1px solid #e2e8f0"></div>' + pair(yy => tmJob4Block(yy, 0));
+  } else if (tab === 'sum') {
+    document.getElementById('tmAnSub').textContent = '（類別 × 月份）';
+    h = ys.map(yy => `<div class="table-responsive">${tmSumBlock(yy)}</div>`).join('');
+  } else {
+    document.getElementById('tmAnSub').textContent = '（每月總件數，各年比較）';
+    h = tmChartBlock(false, '每月總件數');
+  }
+  document.getElementById('tmAnBody').innerHTML = h || '<div class="text-center text-muted py-4">還沒有資料</div>';
 }
 
 function renderTmList(){
@@ -3398,6 +3631,34 @@ function exportTutoringExcel(){
   XLSX.utils.book_append_sheet(wb, s1, '每月統計');
   XLSX.utils.book_append_sheet(wb, s2, '類別x職類');
   XLSX.utils.book_append_sheet(wb, s3, '紀錄明細');
+  // 原本 Excel 的格式：四職類分析（每月 8 列一區，今年在左、去年在右）、總和分析、總和圖表（只有數據）
+  const v0 = v => v === null ? '' : v;
+  const a4 = [], m4 = [], p4 = [];
+  [y, y - 1].forEach((yy, b) => { const c0 = b * 7;
+    for (let mm = 1; mm <= 12; mm++) { const r0 = (mm - 1) * 8, o = tmStat(yy, mm);
+      asPut(a4, r0, c0, `${yy}/${mm}/1~${mm}/${tmLastDay(yy, mm)}輔導教材製作統計(單位:件)`); m4.push([r0, c0, r0, c0 + 5]);
+      ['', ...TM_J4.map(j => j + '部門'), '類別小計'].forEach((t, i) => asPut(a4, r0 + 1, c0 + i, t));
+      cats.forEach((c, k) => { asPut(a4, r0 + 2 + k, c0, c); TM_J4.forEach((j, i) => asPut(a4, r0 + 2 + k, c0 + 1 + i, v0(o ? o[c][j] : null))); asPut(a4, r0 + 2 + k, c0 + 5, tmStatSum(o, c) || 0); });
+      asPut(a4, r0 + 2 + cats.length, c0, 'TOTAL'); TM_J4.forEach((j, i) => asPut(a4, r0 + 2 + cats.length, c0 + 1 + i, tmStatSum(o, null, j) || 0)); asPut(a4, r0 + 2 + cats.length, c0 + 5, tmStatSum(o) || 0);
+    }
+    const r0 = 97, yc = tmYearCat(yy), tot = cats.reduce((a, c) => a + yc[c], 0);
+    asPut(a4, r0, c0, `${yy}/1/1~12/31輔導教材製作統計(單位:件)`); m4.push([r0, c0, r0, c0 + 5]);
+    ['', ...cats, '類別小計'].forEach((t, i) => asPut(a4, r0 + 1, c0 + i, t));
+    asPut(a4, r0 + 2, c0, '總和'); cats.forEach((c, i) => asPut(a4, r0 + 2, c0 + 1 + i, yc[c])); asPut(a4, r0 + 2, c0 + 1 + cats.length, tot);
+    asPut(a4, r0 + 3, c0, '百分比'); cats.concat(['']).forEach((c, i) => { asPut(a4, r0 + 3, c0 + 1 + i, tot ? (c ? yc[c] : tot) / tot : 0); p4.push(asColName(c0 + 1 + i) + (r0 + 4)); });
+  });
+  const aS = [], mS = [];
+  [y, y - 1].forEach((yy, b) => { const r0 = b * 8, ss = Array.from({ length: 12 }, (_, i) => tmStat(yy, i + 1));
+    asPut(aS, r0, 0, yy + '年'); mS.push([r0, 0, r0, 13]);
+    ['', ...AS_MON, 'TOTAL'].forEach((t, i) => asPut(aS, r0 + 1, i, t));
+    cats.concat([null]).forEach((c, k) => { const row = ss.map(s => tmStatSum(s, c)); asPut(aS, r0 + 2 + k, 0, c || 'TOTAL');
+      row.forEach((v, i) => asPut(aS, r0 + 2 + k, 1 + i, v === null ? (c ? '' : 0) : v)); asPut(aS, r0 + 2 + k, 13, row.reduce((a, v) => a + (v || 0), 0)); });
+  });
+  const aC = [['', ''].concat(AS_MON)];
+  tmChartData(false).ys.forEach((yy, k) => aC.push(['', yy].concat(tmChartData(false).series[k].map(v => v === null ? '-' : v))));
+  XLSX.utils.book_append_sheet(wb, asSheet(a4, m4, p4, [10, 9, 9, 9, 9, 9, 3, 10, 9, 9, 9, 9, 9]), '四職類分析');
+  XLSX.utils.book_append_sheet(wb, asSheet(aS, mS, [], [10].concat(AS_MON.map(() => 7), [8])), '總和分析');
+  XLSX.utils.book_append_sheet(wb, asSheet(aC, [], [], [3, 8].concat(AS_MON.map(() => 7))), '總和圖表');
   XLSX.writeFile(wb, '輔導教材統計_' + tmROC(y) + '年.xlsx');
 }
 
@@ -3514,37 +3775,53 @@ function apFiltered(){
     && (!q || [x.申請單編號, x.部門代號, x.部門名稱, x.申請人, x.用途及內容說明, x.單位主管].join(' ').toLowerCase().includes(q)));
 }
 
-function renderApps(){
-  // 卡片：本月（看派單日期）申請單張數、工時；進行中、快到期（全部年份都算，才不會漏掉）
-  const ym = twToday().slice(0, 7), mon = apItems.filter(x => (x.派單日期 || '').slice(0, 7) === ym);
-  const hours = mon.reduce((s, x) => s + (Number(x.工時) || 0), 0);
-  const cards = [
-    ['', '本月申請單', new Set(mon.map(x => x.申請單編號)).size, '張', '#475569', 'bi-file-earmark-text'],
-    ['open', '進行中', apItems.filter(apOpen).length, '項', AP_COLORS[''], 'bi-hourglass-split'],
-    ['due', '快到期・逾期', apItems.filter(x => apLate(x) || apSoon(x)).length, '項', '#dc2626', 'bi-alarm'],
-    ['', '本月已結案', mon.filter(x => x.狀態 === '已結案').length, '項', AP_COLORS['已結案'], 'bi-check2-circle'],
-    ['', '本月工時', Math.round(hours * 10) / 10, 'H', '#2563eb', 'bi-clock']];
-  document.getElementById('apCards').innerHTML = cards.map(([k, l, v, u, c, ic]) =>
-    `<div class="vd-card ${k && _apCardFilter === k ? 'on' : ''}" style="--c:${c};${k ? '' : 'cursor:default'}" ${k ? `onclick="apSetCard('${k}')" title="只看${l}（不分年月）"` : ''}>
-      <div class="l"><i class="bi ${ic}" style="width:auto;height:auto;background:none;color:${c}"></i>${l}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
-  let list = _apCardFilter === 'open' ? apItems.filter(apOpen) : _apCardFilter === 'due' ? apItems.filter(x => apLate(x) || apSoon(x)) : apFiltered();
+// 上面的卡片點了可以篩選清單（再點一次取消）
+//  進行中：所有還沒結案的（不分月份）；其他 5 張：本月（看派單日期）
+const AP_CARD_NAMES = { month: '本月申請單', open: '進行中', closed: '本月已結案', 't:教材': '本月教材類', 't:衛教': '本月衛教類', 't:其他': '本月其他類' };
+function apThisMonth(){ const ym = twToday().slice(0, 7); return apItems.filter(x => (x.派單日期 || '').slice(0, 7) === ym); }
+function apCardList(k){
+  if (k === 'open') return apItems.filter(apOpen);
+  const mon = apThisMonth();
+  if (k === 'month') return mon;
+  if (k === 'closed') return mon.filter(x => x.狀態 === '已結案');
+  if (k.startsWith('t:')) return mon.filter(x => x.類型 === k.slice(2));
+  return apFiltered();
+}
+function apCurrentList(){
+  let list = _apCardFilter ? apCardList(_apCardFilter) : apFiltered();
   if (_apCardFilter) { const q = document.getElementById('apFq').value.trim().toLowerCase();
     if (q) list = list.filter(x => [x.申請單編號, x.部門代號, x.部門名稱, x.申請人, x.用途及內容說明].join(' ').toLowerCase().includes(q)); }
-  list = list.slice().sort((a, b) => _apCardFilter === 'due' ? (a.需用日期 || '').localeCompare(b.需用日期 || '') || a.申請單編號.localeCompare(b.申請單編號) || a.項次 - b.項次
-    : b.申請單編號.localeCompare(a.申請單編號) || a.項次 - b.項次);
+  return list;
+}
+
+function renderApps(){
+  const mon = apThisMonth();
+  // 教材類／衛教類／其他類：本月各幾張申請單（一張單有好幾項時只算一次，跟原本的統計表一樣）
+  const byType = t => new Set(mon.filter(x => x.類型 === t).map(x => x.申請單編號)).size;
+  const cards = [
+    ['month', '本月申請單', new Set(mon.map(x => x.申請單編號)).size, '張', '#475569'],
+    ['open', '進行中', apItems.filter(apOpen).length, '項', AP_COLORS['']],
+    ['closed', '已結案', mon.filter(x => x.狀態 === '已結案').length, '項', AP_COLORS['已結案']],
+    ['t:教材', '教材類', byType('教材'), '張', '#2563eb'],
+    ['t:衛教', '衛教類', byType('衛教'), '張', '#0d9488'],
+    ['t:其他', '其他類', byType('其他'), '張', '#7c3aed']];
+  document.getElementById('apCards').innerHTML = cards.map(([k, l, v, u, c]) =>
+    `<div class="vd-card ${_apCardFilter === k ? 'on' : ''}" style="--c:${c}" onclick="apSetCard('${k}')" title="只看${AP_CARD_NAMES[k]}，再點一次取消">
+      <div class="l">${l}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+  const list = apCurrentList().slice().sort((a, b) => b.申請單編號.localeCompare(a.申請單編號) || a.項次 - b.項次);
   const nos = new Set(list.map(x => x.申請單編號));
-  document.getElementById('apCount').textContent = '（' + nos.size + ' 張・' + list.length + ' 項' + (_apCardFilter ? '・' + (_apCardFilter === 'open' ? '進行中' : '快到期・逾期') + '，再點一次卡片取消' : '') + '）';
+  document.getElementById('apCount').textContent = '（' + nos.size + ' 張・' + list.length + ' 項' + (_apCardFilter ? '・' + AP_CARD_NAMES[_apCardFilter] + '，再點一次卡片取消' : '') + '）';
   const groupSize = {}; apItems.forEach(x => groupSize[x.申請單編號] = (groupSize[x.申請單編號] || 0) + 1);
   let prev = ''; const dm = apDeptMap();
   document.getElementById('apBody').innerHTML = list.length ? list.map(x => {
     const first = x.申請單編號 !== prev; prev = x.申請單編號;
     const col = AP_COLORS[x.狀態] || '#64748b';
     const badge = `<span class="ap-st" style="background:${col}">${apStName(x.狀態)}</span>`;
-    const need = x.需用日期 ? apSlash(x.需用日期) + (apLate(x) ? '<span class="ap-late">逾期</span>' : apSoon(x) ? '<span class="ap-soon">快到期</span>' : '') : apSlash('');
+    const need = apSlash(x.需用日期);
     const days = x.交件日期 && x.填單日期 ? `title="交件天數 ${apWorkdays(x.填單日期, x.交件日期)} 天${x.製作日期 ? '・製作天數 ' + apWorkdays(x.製作日期, x.交件日期) + ' 天' : ''}"` : '';
     const sub = groupSize[x.申請單編號] > 1 ? `<span class="ap-sub-no" title="這張申請單共 ${groupSize[x.申請單編號]} 項">${x.項次}/${groupSize[x.申請單編號]}</span>` : '';
-    return `<tr class="${first ? 'ap-first' : ''} ${x.狀態 === '已取消' ? 'ap-cancel' : ''}">
-      <td style="text-align:center;white-space:nowrap"><span class="vd-code">${escapeHtml(x.申請單編號)}</span>${sub}</td>
+    return `<tr class="${first ? 'ap-first' : ''} ${x.狀態 === '已取消' ? 'ap-cancel' : ''} ${x.狀態 === '已結案' ? 'ap-done' : ''}">
+      <td style="text-align:center;white-space:nowrap" class="${first ? '' : 'ap-sub-row'}"><span class="vd-code">${escapeHtml(x.申請單編號)}</span>${sub}</td>
       <td style="text-align:center" ${x.接單人 ? `title="接單人：${escapeHtml(x.接單人)}"` : ''}>${x.製作人 ? escapeHtml(x.製作人) : '<span style="color:#cbd5e1">未派單</span>'}</td>
       <td style="text-align:center;white-space:nowrap">${apSlash(x.派單日期)}</td>
       <td style="text-align:center;white-space:nowrap">${need}</td>
@@ -3607,12 +3884,27 @@ function apNoHint(){
   document.getElementById('apFNo').placeholder = d ? '儲存後自動產生（' + d.slice(2, 4) + d.slice(5, 7) + 'xxx）' : '儲存後自動產生';
 }
 
-function openApModal(no){
+// 申請單分兩步：1 接單（申請內容）、2 派單與結單（製作人、製作／交件日期、工時、狀態）
+let _apStep = 1;
+function apGoStep(n){
+  if (n === 2 && !_apEdit) { document.getElementById('apMsg').textContent = '先按「儲存」把申請單存起來，派單和結單之後再填'; return; }
+  apSyncItems();
+  _apStep = n;
+  document.getElementById('apStep1').style.display = n === 1 ? '' : 'none';
+  document.getElementById('apStep2').style.display = n === 2 ? '' : 'none';
+  document.querySelectorAll('#apModal .ap-step').forEach(b => b.classList.toggle('on', Number(b.dataset.step) === n));
+  document.querySelectorAll('#apModal .ap-s1').forEach(b => b.style.display = n === 1 && _apEdit ? '' : 'none');
+  document.querySelectorAll('#apModal .ap-s2').forEach(b => b.style.display = n === 2 ? '' : 'none');
+  if (n === 2) apRenderClose();
+  document.querySelector('#apModal .modal-body').scrollTop = 0;
+}
+
+function openApModal(no, step){
   const rows = no ? apItems.filter(x => x.申請單編號 === no).sort((a, b) => a.項次 - b.項次) : [];
   const h = rows[0] || null;
   _apEdit = h ? no : null;
   _apRows = rows.length ? rows.map(r => Object.assign({}, r)) : [apBlankItem()];
-  document.getElementById('apModalTitle').textContent = h ? '編輯申請單 ' + no : '新增申請單';
+  document.getElementById('apModalTitle').textContent = h ? '申請單 ' + no : '新增申請單';
   const opts = (list, blank) => (blank !== undefined ? `<option value="">${blank}</option>` : '') + list.map(o => `<option>${escapeHtml(o)}</option>`).join('');
   const names = h ? [...new Set([h.製作人, h.接單人].filter(n => n && !apMakers.includes(n)))] : [];
   document.getElementById('apFMaker').innerHTML = opts(apMakers.concat(names), '請選擇');
@@ -3632,8 +3924,11 @@ function openApModal(no){
   set('apFJob', h ? h.職類 : ''); apJobToggle();
   apNoHint();
   document.querySelectorAll('#apModal .is-invalid').forEach(e => e.classList.remove('is-invalid')); document.getElementById('apMsg').textContent = '';
-  document.getElementById('apDelBtn').style.display = h ? '' : 'none';
+  document.querySelector('#apModal .ap-step[data-step="2"]').classList.toggle('locked', !h);
+  document.querySelector('#apModal .ap-guide').style.display = h ? 'none' : '';
   apRenderItems();
+  // 已經存過的單：按鉛筆直接到「派單與結單」；要改申請內容再點「1 接單」
+  apGoStep(step || (h ? 2 : 1));
   bootstrap.Modal.getOrCreateInstance(document.getElementById('apModal')).show();
 }
 
@@ -3647,8 +3942,7 @@ function apRenderItems(){
         <div class="flex-grow-1"><label class="form-label">用途及內容說明</label><input type="text" class="form-control form-control-sm ap-req" data-k="用途及內容說明" value="${escapeHtml(it.用途及內容說明)}" placeholder="例如：0129捐血活動海報-4K"></div>
         <button class="btn btn-outline-danger btn-sm" type="button" title="移除這一項" onclick="apRemoveItem(${i})" ${_apRows.length < 2 ? 'disabled' : ''}><i class="bi bi-x-lg"></i></button>
       </div>
-      <div class="ap-subhd">類型與規格</div>
-      <div class="row g-2">
+      <div class="row g-2 mt-1">
         <div class="col-6 col-md-2"><label class="form-label">類型</label><select class="form-select form-select-sm ap-req" data-k="類型">${op(apTypes, it.類型, '請選擇')}</select></div>
         <div class="col-6 col-md-2"><label class="form-label">類別</label><select class="form-select form-select-sm ap-req" data-k="類別" onchange="apSizeToggle(this)">${op(apCats, it.類別, '請選擇')}</select></div>
         <div class="col-6 col-md-2"><label class="form-label">尺寸類別</label><select class="form-select form-select-sm ap-req" data-k="尺寸類別" onchange="apSizeToggle(this)">${op(apSizes, it.尺寸類別, '請選擇')}</select></div>
@@ -3656,17 +3950,26 @@ function apRenderItems(){
         <div class="col-6 col-md-2"><label class="form-label">其他尺寸(長)</label><div class="input-group input-group-sm"><input type="number" min="0" step="0.1" class="form-control" data-k="其他尺寸(長)" value="${escapeHtml(it['其他尺寸(長)'])}"><span class="input-group-text">cm</span></div></div>
         <div class="col-6 col-md-2"><label class="form-label">張數</label><input type="number" min="0" class="form-control form-control-sm" data-k="張數" value="${escapeHtml(it.張數)}"></div>
       </div>
-      <div class="ap-subhd">結單資訊</div>
-      <div class="row g-2">
-        <div class="col-6 col-md-2"><label class="form-label">製作日期</label><input type="date" class="form-control form-control-sm" data-k="製作日期" value="${it.製作日期 || ''}" onchange="apItemsDays()"></div>
-        <div class="col-6 col-md-2"><label class="form-label">交件日期</label><input type="date" class="form-control form-control-sm" data-k="交件日期" value="${it.交件日期 || ''}" onchange="apItemsDays()"></div>
-        <div class="col-6 col-md-2"><label class="form-label">製作天數</label><input type="text" class="form-control form-control-sm ap-auto" data-auto="mk" readonly placeholder="自動帶入"></div>
-        <div class="col-6 col-md-2"><label class="form-label">交件天數</label><input type="text" class="form-control form-control-sm ap-auto" data-auto="dl" readonly placeholder="自動帶入"></div>
-        <div class="col-6 col-md-2"><label class="form-label">工時</label><div class="input-group input-group-sm"><input type="number" min="0" step="0.1" class="form-control" data-k="工時" value="${escapeHtml(it.工時)}"><span class="input-group-text">H</span></div></div>
-        <div class="col-6 col-md-2"><label class="form-label">狀態</label><select class="form-select form-select-sm" data-k="狀態">${[''].concat(apStatuses).map(s => `<option value="${s}" ${s === (it.狀態 || '') ? 'selected' : ''}>${apStName(s)}</option>`).join('')}</select></div>
-      </div>
     </div>`).join('');
   document.querySelectorAll('#apItems .ap-item').forEach(box => apSizeToggle(box.querySelector('[data-k="尺寸類別"]')));
+}
+// 第 2 步：每一項一列，填製作日期、交件日期、工時、狀態
+function apRenderClose(){
+  const g = id => document.getElementById(id).value.trim();
+  const chip = (l, v) => `<span><em>${l}</em>${escapeHtml(v || '—')}</span>`;
+  document.getElementById('apSummary').innerHTML = chip('編號', g('apFNo')) + chip('部門', g('apFDeptName') || g('apFDeptCode')) + chip('申請人', g('apFPerson'))
+    + chip('需用日期', g('apFNeedDate').replace(/-/g, '/')) + chip('接單人', g('apFTakerSel'));
+  document.getElementById('apCloseBody').innerHTML = _apRows.map((it, i) => `
+    <tr data-i="${i}">
+      <td style="text-align:center"><span class="ap-n">${i + 1}</span></td>
+      <td><div class="ap-desc">${apDescHtml(it.用途及內容說明) || '<span style="color:#cbd5e1">（還沒填用途）</span>'}</div><div class="ap-spec">${escapeHtml([it.類別, apSizeText(it)].filter(Boolean).join('・'))}</div></td>
+      <td><input type="date" class="form-control form-control-sm" data-k="製作日期" value="${it.製作日期 || ''}" onchange="apItemsDays()"></td>
+      <td><input type="date" class="form-control form-control-sm" data-k="交件日期" value="${it.交件日期 || ''}" onchange="apItemsDays()"></td>
+      <td><input type="text" class="form-control form-control-sm ap-auto" data-auto="mk" readonly></td>
+      <td><input type="text" class="form-control form-control-sm ap-auto" data-auto="dl" readonly></td>
+      <td><input type="number" min="0" step="0.1" class="form-control form-control-sm" data-k="工時" value="${escapeHtml(it.工時)}"></td>
+      <td><select class="form-select form-select-sm" data-k="狀態">${[''].concat(apStatuses).map(s => `<option value="${s}" ${s === (it.狀態 || '') ? 'selected' : ''}>${apStName(s)}</option>`).join('')}</select></td>
+    </tr>`).join('');
   apItemsDays();
 }
 // 沒有尺寸的類別（現場拍、網頁、視訊媒體）不用填尺寸；張數都不用填（有時只要電子檔）；尺寸選「其他」才要填寬、長
@@ -3679,16 +3982,16 @@ function apSizeToggle(el){
 }
 function apItemsDays(){
   const fill = document.getElementById('apFFillDate').value;
-  document.querySelectorAll('#apItems .ap-item').forEach(box => {
-    const g = k => box.querySelector(`[data-k="${k}"]`).value;
+  document.querySelectorAll('#apCloseBody tr').forEach(tr => {
+    const g = k => tr.querySelector(`[data-k="${k}"]`).value;
     const mk = g('製作日期'), dl = g('交件日期');
-    box.querySelector('[data-auto="mk"]').value = mk && dl ? apWorkdays(mk, dl) + ' 天' : '';
-    box.querySelector('[data-auto="dl"]').value = fill && dl ? apWorkdays(fill, dl) + ' 天' : '';
+    tr.querySelector('[data-auto="mk"]').value = mk && dl ? apWorkdays(mk, dl) + ' 天' : '';
+    tr.querySelector('[data-auto="dl"]').value = fill && dl ? apWorkdays(fill, dl) + ' 天' : '';
   });
 }
-function apSyncItems(){   // 畫面上的規格 → _apRows
-  document.querySelectorAll('#apItems .ap-item').forEach(box => {
-    const it = _apRows[Number(box.dataset.i)];
+function apSyncItems(){   // 兩步畫面上的欄位 → _apRows
+  document.querySelectorAll('#apItems .ap-item, #apCloseBody tr').forEach(box => {
+    const it = _apRows[Number(box.dataset.i)]; if (!it) return;
     box.querySelectorAll('[data-k]').forEach(el => it[el.dataset.k] = el.value.trim());
   });
 }
@@ -3697,38 +4000,65 @@ function apAddItem(){ apSyncItems(); _apRows.push(apBlankItem(_apRows[_apRows.le
 function apRemoveItem(i){ apSyncItems(); if (_apRows.length < 2) return; _apRows.splice(i, 1); apRenderItems(); }
 function apSetAllStatus(sel){
   if (sel.value === '-') return;
-  document.querySelectorAll('#apItems [data-k="狀態"]').forEach(s => s.value = sel.value);
+  document.querySelectorAll('#apCloseBody [data-k="狀態"]').forEach(s => s.value = sel.value);
   sel.value = '-';
 }
+function apCopyFirst(){
+  const trs = [...document.querySelectorAll('#apCloseBody tr')]; if (trs.length < 2) return;
+  ['製作日期', '交件日期', '工時'].forEach(k => { const v = trs[0].querySelector(`[data-k="${k}"]`).value;
+    trs.slice(1).forEach(tr => { const e = tr.querySelector(`[data-k="${k}"]`); e.value = v; e.classList.remove('is-invalid'); }); });
+  apItemsDays();
+  if (!document.querySelector('#apModal .is-invalid')) document.getElementById('apMsg').textContent = '';
+}
 
-// 檢查必填：儲存時檢查接單、派單日期、申請者資料、類型與規格；結單時連製作人和結單資訊（製作日期、交件日期、工時）也要填
-//  已取消的那一項不用檢查
+// 檢查必填
+//  儲存：第 1 步的接單、申請者資料、用途與規格都要填（派單日期也要有）
+//  我要結單：再加上製作人，以及每一項的製作日期、交件日期、工時（已取消的那一項不用）
+//  有缺的會變紅框，並跳到缺欄位的那一步
 function apValidate(closing){
+  apSyncItems();
   const box = document.getElementById('apModal');
   box.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
   document.getElementById('apMsg').textContent = '';
   const bad = [];
-  const chk = el => { if (!el.disabled && !String(el.value).trim()) { el.classList.add('is-invalid'); bad.push(el); } };
-  box.querySelectorAll('.modal-body > .row .ap-req').forEach(chk);
-  if (closing) box.querySelectorAll('.modal-body > .row .ap-close').forEach(chk);   // 製作人：組長派單後才填，結單時才檢查
-  document.querySelectorAll('#apItems .ap-item').forEach(it => {
-    if (it.querySelector('[data-k="狀態"]').value === '已取消') return;
-    it.querySelectorAll('.ap-req').forEach(chk);
-    if (closing) ['製作日期', '交件日期', '工時'].forEach(k => chk(it.querySelector(`[data-k="${k}"]`)));
-  });
+  const chk = el => { if (el && !el.disabled && !String(el.value).trim()) { el.classList.add('is-invalid'); bad.push(el); } };
+  const cancelled = i => (_apRows[i] || {}).狀態 === '已取消';
+  document.querySelectorAll('#apStep1 > .row .ap-req').forEach(chk);
+  document.querySelectorAll('#apItems .ap-item').forEach(it => { if (!cancelled(Number(it.dataset.i))) it.querySelectorAll('.ap-req').forEach(chk); });
+  chk(document.getElementById('apFDispDate'));
+  if (closing) {
+    chk(document.getElementById('apFMaker'));
+    // 第 2 步的表格要先畫出來才能檢查
+    if (!document.querySelector('#apCloseBody tr')) apRenderClose();
+    document.querySelectorAll('#apCloseBody tr').forEach(tr => { if (!cancelled(Number(tr.dataset.i))) ['製作日期', '交件日期', '工時'].forEach(k => chk(tr.querySelector(`[data-k="${k}"]`))); });
+  }
   const mail = document.getElementById('apFMail');
   if (mail.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim())) { mail.classList.add('is-invalid'); bad.push(mail); }
-  if (bad.length) {
-    const names = [...new Set(bad.map(e => e.id === 'apFJob' ? '職類' : (e.closest('[class*="col"]') || e.parentElement).querySelector('label')?.textContent.trim() || e.closest('.ap-item') && '用途及內容說明').filter(Boolean))];
-    document.getElementById('apMsg').innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>' + (closing ? '還不能結單，' : '') + '請填寫紅框的欄位：' + escapeHtml(names.slice(0, 6).join('、')) + (names.length > 6 ? '…等' : '');
-    bad[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => bad[0].focus(), 300);
-    return false;
-  }
-  return true;
+  if (!bad.length) return true;
+  const label = e => e.id === 'apFJob' ? '職類' : e.closest('#apCloseBody') ? (e.dataset.k + '（第 ' + (Number(e.closest('tr').dataset.i) + 1) + ' 項）')
+    : ((e.closest('[class*="col"]') || e.parentElement).querySelector('label')?.textContent.trim() || '用途及內容說明');
+  const names = [...new Set(bad.map(label))];
+  const step = bad[0].closest('#apStep2') ? 2 : 1;
+  if (step !== _apStep) { _apStep = step;
+    document.getElementById('apStep1').style.display = step === 1 ? '' : 'none';
+    document.getElementById('apStep2').style.display = step === 2 ? '' : 'none';
+    document.querySelectorAll('#apModal .ap-step').forEach(b => b.classList.toggle('on', Number(b.dataset.step) === step));
+    document.querySelectorAll('#apModal .ap-s1').forEach(b => b.style.display = step === 1 && _apEdit ? '' : 'none');
+    document.querySelectorAll('#apModal .ap-s2').forEach(b => b.style.display = step === 2 ? '' : 'none'); }
+  const other = bad.some(e => (e.closest('#apStep2') ? 2 : 1) !== step);
+  document.getElementById('apMsg').innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>' + (closing ? '還不能結單，' : '') + '請填寫紅框的欄位：'
+    + escapeHtml(names.slice(0, 5).join('、')) + (names.length > 5 ? '…等' : '') + (other ? '（另一步也有沒填的）' : '');
+  setTimeout(() => { bad[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); bad[0].focus(); }, 50);
+  return false;
 }
 // 填了就把紅框拿掉
-document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#apModal')) e.target.classList.remove('is-invalid'); });
-document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#apModal')) e.target.classList.remove('is-invalid'); });
+function apClearInvalid(e){
+  if (!(e.target.closest && e.target.closest('#apModal'))) return;
+  e.target.classList.remove('is-invalid');
+  if (!document.querySelector('#apModal .is-invalid')) document.getElementById('apMsg').textContent = '';   // 都填好了，提示也拿掉
+}
+document.addEventListener('input', apClearInvalid);
+document.addEventListener('change', apClearInvalid);
 
 function saveApNow(){ return apSave(false); }
 // 我要結單：所有欄位都填好了，才把每一項（已取消的除外）改成已結案
@@ -3771,7 +4101,7 @@ async function deleteApNow(){
 
 // 匯出目前清單（跟著篩選）
 function apExport(){
-  const list = (_apCardFilter === 'open' ? apItems.filter(apOpen) : _apCardFilter === 'due' ? apItems.filter(x => apLate(x) || apSoon(x)) : apFiltered())
+  const list = apCurrentList()
     .slice().sort((a, b) => a.申請單編號.localeCompare(b.申請單編號) || a.項次 - b.項次);
   if (!list.length) { toast('沒有資料可以匯出', '', 'danger'); return; }
   const head = ['申請單編號', '多筆單', '製作人', '派單日期', '接單人', '填單日期', '需用日期', '部門代號', '部門名稱', '申請人', '分機/手機', '單位主管', '校稿E-mail',
@@ -3784,6 +4114,301 @@ function apExport(){
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '申請單');
   const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value;
   XLSX.writeFile(wb, '教材製作申請單_' + (y || '全部') + (m ? '-' + m : '') + '_' + twToday() + '.xlsx');
+}
+
+// ══════════════════════════════════════════════
+//  統計分析：申請單
+//  一張申請單算 1 件（看第 1 項），整張取消不算；月份看派單日期
+//  有歷史數字（2024～2026，「申請單歷史統計」工作表）的月份用歷史數字，其他月份用系統裡的申請單
+// ══════════════════════════════════════════════
+let asData = null, _asTab = 'shi', _asMonth = 0, _asInit = false;
+const AS_TYPES = ['教材', '衛教', '其他'];
+const AS_MON = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+const AS_FIRST_YEAR = 2024;
+const AS_COLORS = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#475569'];
+
+async function loadApStats(){
+  if(!getToken()) return;
+  showLoad('讀取申請單統計...');
+  try{
+    const data = await fetchJson(API + '?action=queryApStats&token=' + encodeURIComponent(getToken()));
+    if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
+    asData = data;
+    const ty = Number(twToday().slice(0, 4));
+    const maxY = Math.max(ty, ...data.live.map(x => x.年), ...data.history.map(x => x.年));
+    const sel = document.getElementById('asYear'), keep = sel.value;
+    sel.innerHTML = Array.from({ length: maxY - AS_FIRST_YEAR + 1 }, (_, i) => maxY - i).map(y => `<option value="${y}">${y} 年</option>`).join('');
+    sel.value = keep || ty;
+    if (!_asInit) { _asMonth = Number(twToday().slice(5, 7)); _asInit = true; }
+    renderApStats();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// 某報表某年某月的數字：有歷史就用歷史，沒有就用系統的申請單
+function asHist(R, y, m){ return asData.history.filter(h => h.報表 === R && h.年 === y && h.月 === m); }
+function asLive(y, m){ return asData.live.filter(x => x.年 === y && x.月 === m); }
+function asType(y, m){   // {教材, 衛教, 其他}
+  const o = { 教材: 0, 衛教: 0, 其他: 0 }, h = asHist('類型', y, m);
+  if (h.length) h.forEach(r => o[r.列] = (o[r.列] || 0) + r.件數); else asLive(y, m).forEach(x => o[x.類型]++);
+  return o;
+}
+function asJob4(y, m){   // {類別: {行政, 醫技, 醫療, 護理}}
+  const o = {}; asData.cats.forEach(c => { o[c] = {}; asData.job4.forEach(j => o[c][j] = 0); });
+  const h = asHist('四職類', y, m);
+  if (h.length) h.forEach(r => { if (o[r.列]) o[r.列][r.欄] = (o[r.列][r.欄] || 0) + r.件數; });
+  else asLive(y, m).forEach(x => { if (x.四職類 && o[x.類別]) o[x.類別][x.四職類]++; });
+  return o;
+}
+function asShi(y, m){    // {類別: {各師}}，has：這個月有沒有各師資料
+  const o = {}; asData.cats.forEach(c => { o[c] = {}; asData.shi.forEach(s => o[c][s] = 0); });
+  const h = asHist('各師', y, m), hasType = asHist('類型', y, m).length > 0;
+  if (h.length) h.forEach(r => { if (o[r.列]) o[r.列][r.欄] = (o[r.列][r.欄] || 0) + r.件數; });
+  else if (!hasType) asLive(y, m).forEach(x => { if (o[x.類別]) o[x.類別][x.各師]++; });
+  return { o, has: h.length > 0 || (!hasType && asLive(y, m).length > 0) };
+}
+function asCatMonth(y, m){   // {類別: n}：歷史看四職類合計，系統看第 1 項類別
+  const o = {}; asData.cats.forEach(c => o[c] = 0);
+  const h = asHist('四職類', y, m);
+  if (h.length) h.forEach(r => { if (r.列 in o) o[r.列] += r.件數; }); else asLive(y, m).forEach(x => o[x.類別]++);
+  return o;
+}
+function asTotal(y, m){ const t = asType(y, m); return t.教材 + t.衛教 + t.其他; }
+function asHas(y, m){ return asHist('類型', y, m).length > 0 || asLive(y, m).length > 0; }
+function asYearHas(y){ for (let m = 1; m <= 12; m++) if (asHas(y, m)) return true; return false; }
+function asCmpYears(Y, n){ const a = []; for (let y = Y; y > Y - n && y >= AS_FIRST_YEAR; y--) a.push(y); return a; }
+function asSum(objs){ const o = {}; objs.forEach(x => Object.keys(x).forEach(k => o[k] = typeof x[k] === 'object' ? asSum([o[k] || {}, x[k]]) : (o[k] || 0) + x[k])); return o; }
+function asN(v){ return v ? v : '<span style="color:#cbd5e1">0</span>'; }
+function asPct(a, b){ return b ? (a / b * 100).toFixed(1) + '%' : '—'; }
+function asLastDay(y, m){ return new Date(y, m, 0).getDate(); }
+function asTitle(y, m){ return m ? `${y}/${m}/1~${m}/${asLastDay(y, m)}教材製作申請單統計(單位:件)_柳營` : `${y}/1/1~12/31教材製作申請單統計(單位:件)_柳營`; }
+
+let _asCmp = false;
+function asCols(n, first){ return `<colgroup><col style="width:${first || 130}px">` + '<col>'.repeat(n) + '</colgroup>'; }
+function asSetCmp(v){ _asCmp = v; renderApStats(); }
+function asTab(t){ _asTab = t; document.querySelectorAll('#asTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); renderApStats(); }
+function asSetMonth(m){ _asMonth = m; renderApStats(); }
+
+function renderApStats(){
+  if (!asData) return;
+  const Y = Number(document.getElementById('asYear').value);
+  const mb = document.getElementById('asMonths');
+  const needMonth = _asTab === 'job4' || _asTab === 'shi', needView = _asTab === 'type' || _asTab === 'job4';
+  mb.style.display = needMonth || needView ? '' : 'none';
+  mb.innerHTML = (needMonth ? [[0, _asTab === 'shi' ? '總表（全年）' : '全年']].concat(AS_MON.map((n, i) => [i + 1, n])).map(([m, l]) =>
+    `<button class="${_asMonth === m ? 'on' : ''}" onclick="asSetMonth(${m})" ${m && !asHas(Y, m) ? 'style="opacity:.45"' : ''}>${l}</button>`).join('') : '')
+    + (needView ? `<span class="as-view"><button class="${_asCmp ? '' : 'on'}" onclick="asSetCmp(false)">只看 ${Y} 年</button><button class="${_asCmp ? 'on' : ''}" onclick="asSetCmp(true)">和前幾年比較</button></span>` : '');
+  const body = document.getElementById('asBody'), note = [];
+  if (_asTab === 'type') body.innerHTML = asTypeHtml(Y);
+  if (_asTab === 'job4') body.innerHTML = asJob4Html(Y, _asMonth);
+  if (_asTab === 'shi') body.innerHTML = asShiHtml(Y, _asMonth, note);
+  if (_asTab === 'sum') body.innerHTML = asSumHtml(Y);
+  if (_asTab === 'chart') body.innerHTML = asChartHtml();
+  const nd = (asData.noDept || []).length;
+  if (nd && (_asTab === 'job4')) note.push(`有 ${nd} 張申請單的部門代號查不到四職類，沒有算進四職類分析（${asData.noDept.slice(0, 8).join('、')}${nd > 8 ? '…' : ''}）。`);
+  if (!asData.deptCount && (_asTab === 'shi' || _asTab === 'job4')) note.push('還沒匯入部門代號對照表，各師會都算成「其他」。請在 Apps Script 執行一次 importDepartments。');
+  document.getElementById('asNote').innerHTML = note.map(escapeHtml).join('<br>');
+}
+
+function asTypeHtml(Y){
+  if (!_asCmp) {
+    const K = AS_TYPES, yr = { 教材: 0, 衛教: 0, 其他: 0 };
+    let h = `<div class="table-responsive"><table class="table table-bordered as-tb">${asCols(K.length + 1)}<thead><tr class="as-yr"><th class="as-lbl">${Y} 年</th>`
+      + K.map(k => `<th>${k}</th>`).join('') + '<th class="as-sep">總計</th></tr></thead><tbody>';
+    for (let m = 1; m <= 12; m++) {
+      const t = asType(Y, m), sm = t.教材 + t.衛教 + t.其他, has = asHas(Y, m); K.forEach(k => yr[k] += t[k]);
+      h += `<tr><td class="as-lbl">${AS_MON[m - 1]}</td>` + K.map(k => `<td>${has ? asN(t[k]) : ''}</td>`).join('') + `<td class="as-sum as-sep">${has ? asN(sm) : ''}</td></tr>`;
+    }
+    const st = yr.教材 + yr.衛教 + yr.其他;
+    h += '<tr class="as-total"><td class="as-lbl">全年 TOTAL</td>' + K.map(k => `<td>${yr[k]}</td>`).join('') + `<td class="as-sep">${st}</td></tr>`;
+    h += '<tr class="as-pct"><td class="as-lbl">百分比</td>' + K.map(k => `<td>${asPct(yr[k], st)}</td>`).join('') + `<td class="as-sep">${st ? '100%' : '—'}</td></tr>`;
+    return h + '</tbody></table></div>';
+  }
+  const ys = asCmpYears(Y, 4).filter(y => y === Y || asYearHas(y));
+  let h = '<div class="table-responsive"><table class="table table-bordered as-tb">' + asCols(ys.length * 4) + '<thead><tr class="as-yr"><th class="as-lbl" rowspan="2">月份</th>'
+    + ys.map(y => `<th colspan="4" class="as-sep">${y} 年</th>`).join('') + '</tr><tr>'
+    + ys.map(() => AS_TYPES.concat(['總計']).map((t, i) => `<th class="${i ? '' : 'as-sep'}">${t}</th>`).join('')).join('') + '</tr></thead><tbody>';
+  const yr = {}; ys.forEach(y => yr[y] = { 教材: 0, 衛教: 0, 其他: 0 });
+  for (let m = 1; m <= 12; m++) {
+    h += `<tr><td class="as-lbl">${AS_MON[m - 1]}</td>` + ys.map(y => { const t = asType(y, m), s = t.教材 + t.衛教 + t.其他, has = asHas(y, m);
+      AS_TYPES.forEach(k => yr[y][k] += t[k]);
+      return AS_TYPES.map((k, i) => `<td class="${i ? '' : 'as-sep'}">${has ? asN(t[k]) : ''}</td>`).join('') + `<td class="as-sum">${has ? asN(s) : ''}</td>`; }).join('') + '</tr>';
+  }
+  h += '<tr class="as-total"><td class="as-lbl">全年 TOTAL</td>' + ys.map(y => { const s = yr[y].教材 + yr[y].衛教 + yr[y].其他;
+    return AS_TYPES.map((k, i) => `<td class="${i ? '' : 'as-sep'}">${yr[y][k]}</td>`).join('') + `<td>${s}</td>`; }).join('') + '</tr>';
+  h += '<tr class="as-pct"><td class="as-lbl">百分比</td>' + ys.map(y => { const s = yr[y].教材 + yr[y].衛教 + yr[y].其他;
+    return AS_TYPES.map((k, i) => `<td class="${i ? '' : 'as-sep'}">${asPct(yr[y][k], s)}</td>`).join('') + `<td>${s ? '100%' : '—'}</td>`; }).join('') + '</tr>';
+  return h + '</tbody></table></div>';
+}
+
+function asJob4Of(y, m){ return m ? asJob4(y, m) : asSum(Array.from({ length: 12 }, (_, i) => asJob4(y, i + 1))); }
+function asJob4Html(Y, M){
+  const ys = _asCmp ? asCmpYears(Y, 4).filter(y => y === Y || asYearHas(y)) : [Y], J = asData.job4;
+  if (!_asCmp) {
+    const d = asJob4Of(Y, M), C = asData.cats, rs = C.map(c => J.reduce((a, j) => a + ((d[c] || {})[j] || 0), 0));
+    const tj = J.map(j => C.reduce((a, c) => a + ((d[c] || {})[j] || 0), 0)), all = tj.reduce((a, b) => a + b, 0);
+    let h = `<div class="table-responsive"><table class="table table-bordered as-tb">${asCols(J.length + 2)}<thead><tr class="as-yr"><th class="as-lbl">${Y} 年 ${M ? AS_MON[M - 1] : '全年'}</th>`
+      + J.map(j => `<th>${j}部門</th>`).join('') + '<th class="as-sep">類別小計</th><th>百分比</th></tr></thead><tbody>';
+    C.forEach((c, k) => { h += `<tr><td class="as-lbl">${c}</td>` + J.map(j => `<td>${asN((d[c] || {})[j] || 0)}</td>`).join('') + `<td class="as-sum as-sep">${asN(rs[k])}</td><td class="as-p">${asPct(rs[k], all)}</td></tr>`; });
+    h += '<tr class="as-total"><td class="as-lbl">TOTAL</td>' + tj.map(v => `<td>${v}</td>`).join('') + `<td class="as-sep">${all}</td><td class="as-p">${all ? '100%' : '—'}</td></tr>`;
+    h += '<tr class="as-pct"><td class="as-lbl">百分比</td>' + tj.map(v => `<td>${asPct(v, all)}</td>`).join('') + `<td class="as-sep">${all ? '100%' : '—'}</td><td></td></tr>`;
+    return h + '</tbody></table></div>';
+  }
+  let h = '<div class="table-responsive"><table class="table table-bordered as-tb">' + asCols(ys.length * 5) + '<thead><tr class="as-yr"><th class="as-lbl" rowspan="2">' + (M ? AS_MON[M - 1] : '全年') + '</th>'
+    + ys.map(y => `<th colspan="5" class="as-sep">${y} 年</th>`).join('') + '</tr><tr>'
+    + ys.map(() => J.map((j, i) => `<th class="${i ? '' : 'as-sep'}">${j}部門</th>`).join('') + '<th>類別小計</th>').join('') + '</tr></thead><tbody>';
+  const data = {}; ys.forEach(y => data[y] = asJob4Of(y, M));
+  asData.cats.forEach(c => { h += `<tr><td class="as-lbl">${c}</td>` + ys.map(y => { const r = data[y][c] || {}, s = J.reduce((a, j) => a + (r[j] || 0), 0);
+    return J.map((j, i) => `<td class="${i ? '' : 'as-sep'}">${asN(r[j] || 0)}</td>`).join('') + `<td class="as-sum">${asN(s)}</td>`; }).join('') + '</tr>'; });
+  h += '<tr class="as-total"><td class="as-lbl">TOTAL</td>' + ys.map(y => { const tj = J.map(j => asData.cats.reduce((a, c) => a + ((data[y][c] || {})[j] || 0), 0));
+    return tj.map((v, i) => `<td class="${i ? '' : 'as-sep'}">${v}</td>`).join('') + `<td>${tj.reduce((a, b) => a + b, 0)}</td>`; }).join('') + '</tr>';
+  return h + '</tbody></table></div>';
+}
+
+function asShiOf(y, m){
+  if (m) return asShi(y, m);
+  const ms = Array.from({ length: 12 }, (_, i) => asShi(y, i + 1));
+  return { o: asSum(ms.map(x => x.o)), has: ms.some(x => x.has) };
+}
+function asShiHtml(Y, M, note){
+  const S = asData.shi, { o, has } = asShiOf(Y, M);
+  if (!has) note.push(Y + ' 年' + (M ? AS_MON[M - 1] : '') + '沒有各師資料。');
+  let h = '<div class="table-responsive"><table class="table table-bordered as-tb">' + asCols(S.length + 1, 150) + '<thead><tr class="as-yr"><th class="as-lbl">' + Y + ' 年 ' + (M ? AS_MON[M - 1] : '一月~十二月') + '</th>'
+    + S.map(s => `<th>${s}</th>`).join('') + '<th>總計</th></tr></thead><tbody>';
+  const col = {}; S.forEach(s => col[s] = 0); let all = 0;
+  asData.cats.forEach(c => { const r = o[c] || {}, sum = S.reduce((a, s) => a + (r[s] || 0), 0); all += sum; S.forEach(s => col[s] += r[s] || 0);
+    h += `<tr><td class="as-lbl">${c}</td>` + S.map(s => `<td>${asN(r[s] || 0)}</td>`).join('') + `<td class="as-sum">${asN(sum)}</td></tr>`; });
+  h += '<tr class="as-total"><td class="as-lbl">合計</td>' + S.map(s => `<td>${col[s]}</td>`).join('') + `<td>${all}</td></tr>`;
+  h += '<tr class="as-pct"><td class="as-lbl">百分比</td>' + S.map(s => `<td>${asPct(col[s], all)}</td>`).join('') + `<td>${all ? '100%' : '—'}</td></tr>`;
+  return h + '</tbody></table></div>';
+}
+
+function asSumHtml(Y){
+  const ms = Array.from({ length: 12 }, (_, i) => asCatMonth(Y, i + 1));
+  let h = `<div class="table-responsive"><table class="table table-bordered as-tb">${asCols(13)}<thead><tr class="as-yr"><th class="as-lbl">${Y} 年</th>` + AS_MON.map(n => `<th>${n}</th>`).join('') + '<th>TOTAL</th></tr></thead><tbody>';
+  asData.cats.forEach(c => { const v = ms.map(x => x[c]); h += `<tr><td class="as-lbl">${c}</td>` + v.map((n, i) => `<td>${asHas(Y, i + 1) ? asN(n) : ''}</td>`).join('') + `<td class="as-sum">${v.reduce((a, b) => a + b, 0)}</td></tr>`; });
+  const tot = ms.map(x => Object.values(x).reduce((a, b) => a + b, 0));
+  h += '<tr class="as-total"><td class="as-lbl">TOTAL</td>' + tot.map((n, i) => `<td>${asHas(Y, i + 1) ? n : ''}</td>`).join('') + `<td>${tot.reduce((a, b) => a + b, 0)}</td></tr>`;
+  return h + '</tbody></table></div>';
+}
+
+// 總和圖表：每年每月總件數折線圖（2024 年起）
+function asChartYears(){ const ty = Number(document.getElementById('asYear').options[0].value); const a = []; for (let y = ty; y >= AS_FIRST_YEAR; y--) if (asYearHas(y)) a.push(y); return a; }
+function asChartSvg(){
+  const ys = asChartYears(), W = Math.max(900, (document.getElementById('asBody').clientWidth || 1200) - 36), H = 400, L = 48, R = 24, T = 24, B = 40;
+  const series = ys.map(y => Array.from({ length: 12 }, (_, i) => asHas(y, i + 1) ? asTotal(y, i + 1) : null));
+  const max = Math.max(10, ...series.flat().filter(v => v !== null));
+  const top = Math.ceil(max / 20) * 20, x = i => L + (W - L - R) * i / 11, yv = v => T + (H - T - B) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top; v += top / 5) g += `<line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" stroke="#eef2f6"/><text x="${L - 8}" y="${yv(v) + 4}" text-anchor="end" font-size="12" fill="#94a3b8">${Math.round(v)}</text>`;
+  AS_MON.forEach((n, i) => g += `<text x="${x(i)}" y="${H - 14}" text-anchor="middle" font-size="12" fill="#64748b">${n}</text>`);
+  series.forEach((s, k) => { const c = AS_COLORS[k % AS_COLORS.length]; let d = '', pen = false;
+    s.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i) + ' ' + yv(v) + ' '; pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k ? 2 : 3}"/>`;
+    s.forEach((v, i) => { if (v !== null) g += `<circle cx="${x(i)}" cy="${yv(v)}" r="${k ? 3 : 4}" fill="#fff" stroke="${c}" stroke-width="2"><title>${ys[k]} 年${AS_MON[i]}：${v} 件</title></circle>`
+      + (k === 0 ? `<text x="${x(i)}" y="${yv(v) - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="${c}">${v}</text>` : ''); });
+  });
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${g}</svg>`, ys, series, W, H };
+}
+function asChartHtml(){
+  const { svg, ys, series } = asChartSvg();
+  let h = '<div class="as-chart-wrap"><div class="d-flex align-items-center mb-2"><div class="as-legend">' + ys.map((y, k) => `<span><i style="background:${AS_COLORS[k % AS_COLORS.length]}"></i>${y} 年</span>`).join('')
+    + '</div><button class="btn btn-outline-secondary btn-sm ms-auto" onclick="asChartPng()">下載圖表圖片</button></div>' + svg + '</div>';
+  h += '<div class="table-responsive"><table class="table table-bordered as-tb">' + asCols(13) + '<thead><tr><th class="as-lbl">年份</th>' + AS_MON.map(n => `<th>${n}</th>`).join('') + '<th>TOTAL</th></tr></thead><tbody>'
+    + ys.map((y, k) => `<tr><td class="as-lbl" style="color:${AS_COLORS[k % AS_COLORS.length]}">${y}</td>` + series[k].map(v => `<td>${v === null ? '' : v}</td>`).join('')
+      + `<td class="as-sum">${series[k].reduce((a, b) => a + (b || 0), 0)}</td></tr>`).join('') + '</tbody></table></div>';
+  return h;
+}
+function asChartPng(){
+  const { svg, W, H } = asChartSvg(), img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W * 2, H * 2);
+    const a = document.createElement('a'); a.download = '申請單總和圖表_' + twToday() + '.png'; a.href = c.toDataURL('image/png'); a.click(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+// ── 匯出 Excel（照原本的檔案格式） ──
+function asColName(n){ let s = ''; n++; while (n) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+function asSheet(aoa, merges, pctCells, cols){
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges'] = merges.map(([r1, c1, r2, c2]) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } }));
+  (pctCells || []).forEach(a => { if (ws[a]) ws[a].z = '0.00%'; });
+  if (cols) ws['!cols'] = cols.map(w => ({ wch: w }));
+  return ws;
+}
+function asPut(aoa, r, c, v){ while (aoa.length <= r) aoa.push([]); aoa[r][c] = v; }
+
+// 檔案 1：各師統計（各月份＋總表）
+function asExportShi(){
+  if (!asData) return;
+  const Y = Number(document.getElementById('asYear').value), S = asData.shi, C = asData.cats;
+  const head = [''].concat(S, ['總計']);
+  const block = (aoa, merges, pct, r0, title, o) => {
+    asPut(aoa, r0, 0, title); merges.push([r0, 0, r0, S.length + 1]);
+    head.forEach((h, i) => asPut(aoa, r0 + 1, i, h));
+    const col = S.map(() => 0); let all = 0;
+    C.forEach((c, k) => { const r = o[c] || {}; asPut(aoa, r0 + 2 + k, 0, c); let s = 0;
+      S.forEach((sh, i) => { const v = r[sh] || 0; asPut(aoa, r0 + 2 + k, 1 + i, v); s += v; col[i] += v; }); asPut(aoa, r0 + 2 + k, S.length + 1, s); all += s; });
+    const rt = r0 + 2 + C.length; asPut(aoa, rt, 0, '合計'); col.forEach((v, i) => asPut(aoa, rt, 1 + i, v)); asPut(aoa, rt, S.length + 1, all);
+    asPut(aoa, rt + 1, 0, '百分比'); col.concat([all]).forEach((v, i) => { asPut(aoa, rt + 1, 1 + i, all ? v / all : 0); pct.push(asColName(1 + i) + (rt + 2)); });
+  };
+  const a1 = [], m1 = [], p1 = [];
+  asPut(a1, 0, 0, Y + '年'); m1.push([0, 0, 0, S.length + 1]);
+  for (let m = 1; m <= 12; m++) block(a1, m1, p1, 1 + (m - 1) * 15, AS_MON[m - 1], asShi(Y, m).o);
+  const a2 = [], m2 = [], p2 = [];
+  asPut(a2, 1, 0, Y + '年'); m2.push([1, 0, 1, S.length + 1]);
+  block(a2, m2, p2, 2, '一月~十二月', asShiOf(Y, 0).o);
+  const cols = [13].concat(S.map(() => 9), [8]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, asSheet(a1, m1, p1, cols), '各月份');
+  XLSX.utils.book_append_sheet(wb, asSheet(a2, m2, p2, cols), '總表');
+  XLSX.writeFile(wb, Y + '申請單各師統計.xlsx');
+}
+
+// 檔案 2：教材製作申請單年度統計（類型分析、四職類分析、總和分析、總和圖表）
+function asExportYear(){
+  if (!asData) return;
+  const Y = Number(document.getElementById('asYear').value), C = asData.cats, J = asData.job4;
+  const ysT = asCmpYears(Y, 4), ysJ = asCmpYears(Y, 5);
+  // 類型分析：每月一區（4 列），年份並排（每年 6 欄）
+  const a1 = [], m1 = [], p1 = [];
+  const tBlock = (r0, m) => ysT.forEach((y, k) => { const c0 = k * 6;
+    asPut(a1, r0, c0, asTitle(y, m)); m1.push([r0, c0, r0, c0 + 4]);
+    ['教材', '衛教', '其他', '總計'].forEach((t, i) => asPut(a1, r0 + 1, c0 + 1 + i, t));
+    const t = m ? asType(y, m) : asSum(Array.from({ length: 12 }, (_, i) => asType(y, i + 1))), s = t.教材 + t.衛教 + t.其他;
+    asPut(a1, r0 + 2, c0, 'TOTAL'); [t.教材, t.衛教, t.其他, s].forEach((v, i) => asPut(a1, r0 + 2, c0 + 1 + i, v));
+    if (!m) { asPut(a1, r0 + 3, c0, '百分比'); [t.教材, t.衛教, t.其他, s].forEach((v, i) => { asPut(a1, r0 + 3, c0 + 1 + i, s ? v / s : 0); p1.push(asColName(c0 + 1 + i) + (r0 + 4)); }); }
+  });
+  for (let m = 1; m <= 12; m++) tBlock((m - 1) * 4, m);
+  tBlock(48, 0);
+  // 四職類分析：每月一區（13 列），年份並排（每年 7 欄）
+  const a2 = [], m2 = [];
+  for (let m = 1; m <= 12; m++) { const r0 = (m - 1) * 13;
+    ysJ.forEach((y, k) => { const c0 = k * 7, d = asJob4(y, m);
+      asPut(a2, r0, c0, asTitle(y, m)); m2.push([r0, c0, r0, c0 + 5]);
+      J.map(j => j + '部門').concat(['類別小計']).forEach((t, i) => asPut(a2, r0 + 1, c0 + 1 + i, t));
+      const tot = J.map(() => 0);
+      C.forEach((c, i) => { asPut(a2, r0 + 2 + i, c0, c); let s = 0; J.forEach((j, q) => { const v = (d[c] || {})[j] || 0; asPut(a2, r0 + 2 + i, c0 + 1 + q, v); s += v; tot[q] += v; }); asPut(a2, r0 + 2 + i, c0 + 5, s); });
+      asPut(a2, r0 + 2 + C.length, c0, 'TOTAL'); tot.forEach((v, q) => asPut(a2, r0 + 2 + C.length, c0 + 1 + q, v)); asPut(a2, r0 + 2 + C.length, c0 + 5, tot.reduce((a, b) => a + b, 0));
+    }); }
+  // 總和分析：每年一區（16 列），類別 × 12 個月
+  const a3 = [], m3 = [];
+  ysT.forEach((y, k) => { const r0 = k * 16, ms = Array.from({ length: 12 }, (_, i) => asCatMonth(y, i + 1));
+    asPut(a3, r0, 0, y + '年'); m3.push([r0, 0, r0, 13]);
+    AS_MON.concat(['TOTAL']).forEach((t, i) => asPut(a3, r0 + 1, 1 + i, t));
+    C.forEach((c, i) => { asPut(a3, r0 + 2 + i, 0, c); let s = 0; ms.forEach((x, q) => { asPut(a3, r0 + 2 + i, 1 + q, x[c]); s += x[c]; }); asPut(a3, r0 + 2 + i, 13, s); });
+    const tot = ms.map(x => Object.values(x).reduce((a, b) => a + b, 0));
+    asPut(a3, r0 + 2 + C.length, 0, 'TOTAL'); tot.forEach((v, q) => asPut(a3, r0 + 2 + C.length, 1 + q, v)); asPut(a3, r0 + 2 + C.length, 13, tot.reduce((a, b) => a + b, 0));
+  });
+  // 總和圖表：每年每月總件數（圖表請在 Excel 用這張表插入折線圖，或在系統按「下載圖表圖片」）
+  const a4 = [];
+  AS_MON.forEach((n, i) => asPut(a4, 0, 2 + i, n));
+  asChartYears().filter(y => y <= Y).forEach((y, k) => { asPut(a4, 1 + k, 1, y); for (let m = 1; m <= 12; m++) if (asHas(y, m)) asPut(a4, 1 + k, 1 + m, asTotal(y, m)); });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, asSheet(a1, m1, p1, Array.from({ length: ysT.length * 6 }, (_, i) => i % 6 === 0 ? 8 : 7)), '類型分析');
+  XLSX.utils.book_append_sheet(wb, asSheet(a2, m2, [], Array.from({ length: ysJ.length * 7 }, (_, i) => i % 7 === 0 ? 13 : 9)), '四職類分析');
+  XLSX.utils.book_append_sheet(wb, asSheet(a3, m3, [], [13].concat(Array(13).fill(7))), '總和分析');
+  XLSX.utils.book_append_sheet(wb, asSheet(a4, [], [], [4, 7].concat(Array(12).fill(7))), '總和圖表');
+  XLSX.writeFile(wb, 'C01A_教材製作申請單年度統計_' + Y + '.xlsx');
 }
 
 // 類別以「類別」欄為準（例如活動影片後來改成教學示範用，編號可以保留原本的 D）；沒填類別才看編號最後的代號
