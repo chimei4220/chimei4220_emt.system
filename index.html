@@ -1316,7 +1316,7 @@ a{color:var(--ac-dk);}
           <div class="ap-summary" id="apSummary"></div>
           <div class="ap-sec">派單</div>
           <div class="row g-2 mb-3">
-            <div class="col-6 col-md-3"><label class="form-label">派單日期</label><input type="date" class="form-control form-control-sm ap-req" id="apFDispDate" onchange="apNoHint()"></div>
+            <div class="col-6 col-md-3"><label class="form-label">派單日期</label><input type="date" class="form-control form-control-sm ap-close" id="apFDispDate"></div>
             <div class="col-6 col-md-3"><label class="form-label">製作人</label><select class="form-select form-select-sm ap-close" id="apFMaker"></select></div>
           </div>
           <div class="ap-sec d-flex align-items-center flex-wrap gap-2">
@@ -3706,6 +3706,9 @@ function apWorkdays(a, b){
   return n;
 }
 function apOpen(x){ return !x.狀態; }
+// 還沒派單（沒有派單日期、也沒有製作人）的單，標籤顯示「尚未派單」；派了才算「進行中」
+function apUndisp(x){ return !x.狀態 && !x.派單日期 && !x.製作人; }
+function apDoing(x){ return apOpen(x) && !apUndisp(x); }
 function apLate(x){ return apOpen(x) && x.需用日期 && x.需用日期 < twToday(); }
 function apSoon(x){ return apOpen(x) && x.需用日期 && x.需用日期 >= twToday() && x.需用日期 <= apAddDays(twToday(), AP_SOON_DAYS); }
 function apSizeText(x){
@@ -3753,9 +3756,9 @@ async function loadApps(){
       el.innerHTML = `<option value="">${label}</option>` + opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o];
         return `<option value="${escapeHtml(v)}" ${v === keep ? 'selected' : ''}>${escapeHtml(t)}</option>`; }).join(''); };
     const ty = twToday().slice(0, 4);
-    fill('apFYear', '全部年份', [...new Set(apItems.map(x => (x.派單日期 || '').slice(0, 4)).filter(Boolean).concat([ty, String(AP_START_YEAR)]))].sort().reverse());
+    fill('apFYear', '全部年份', [...new Set(apItems.map(x => apD(x).slice(0, 4)).filter(Boolean).concat([ty, String(AP_START_YEAR)]))].sort().reverse());
     fill('apFMonth', '全部月份', Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, '0'), (i + 1) + ' 月']));
-    fill('apFStatus', '全部狀態', [['open', '進行中']].concat(apStatuses));
+    fill('apFStatus', '全部狀態', [['undisp', '尚未派單'], ['open', '進行中']].concat(apStatuses));
     fill('apFTaker', '全部製作人', apMakers.concat([...new Set(apItems.map(x => x.製作人).filter(n => n && !apMakers.includes(n)))].sort()));
     fill('apFCat', '全部類別', apCats.concat([...new Set(apItems.map(x => x.類別).filter(c => c && !apCats.includes(c)))]));
     // 預設年份：今年，但系統從 2027 年開始用（2026 年以前的單不匯入），所以最少 2027
@@ -3774,24 +3777,26 @@ function apFiltered(){
   const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value,
         st = document.getElementById('apFStatus').value, tk = document.getElementById('apFTaker').value,
         cat = document.getElementById('apFCat').value, q = document.getElementById('apFq').value.trim().toLowerCase();
-  return apItems.filter(x => (!y || (x.派單日期 || '').slice(0, 4) === y) && (!m || (x.派單日期 || '').slice(5, 7) === m)
-    && (!st || (st === 'open' ? apOpen(x) : x.狀態 === st)) && (!tk || x.製作人 === tk) && (!cat || x.類別 === cat)
+  return apItems.filter(x => (!y || apD(x).slice(0, 4) === y) && (!m || apD(x).slice(5, 7) === m)
+    && (!st || (st === 'open' ? apDoing(x) : st === 'undisp' ? apUndisp(x) : x.狀態 === st)) && (!tk || x.製作人 === tk) && (!cat || x.類別 === cat)
     && (!q || [x.申請單編號, x.部門代號, x.部門名稱, x.申請人, x.用途及內容說明, x.單位主管].join(' ').toLowerCase().includes(q)));
 }
 
 // 上面的卡片點了可以篩選清單（再點一次取消）
 //  進行中：所有還沒結案的（不分月份）；其他 5 張：本月（看派單日期）
-// 卡片跟著上面選的年份、月份算（看派單日期）；月份選「全部」時算整年
+// 篩選和卡片的年月：看派單日期，還沒派單的看填單日期
+function apD(x){ return x.派單日期 || x.填單日期 || ''; }
+// 卡片跟著上面選的年份、月份算；月份選「全部」時算整年
 function apPeriod(){
   const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value;
   const name = !y ? '全部' : m ? (y === twToday().slice(0, 4) && m === twToday().slice(5, 7) ? '本月' : Number(m) + '月') : y + '年';
-  return { name, list: apItems.filter(x => (!y || (x.派單日期 || '').slice(0, 4) === y) && (!m || (x.派單日期 || '').slice(5, 7) === m)) };
+  return { name, list: apItems.filter(x => (!y || apD(x).slice(0, 4) === y) && (!m || apD(x).slice(5, 7) === m)) };
 }
 function apCardNames(){ const n = apPeriod().name; return { month: n + '申請單', open: n + '進行中', closed: n + '已結案', 't:教材': n + '教材類', 't:衛教': n + '衛教類', 't:其他': n + '其他類' }; }
 function apThisMonth(){ return apPeriod().list; }
 function apCardList(k){
   const mon = apThisMonth();
-  if (k === 'open') return mon.filter(apOpen);
+  if (k === 'open') return mon.filter(apDoing);
   if (k === 'month') return mon;
   if (k === 'closed') return mon.filter(x => x.狀態 === '已結案');
   if (k.startsWith('t:')) return mon.filter(x => x.類型 === k.slice(2));
@@ -3810,7 +3815,7 @@ function renderApps(){
   const byType = t => new Set(mon.filter(x => x.類型 === t).map(x => x.申請單編號)).size;
   const cards = [
     ['month', apPeriod().name + '申請單', new Set(mon.map(x => x.申請單編號)).size, '張', '#475569'],
-    ['open', '進行中', mon.filter(apOpen).length, '項', AP_COLORS['']],
+    ['open', '進行中', mon.filter(apDoing).length, '項', AP_COLORS['']],
     ['closed', '已結案', mon.filter(x => x.狀態 === '已結案').length, '項', AP_COLORS['已結案']],
     ['t:教材', '教材類', byType('教材'), '張', '#2563eb'],
     ['t:衛教', '衛教類', byType('衛教'), '張', '#0d9488'],
@@ -3825,8 +3830,8 @@ function renderApps(){
   let prev = ''; const dm = apDeptMap();
   document.getElementById('apBody').innerHTML = list.length ? list.map(x => {
     const first = x.申請單編號 !== prev; prev = x.申請單編號;
-    const col = AP_COLORS[x.狀態] || '#64748b';
-    const badge = `<span class="ap-st" style="background:${col}">${apStName(x.狀態)}</span>`;
+    const und = apUndisp(x), col = und ? '#64748b' : (AP_COLORS[x.狀態] || '#64748b');
+    const badge = `<span class="ap-st" style="background:${col}">${und ? '尚未派單' : apStName(x.狀態)}</span>`;
     const need = apSlash(x.需用日期);
     const days = x.交件日期 && x.填單日期 ? `title="交件天數 ${apWorkdays(x.填單日期, x.交件日期)} 天${x.製作日期 ? '・製作天數 ' + apWorkdays(x.製作日期, x.交件日期) + ' 天' : ''}"` : '';
     const sub = `<span class="ap-sub-no" title="這張申請單共 ${groupSize[x.申請單編號] || 1} 項">${x.項次 || 1}/${groupSize[x.申請單編號] || 1}</span>`;   // 只有一項也標 1/1，編號才會對齊
@@ -3888,14 +3893,11 @@ function apPersonFill(){
   [['apFDeptCode', '部門代號'], ['apFDeptName', '部門名稱'], ['apFExt', '分機'], ['apFBoss', '單位主管'], ['apFMail', '校稿E-mail']]
     .forEach(([id, k]) => { const el = document.getElementById(id); if (!el.value.trim() && last[k]) el.value = last[k]; });
 }
-// 新單：派單日期先跟著填單日期走（編號用派單日期的年月）
-function apFillChanged(){
-  apItemsDays();
-  if (!_apEdit) { document.getElementById('apFDispDate').value = document.getElementById('apFFillDate').value; apNoHint(); }
-}
+// 編號用填單日期的年月；派單日期接單時留空，派單時再填
+function apFillChanged(){ apItemsDays(); apNoHint(); }
 function apNoHint(){
   if (_apEdit) return;
-  const d = document.getElementById('apFDispDate').value;
+  const d = document.getElementById('apFFillDate').value;
   document.getElementById('apFNo').placeholder = d ? '儲存後自動產生（' + d.slice(2, 4) + d.slice(5, 7) + 'xxx）' : '儲存後自動產生';
 }
 
@@ -3933,7 +3935,7 @@ function openApModal(no, step){
   const set = (id, v) => document.getElementById(id).value = v || '';
   const me = (document.getElementById('currentUser').textContent || '').trim();
   set('apFNo', h ? h.申請單編號 : ''); set('apFTakerSel', h ? h.接單人 : (apMakers.includes(me) ? me : ''));
-  set('apFDispDate', h ? h.派單日期 : twToday()); set('apFMaker', h ? h.製作人 : '');
+  set('apFDispDate', h ? h.派單日期 : ''); set('apFMaker', h ? h.製作人 : '');
   set('apFFillDate', h ? h.填單日期 : twToday()); set('apFNeedDate', h ? h.需用日期 : '');
   set('apFDeptCode', h ? h.部門代號 : ''); set('apFDeptName', h ? h.部門名稱 : ''); set('apFPerson', h ? h.申請人 : '');
   set('apFExt', h ? h.分機 : ''); set('apFBoss', h ? h.單位主管 : ''); set('apFMail', h ? h['校稿E-mail'] : '');
@@ -4029,8 +4031,8 @@ function apCopyFirst(){
 }
 
 // 檢查必填
-//  儲存：第 1 步的接單、申請者資料、用途與規格都要填（派單日期也要有）
-//  我要結單：再加上製作人，以及每一項的製作日期、交件日期、工時（已取消的那一項不用）
+//  儲存：第 1 步的接單、申請者資料、用途與規格都要填（派單日期可以先留空）
+//  我要結單：再加上派單日期、製作人，以及每一項的製作日期、交件日期、工時（已取消的那一項不用）
 //  有缺的會變紅框，並跳到缺欄位的那一步
 function apValidate(closing){
   apSyncItems();
@@ -4042,8 +4044,8 @@ function apValidate(closing){
   const cancelled = i => (_apRows[i] || {}).狀態 === '已取消';
   document.querySelectorAll('#apStep1 > .row .ap-req').forEach(chk);
   document.querySelectorAll('#apItems .ap-item').forEach(it => { if (!cancelled(Number(it.dataset.i))) it.querySelectorAll('.ap-req').forEach(chk); });
-  chk(document.getElementById('apFDispDate'));
   if (closing) {
+    chk(document.getElementById('apFDispDate'));
     chk(document.getElementById('apFMaker'));
     // 第 2 步的表格要先畫出來才能檢查
     if (!document.querySelector('#apCloseBody tr')) apRenderClose();
