@@ -1343,7 +1343,7 @@ a{color:var(--ac-dk);}
       <div class="modal-footer">
         <div class="me-auto d-flex gap-2">
           <button class="btn btn-success btn-sm ap-s2" onclick="closeApNow()">我要結單</button>
-          <button class="btn btn-outline-danger btn-sm ap-s1" id="apDelBtn" onclick="deleteApNow()">刪除整張申請單</button>
+          <button class="btn btn-outline-danger btn-sm" id="apDelBtn" onclick="deleteApNow()">刪單</button>
         </div>
         <span id="apMsg" class="ap-msg"></span>
         <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
@@ -3853,7 +3853,7 @@ async function apQuickStatus(id, sel){
 // ── 新增／編輯 ──
 let _apRows = [];   // 編輯中的規格
 function apBlankItem(from){
-  return { ID: '', 用途及內容說明: '', 類型: from ? from.類型 : '', 類別: from ? from.類別 : '', 尺寸類別: '', '其他尺寸(寬)': '', '其他尺寸(長)': '', 張數: '',
+  return { ID: '', 用途及內容說明: from ? from.用途及內容說明 : '', 類型: from ? from.類型 : '', 類別: from ? from.類別 : '', 尺寸類別: '', '其他尺寸(寬)': '', '其他尺寸(長)': '', 張數: '',
            製作日期: from ? from.製作日期 : '', 交件日期: from ? from.交件日期 : '', 工時: '', 狀態: from ? from.狀態 : '' };
 }
 function apDeptMap(){   // 部門代號 → 名稱：對照表優先，沒有的用以前填過的
@@ -3895,6 +3895,7 @@ function apGoStep(n){
   document.querySelectorAll('#apModal .ap-step').forEach(b => b.classList.toggle('on', Number(b.dataset.step) === n));
   document.querySelectorAll('#apModal .ap-s1').forEach(b => b.style.display = n === 1 && _apEdit ? '' : 'none');
   document.querySelectorAll('#apModal .ap-s2').forEach(b => b.style.display = n === 2 ? '' : 'none');
+  document.getElementById('apDelBtn').style.display = _apEdit ? '' : 'none';   // 已存過的單，兩個步驟都可以刪單
   if (n === 2) apRenderClose();
   document.querySelector('#apModal .modal-body').scrollTop = 0;
 }
@@ -3926,6 +3927,7 @@ function openApModal(no, step){
   document.querySelectorAll('#apModal .is-invalid').forEach(e => e.classList.remove('is-invalid')); document.getElementById('apMsg').textContent = '';
   document.querySelector('#apModal .ap-step[data-step="2"]').classList.toggle('locked', !h);
   document.querySelector('#apModal .ap-guide').style.display = h ? 'none' : '';
+  document.getElementById('apCloseBody').innerHTML = '';   // 清掉上一張單的結單欄位，避免狀態、日期被帶到新單
   apRenderItems();
   // 已經存過的單：按鉛筆直接到「派單與結單」；要改申請內容再點「1 接單」
   apGoStep(step || (h ? 2 : 1));
@@ -3996,7 +3998,7 @@ function apSyncItems(){   // 兩步畫面上的欄位 → _apRows
   });
 }
 function apAddItem(){ apSyncItems(); _apRows.push(apBlankItem(_apRows[_apRows.length - 1])); apRenderItems();
-  const boxes = document.querySelectorAll('#apItems .ap-item'); boxes[boxes.length - 1].querySelector('[data-k="用途及內容說明"]').focus(); }
+  const boxes = document.querySelectorAll('#apItems .ap-item'); const d = boxes[boxes.length - 1].querySelector('[data-k="用途及內容說明"]'); d.focus(); d.setSelectionRange(d.value.length, d.value.length); }
 function apRemoveItem(i){ apSyncItems(); if (_apRows.length < 2) return; _apRows.splice(i, 1); apRenderItems(); }
 function apSetAllStatus(sel){
   if (sel.value === '-') return;
@@ -4087,7 +4089,7 @@ async function apSave(closing){
 async function deleteApNow(){
   if (!_apEdit) return;
   const n = apItems.filter(x => x.申請單編號 === _apEdit).length;
-  if (!confirm('確定要刪除申請單 ' + _apEdit + '（共 ' + n + ' 項）嗎？')) return;
+  if (!confirm('確定要刪除申請單 ' + _apEdit + '（共 ' + n + ' 項）嗎？刪除後無法復原。')) return;
   showLoad('刪除中...');
   try{
     const r = await nlPost({ action: 'deleteApplication', id: _apEdit });
