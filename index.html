@@ -3753,17 +3753,21 @@ async function loadApps(){
       el.innerHTML = `<option value="">${label}</option>` + opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o];
         return `<option value="${escapeHtml(v)}" ${v === keep ? 'selected' : ''}>${escapeHtml(t)}</option>`; }).join(''); };
     const ty = twToday().slice(0, 4);
-    fill('apFYear', '全部年份', [...new Set(apItems.map(x => (x.派單日期 || '').slice(0, 4)).filter(Boolean).concat([ty]))].sort().reverse());
+    fill('apFYear', '全部年份', [...new Set(apItems.map(x => (x.派單日期 || '').slice(0, 4)).filter(Boolean).concat([ty, String(AP_START_YEAR)]))].sort().reverse());
     fill('apFMonth', '全部月份', Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, '0'), (i + 1) + ' 月']));
     fill('apFStatus', '全部狀態', [['open', '進行中']].concat(apStatuses));
     fill('apFTaker', '全部製作人', apMakers.concat([...new Set(apItems.map(x => x.製作人).filter(n => n && !apMakers.includes(n)))].sort()));
     fill('apFCat', '全部類別', apCats.concat([...new Set(apItems.map(x => x.類別).filter(c => c && !apCats.includes(c)))]));
-    if (!_apInit) { document.getElementById('apFYear').value = ty; _apInit = true; }   // 預設今年
+    // 預設年份：今年，但系統從 2027 年開始用（2026 年以前的單不匯入），所以最少 2027
+    const dy = String(Math.max(Number(ty), AP_START_YEAR));
+    if (!_apInit) { const el = document.getElementById('apFYear'); if (![...el.options].some(o => o.value === dy)) el.insertAdjacentHTML('afterbegin', `<option value="${dy}">${dy}</option>`);
+      el.value = dy; _apInit = true; }
     renderApps();
   }catch(err){ toast('連線失敗', err.message, 'danger'); }
   finally{ hideLoad(); }
 }
 
+const AP_START_YEAR = 2027;
 function apSetCard(k){ _apCardFilter = _apCardFilter === k ? '' : k; renderApps(); }
 
 function apFiltered(){
@@ -3777,11 +3781,17 @@ function apFiltered(){
 
 // 上面的卡片點了可以篩選清單（再點一次取消）
 //  進行中：所有還沒結案的（不分月份）；其他 5 張：本月（看派單日期）
-const AP_CARD_NAMES = { month: '本月申請單', open: '進行中', closed: '本月已結案', 't:教材': '本月教材類', 't:衛教': '本月衛教類', 't:其他': '本月其他類' };
-function apThisMonth(){ const ym = twToday().slice(0, 7); return apItems.filter(x => (x.派單日期 || '').slice(0, 7) === ym); }
+// 卡片跟著上面選的年份、月份算（看派單日期）；月份選「全部」時算整年
+function apPeriod(){
+  const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value;
+  const name = !y ? '全部' : m ? (y === twToday().slice(0, 4) && m === twToday().slice(5, 7) ? '本月' : Number(m) + '月') : y + '年';
+  return { name, list: apItems.filter(x => (!y || (x.派單日期 || '').slice(0, 4) === y) && (!m || (x.派單日期 || '').slice(5, 7) === m)) };
+}
+function apCardNames(){ const n = apPeriod().name; return { month: n + '申請單', open: n + '進行中', closed: n + '已結案', 't:教材': n + '教材類', 't:衛教': n + '衛教類', 't:其他': n + '其他類' }; }
+function apThisMonth(){ return apPeriod().list; }
 function apCardList(k){
-  if (k === 'open') return apItems.filter(apOpen);
   const mon = apThisMonth();
+  if (k === 'open') return mon.filter(apOpen);
   if (k === 'month') return mon;
   if (k === 'closed') return mon.filter(x => x.狀態 === '已結案');
   if (k.startsWith('t:')) return mon.filter(x => x.類型 === k.slice(2));
@@ -3799,18 +3809,18 @@ function renderApps(){
   // 教材類／衛教類／其他類：本月各幾張申請單（一張單有好幾項時只算一次，跟原本的統計表一樣）
   const byType = t => new Set(mon.filter(x => x.類型 === t).map(x => x.申請單編號)).size;
   const cards = [
-    ['month', '本月申請單', new Set(mon.map(x => x.申請單編號)).size, '張', '#475569'],
-    ['open', '進行中', apItems.filter(apOpen).length, '項', AP_COLORS['']],
+    ['month', apPeriod().name + '申請單', new Set(mon.map(x => x.申請單編號)).size, '張', '#475569'],
+    ['open', '進行中', mon.filter(apOpen).length, '項', AP_COLORS['']],
     ['closed', '已結案', mon.filter(x => x.狀態 === '已結案').length, '項', AP_COLORS['已結案']],
     ['t:教材', '教材類', byType('教材'), '張', '#2563eb'],
     ['t:衛教', '衛教類', byType('衛教'), '張', '#0d9488'],
     ['t:其他', '其他類', byType('其他'), '張', '#7c3aed']];
   document.getElementById('apCards').innerHTML = cards.map(([k, l, v, u, c]) =>
-    `<div class="vd-card ${_apCardFilter === k ? 'on' : ''}" style="--c:${c}" onclick="apSetCard('${k}')" title="只看${AP_CARD_NAMES[k]}，再點一次取消">
+    `<div class="vd-card ${_apCardFilter === k ? 'on' : ''}" style="--c:${c}" onclick="apSetCard('${k}')" title="只看${apCardNames()[k]}，再點一次取消">
       <div class="l">${l}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
   const list = apCurrentList().slice().sort((a, b) => b.申請單編號.localeCompare(a.申請單編號) || a.項次 - b.項次);
   const nos = new Set(list.map(x => x.申請單編號));
-  document.getElementById('apCount').textContent = '（' + nos.size + ' 張・' + list.length + ' 項' + (_apCardFilter ? '・' + AP_CARD_NAMES[_apCardFilter] + '，再點一次卡片取消' : '') + '）';
+  document.getElementById('apCount').textContent = '（' + nos.size + ' 張・' + list.length + ' 項' + (_apCardFilter ? '・' + apCardNames()[_apCardFilter] + '，再點一次卡片取消' : '') + '）';
   const groupSize = {}; apItems.forEach(x => groupSize[x.申請單編號] = (groupSize[x.申請單編號] || 0) + 1);
   let prev = ''; const dm = apDeptMap();
   document.getElementById('apBody').innerHTML = list.length ? list.map(x => {
