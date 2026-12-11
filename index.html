@@ -285,10 +285,10 @@ tr.vd-cancel .vd-name{text-decoration:line-through;}
 .sf-tb .sf-fix{position:sticky;z-index:1;}
 .sf-tb thead .sf-fix{z-index:3;}
 .sf-tb thead th.sf-mhd{text-align:center;padding-left:4px;font-size:1.15rem;font-weight:700;color:var(--ac);}
-.sf-tb .sf-name{left:0;min-width:74px;font-size:.95rem;text-align:center;padding-left:4px;font-weight:700;color:#334155;}
+.sf-tb .sf-name{left:0;min-width:74px;font-size:.86rem;text-align:center;padding-left:4px;font-weight:700;color:#334155;}
 .sf-tb .sf-num{min-width:52px;font-variant-numeric:tabular-nums;}
 .sf-tb .sf-sep{border-right:2px solid #b8c4d2;}
-.sf-tb td.sf-day{box-sizing:border-box;cursor:pointer;font-size:.95rem;font-weight:600;color:#334155;height:48px;white-space:normal;word-break:break-all;line-height:1.25;padding:4px 2px;}
+.sf-tb td.sf-day{box-sizing:border-box;cursor:pointer;font-size:.86rem;font-weight:600;color:#334155;height:48px;white-space:normal;word-break:keep-all;line-height:1.25;padding:4px 2px;}
 .sf-tb td.sf-day:hover{outline:2px solid var(--ac);outline-offset:-2px;}
 .sf-tb .sf-we{background:#fbe9e9!important;}
 .sf-tb .sf-hol{background:#fdf0e1!important;}
@@ -297,7 +297,7 @@ tr.vd-cancel .vd-name{text-decoration:line-through;}
 .sf-tb .sf-pos{color:#2563eb;}
 .sf-tb .sf-wait{color:#cbd5e1;font-size:.74rem;}
 .sf-tb tr.sf-duty td{background:#fcfcfd;}
-.sf-tb tr.sf-duty td.sf-day{color:#475569;font-weight:600;font-size:.95rem;}
+.sf-tb tr.sf-duty td.sf-day{color:#475569;font-weight:600;font-size:.86rem;}
 .sf-tb tr.sf-duty td.sf-ovr{color:var(--ac);}
 .sf-tb tr.sf-gap td{height:8px;padding:0;background:#f8fafc;border-right:0;}
 .sf-legend{font-size:.76rem;color:#94a3b8;display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;}
@@ -3897,7 +3897,7 @@ function renderShifts(){
     + days.map(ds => `<th class="${cls(ds)}">${SF_WD[sfDate(ds).getDay()]}</th>`).join('') + '</tr></thead><tbody>';
   sfData.staff.forEach(st => {
     h += `<tr><td class="sf-fix sf-name sf-sep">${escapeHtml(st.name)}</td>`
-      + days.map(ds => `<td class="sf-day ${cls(ds)}" onclick="openSfCell('${st.name}','${ds}')">${escapeHtml(sfEntry(st.name, ds))}</td>`).join('') + '</tr>';
+      + days.map(ds => `<td class="sf-day ${cls(ds)}" onclick="openSfCell('${st.name}','${ds}')">${escapeHtml(sfEntry(st.name, ds)).replace(/(\d)(?=[年時婚喪病職事公產檢陪生健育補])/g, '$1<wbr>')}</td>`).join('') + '</tr>';
   });
   h += `<tr class="sf-gap"><td colspan="${n + 1}"></td></tr>`;
   ['臨床技能', '值日生'].forEach(type => {
