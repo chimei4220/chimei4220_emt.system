@@ -71,7 +71,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .sec-divider{border:0;border-top:1px solid #d5dce8;opacity:1;margin:20px 0;}
 .tc-orig{font-size:.72rem;color:#b45309;margin-top:3px;min-height:0;}
 .tc-basic.tc-changed{border-color:#f59e0b;background:#fffbeb;}
-/* 奇美醫訊管理 */
+/* 奇美醫訊 */
 .nl-stat{font-size:.72rem;color:#94a3b8;margin-bottom:4px;}
 .nl-num{font-size:1.4rem;font-weight:700;color:#1e293b;line-height:1.2;}
 .nl-num small{font-size:.75rem;font-weight:500;color:#94a3b8;margin-left:3px;}
@@ -275,6 +275,53 @@ tr.vd-cancel .vd-name{text-decoration:line-through;}
 .tm-m{font-size:.72rem;color:#94a3b8;margin-top:4px;}
 .tm-col.on .tm-m{color:var(--ac);font-weight:700;}
 .tm-edit{padding:1px 7px!important;font-size:.72rem!important;line-height:1.4;border-radius:5px;}
+/* 墨水耗材 */
+#panel-ink .card{overflow:hidden;}
+.ink-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+.ink-tabs .btn{font-size:.85rem;padding:4px 14px;border-radius:20px;}
+.ink-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.ink-tile{--c:#94a3b8;--bg:#f8fafc;border:1px solid rgba(15,23,42,.06);border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:2px;position:relative;}
+.ink-tile .dot{position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(15,23,42,.12);}
+.ink-tile .md{font-size:.75rem;color:#64748b;min-height:1.1em;font-weight:600;}
+.ink-tile .nm{font-size:.86rem;font-weight:600;color:#334155;line-height:1.3;min-height:2.6em;}
+.ink-tile .nm small{display:block;font-weight:400;color:#64748b;font-size:.72rem;}
+.ink-tile .qt{font-size:1.7rem;font-weight:700;color:#1e293b;line-height:1.1;margin-top:4px;}
+.ink-tile .qt small{font-size:.75rem;font-weight:500;color:#94a3b8;margin-left:3px;}
+.ink-tile.low{box-shadow:0 0 0 3px #dc2626,0 4px 12px rgba(220,38,38,.25);}
+.ink-tile.low .qt{color:#dc2626;}
+.ink-tile .need{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:#dc2626;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:middle;}
+.ink-tb{font-size:.84rem;margin:0;}
+.ink-tb th,.ink-tb td{border:1px solid #dee2e6;text-align:center;vertical-align:middle;padding:5px 6px;}
+.ink-tb thead th{background:#f8fafc;font-weight:600;color:#475569;font-size:.78rem;line-height:1.25;}
+.ink-tb thead th small{display:block;font-weight:400;color:#94a3b8;}
+.ink-fix thead th{white-space:normal;word-break:break-all;}
+.ink-tb td.nm{text-align:left;white-space:nowrap;}
+.ink-tb .pos{color:#16a34a;font-weight:700;}
+.ink-tb .neg{color:#dc2626;font-weight:600;}
+.ink-tb .zero{color:#cbd5e1;}
+.ink-tb tbody tr.rec{cursor:pointer;}
+.ink-tb tbody tr.rec:hover td{background:var(--ac-lt);}
+.ink-tb td.note{text-align:left;color:#64748b;font-size:.78rem;max-width:220px;}
+.ink-tb tfoot td{background:#f8fafc;font-weight:700;}
+.ink-fix{table-layout:fixed;width:100%;}
+.ink-recwrap{overflow-x:auto;}
+.ink-recwrap>div{scrollbar-gutter:stable;overflow-y:hidden;}
+.ink-recwrap>div.ink-body{overflow-y:auto;scroll-snap-type:y mandatory;}
+.ink-recwrap .ink-body tbody tr{scroll-snap-align:start;}
+.ink-recwrap .ink-tb{border-collapse:collapse;}
+.ink-recwrap .ink-tb tbody td{height:38px;padding-top:0;padding-bottom:0;}
+.ink-recwrap .ink-tb tbody tr:first-child td{border-top:0;}
+.ink-recwrap .ink-tb tfoot td{height:40px;border-top:2px solid #cbd5e1;}
+.ink-cdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:1px;box-shadow:0 0 0 1px rgba(15,23,42,.15);}
+.ink-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;}
+.ink-row .lb{flex:1;min-width:0;font-size:.85rem;color:#334155;line-height:1.3;}
+.ink-row .lb small{color:#94a3b8;margin-right:6px;}
+.ink-row .lb .st{color:#94a3b8;font-size:.75rem;margin-left:6px;}
+.ink-row input{width:70px;text-align:center;}
+.ink-row input.pos{color:#16a34a;font-weight:700;}
+.ink-row input.neg{color:#dc2626;font-weight:700;}
+#inkSetBody td{vertical-align:middle;padding:4px;}
+#inkSetBody textarea{resize:vertical;min-height:34px;}
 /* 班表 */
 #panel-shift .card{overflow:hidden;}
 .sf-wrap{overflow:auto;max-height:calc(100vh - 210px);}
@@ -556,7 +603,8 @@ a{color:var(--ac-dk);}
       <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-briefcase"></i>行政管理<i class="bi bi-chevron-down dd-caret"></i></a>
       <ul class="dropdown-menu">
         <li><a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a></li>
-        <li><a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a></li>
+        <li><a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊</a></li>
+        <li><a class="sb-link" data-panel="ink" onclick="showPanel('ink',this)"><i class="bi bi-printer"></i>墨水耗材</a></li>
         <li><a class="sb-link" data-panel="video" onclick="showPanel('video',this)"><i class="bi bi-camera-video"></i>視訊影片</a></li>
       </ul>
     </div>
@@ -590,7 +638,8 @@ a{color:var(--ac-dk);}
     <a class="sb-link" data-panel="shift" onclick="showPanel('shift',this)"><i class="bi bi-calendar2-week"></i>班表</a>
     <div class="mnav-sec">行政管理</div>
     <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
-    <a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊管理</a>
+    <a class="sb-link" data-panel="newsletter" onclick="showPanel('newsletter',this)"><i class="bi bi-journal-text"></i>奇美醫訊</a>
+    <a class="sb-link" data-panel="ink" onclick="showPanel('ink',this)"><i class="bi bi-printer"></i>墨水耗材</a>
     <a class="sb-link" data-panel="video" onclick="showPanel('video',this)"><i class="bi bi-camera-video"></i>視訊影片</a>
     <div class="mnav-sec">統計分析</div>
     <a class="sb-link" data-panel="apstats" onclick="showPanel('apstats',this)"><i class="bi bi-file-earmark-bar-graph"></i>申請單</a>
@@ -839,12 +888,12 @@ a{color:var(--ac-dk);}
 </div>
 
 
-<!-- 奇美醫訊管理 -->
+<!-- 奇美醫訊 -->
 <div id="panel-newsletter" class="panel">
   <div class="pg-head flex-wrap gap-2">
     <div class="pg-title">
       <div class="pg-icon"><i class="bi bi-journal-text"></i></div>
-      <div><h5>奇美醫訊管理</h5><div class="pg-sub">柳營 奇美醫訊定期補貨登記（每三個月一期，12／3／6／9 月進貨）</div></div>
+      <div><h5>奇美醫訊</h5><div class="pg-sub">柳營 奇美醫訊定期補貨登記（每三個月一期，12／3／6／9 月進貨）</div></div>
     </div>
     <div class="d-flex gap-2 flex-wrap">
       <button class="btn btn-outline-secondary btn-sm" onclick="loadNewsletter()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
@@ -1259,6 +1308,94 @@ a{color:var(--ac-dk);}
         <table class="table table-sm table-bordered mb-0" style="font-size:.85rem"><thead><tr><th style="white-space:nowrap">人員</th><th>年假額度</th><th>起始時數</th></tr></thead><tbody id="sfYearBody"></tbody></table>
       </div>
       <div class="modal-footer"><button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button><button class="btn btn-primary btn-sm" onclick="saveSfYear()">儲存</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 墨水耗材 -->
+<div id="panel-ink" class="panel">
+  <div class="pg-head flex-wrap gap-2">
+    <div class="pg-title">
+      <div class="pg-icon"><i class="bi bi-printer"></i></div>
+      <div><h5>墨水耗材</h5><div class="pg-sub">印表機墨水、維護盒的進貨與更換登記（＋進貨、−更換）</div></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <select class="form-select form-select-sm" id="inkYear" style="width:auto" onchange="renderInk()"></select>
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadInk()"><i class="bi bi-arrow-clockwise me-1"></i>重新整理</button>
+      <button class="btn btn-outline-success btn-sm" onclick="exportInk()"><i class="bi bi-file-earmark-excel me-1"></i>匯出 Excel</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="openInkSet(inkSel)"><i class="bi bi-gear me-1"></i>項目設定</button>
+      <button class="btn btn-primary btn-sm" onclick="openInkRec()"><i class="bi bi-plus-lg me-1"></i>新增登記</button>
+    </div>
+  </div>
+  <div class="ink-tabs" id="inkTabs"></div>
+  <div id="inkEmpty" class="card" style="display:none">
+    <div class="card-bd text-center py-5">
+      <i class="bi bi-printer" style="font-size:2rem;color:var(--ac)"></i>
+      <div class="mt-2 mb-3" style="color:#64748b;font-size:.9rem">還沒有印表機，先新增一台吧（舊紀錄可以用 importInkHistory 匯入）</div>
+      <button class="btn btn-primary btn-sm" onclick="openInkSet('')"><i class="bi bi-plus-lg me-1"></i>新增印表機</button>
+    </div>
+  </div>
+  <div id="inkMain" style="display:none">
+    <div class="card mb-3">
+      <div class="card-hd"><span><span id="inkTitle">目前庫存</span></span><span style="font-size:.75rem;color:#94a3b8">庫存 0 會顯示紅色「需補貨」</span></div>
+      <div class="card-bd"><div class="ink-grid" id="inkStock"></div></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-hd"><span>更換次數統計 <span id="inkStatSub" style="font-weight:500;color:#94a3b8;font-size:.78rem"></span></span></div>
+      <div class="table-responsive"><table class="ink-tb table" id="inkStat"></table></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-hd"><span>登記紀錄 <span id="inkRecSub" style="font-weight:500;color:#94a3b8;font-size:.78rem"></span></span><span style="font-size:.75rem;color:#94a3b8">點一列可以修改或刪除</span></div>
+      <div class="ink-recwrap" id="inkRecs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 墨水耗材：登記 -->
+<div class="modal fade" id="inkRecModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title" id="inkRecTitle">新增登記</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+          <div class="input-group input-group-sm" style="width:auto"><span class="input-group-text">日期</span><input type="date" class="form-control" id="inkFDate" style="width:150px"></div>
+          <span id="inkFPrn" style="color:#64748b"></span>
+        </div>
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">換掉一個按「−」（填 −1），進貨按「＋」或直接填數量；沒動到的留 0 就好</div>
+        <div id="inkFItems"></div>
+        <div class="input-group input-group-sm mt-3"><span class="input-group-text">備註</span><input type="text" class="form-control" id="inkFNote" placeholder="選填"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm me-auto" id="inkFDel" onclick="deleteInkRec()"><i class="bi bi-trash me-1"></i>刪除</button>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="saveInkRec()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 墨水耗材：項目設定 -->
+<div class="modal fade" id="inkSetModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title" id="inkSetTitle">項目設定</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" style="font-size:.85rem">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:.78rem;color:#64748b">印表機名稱（匯出時的工作表名稱）</label><input class="form-control form-control-sm" id="inkSName" placeholder="例如 5000"></div>
+          <div class="col-12 col-md-8"><label class="form-label mb-1" style="font-size:.78rem;color:#64748b">表格標題</label><input class="form-control form-control-sm" id="inkSTitle" placeholder="例如 印表機5000墨水耗材記錄表"></div>
+        </div>
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:6px">品名可以按 Enter 換行（例如第一行料號、第二行顏色）。已經有登記紀錄的項目不能刪除，不用了可以勾「停用」</div>
+        <div class="table-responsive"><table class="table table-sm table-bordered mb-2" style="font-size:.84rem">
+          <thead><tr><th style="width:110px">型號</th><th>品名</th><th style="width:180px">採購編號</th><th style="width:120px;text-align:center">顏色</th><th style="width:60px;text-align:center">停用</th><th style="width:110px"></th></tr></thead>
+          <tbody id="inkSetBody"></tbody>
+        </table></div>
+        <button class="btn btn-outline-primary btn-sm" onclick="inkSetAdd()"><i class="bi bi-plus-lg me-1"></i>新增項目</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm me-auto" id="inkSDel" onclick="deleteInkPrn()"><i class="bi bi-trash me-1"></i>刪除這台印表機</button>
+        <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="saveInkSet()">儲存</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1993,6 +2130,7 @@ function showPanel(name,el){
   if(name==='video') loadVideos();
   if(name==='apply') loadApps();
   if(name==='shift') loadShifts();
+  if(name==='ink') loadInk();
   if(name==='apstats') loadApStats();
   if(name==='calendar') loadCalendar();
 }
@@ -3113,7 +3251,7 @@ async function deleteChangelogRow(rowIndex){
 }
 
 // ══════════════════════════════════════════════
-//  行政管理 ─ 奇美醫訊管理
+//  行政管理 ─ 奇美醫訊
 // ══════════════════════════════════════════════
 let nlIssues = [], nlRecords = [], nlLocs = [], nlSel = null, nlLoaded = false;
 let _nlIssEditId = null, _nlRecEditId = null, _nlLocDraft = [];
@@ -5496,6 +5634,315 @@ async function deleteCalNow(){
     await loadCalendar();
   }catch(err){ toast('連線失敗', err.message, 'danger'); }
   finally{ hideLoad(); }
+}
+
+// ══════════════════════════════════════════════
+//  行政管理 ─ 墨水耗材
+// ══════════════════════════════════════════════
+let inkPrn = [], inkItems = [], inkRecs = [], inkSel = '', inkLoaded = false, inkEditId = '', inkEditBlank = false, inkSetId = '', inkSetRows = [];
+
+async function loadInk(){
+  if(!getToken()) return;
+  showLoad('讀取墨水耗材...');
+  try{
+    const data = await fetchJson(API + '?action=queryInk&token=' + encodeURIComponent(getToken()));
+    if(!data.success){ toast('載入失敗', data.message, 'danger'); return; }
+    inkPrn = data.printers || []; inkItems = data.items || []; inkRecs = data.records || [];
+    if(!inkPrn.some(p => p.ID === inkSel)) inkSel = inkPrn.length ? inkPrn[0].ID : '';
+    inkLoaded = true;
+    renderInk();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+function inkCurPrn(){ return inkPrn.find(p => p.ID === inkSel) || null; }
+function inkPrnItems(pid, all){ return inkItems.filter(x => x.印表機ID === pid && (all || !x.停用)); }
+function inkPrnRecs(pid){
+  return inkRecs.filter(r => r.印表機ID === pid)
+    .sort((a, b) => (a.日期 === b.日期 ? a.更新時間 - b.更新時間 : (a.日期 < b.日期 ? -1 : 1)));
+}
+function inkStock(id){ return inkRecs.reduce((s, r) => s + (Number(r.明細[id]) || 0), 0); }
+function inkLines(x){ return String(x.品名 || '').split('\n').map(t => t.trim()).filter(Boolean); }
+// 品名第一行是料號（例如 C13T913100）時，料號小字、顏色當名稱；不然整段都是名稱
+function inkCode(x){ const l = inkLines(x); return l.length > 1 && /^[A-Za-z0-9-]+$/.test(l[0]) ? l[0] : ''; }
+function inkShort(x){ const l = inkLines(x); return (inkCode(x) ? l.slice(1).join(' ') : l.join('')) || x.型號; }
+function inkLabel(x){ return (x.型號 ? x.型號 + ' ' : '') + inkLines(x).join(' '); }
+// 表格要顯示的項目：啟用中的，加上停用但有紀錄的
+function inkCols(pid){
+  const recs = inkRecs.filter(r => r.印表機ID === pid);
+  return inkPrnItems(pid, true).filter(x => !x.停用 || recs.some(r => r.明細[x.ID]));
+}
+// 墨水顏色：項目設定有選就用選的，沒有就照品名猜（淡、靚、消光要先比對）
+const INK_COLORS = [['淡靚紅', '#f0a3e6'], ['靚紅', '#d61f8c'], ['洋紅', '#d61f8c'], ['紅', '#dc2626'], ['淡靚藍', '#a5e9f7'], ['靚藍', '#38c6e8'], ['淺藍', '#38c6e8'], ['藍', '#0891b2'],
+  ['青', '#0891b2'], ['黃', '#facc15'], ['淡黑', '#8b95a3'], ['灰', '#8b95a3'], ['消光黑', '#3f3f46'], ['黑', '#111827'], ['橘', '#f97316'], ['綠', '#16a34a'], ['紫', '#7c3aed']];
+function inkColor_(x){
+  if(x.顏色) return x.顏色;
+  const n = String(x.品名 || '');
+  if(/盒|維護|廢棄/.test(n)) return '';
+  const hit = INK_COLORS.find(c => n.includes(c[0]));
+  return hit ? hit[1] : '';
+}
+function inkTint_(hex, a){ const h = hex.replace('#', ''); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; }
+function inkSelPrn(id){ inkSel = id; renderInk(); }
+function inkNum(n){ return n > 0 ? '<span class="pos">+' + n + '</span>' : n < 0 ? '<span class="neg">' + n + '</span>' : ''; }
+
+function renderInk(){
+  const has = inkPrn.length > 0;
+  document.getElementById('inkEmpty').style.display = has ? 'none' : '';
+  document.getElementById('inkMain').style.display = has ? '' : 'none';
+  document.getElementById('inkTabs').innerHTML = inkPrn.map(p =>
+    `<button class="btn ${p.ID === inkSel ? 'btn-primary' : 'btn-outline-secondary'}" onclick="inkSelPrn('${p.ID}')"><i class="bi bi-printer me-1"></i>${escapeHtml(p.名稱)}</button>`).join('')
+    + (has ? `<button class="btn btn-outline-secondary" style="border-style:dashed" onclick="openInkSet('')"><i class="bi bi-plus-lg me-1"></i>印表機</button>` : '');
+  // 年度選單
+  const ysel = document.getElementById('inkYear'), cur = ysel.value;
+  const years = [...new Set(inkRecs.map(r => r.日期.slice(0, 4)).filter(Boolean))].sort().reverse();
+  ysel.innerHTML = '<option value="">全部年度</option>' + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+  ysel.value = years.includes(cur) ? cur : '';
+  if(!has) return;
+  const prn = inkCurPrn(), items = inkPrnItems(inkSel), cols = inkCols(inkSel), Y = ysel.value;
+  document.getElementById('inkTitle').textContent = prn.標題 || prn.名稱;
+  // 庫存
+  document.getElementById('inkStock').innerHTML = items.map(x => {
+    const n = inkStock(x.ID), low = n <= 0, code = inkCode(x);
+    // 沒有料號的（例如維護盒）照品名原本的換行顯示，括號那段在第二行
+    const nm = code ? `<small>${escapeHtml(code)}</small>${escapeHtml(inkShort(x))}` : inkLines(x).map(escapeHtml).join('<br>');
+    const c = inkColor_(x), sty = c ? `--c:${c};--bg:${inkTint_(c, .1)}` : '';
+    return `<div class="ink-tile${low ? ' low' : ''}" style="${sty}">${c ? '<span class="dot"></span>' : ''}<div class="md">${escapeHtml(x.型號)}</div><div class="nm">${nm}</div>
+      <div class="qt">${n}<small>個</small>${low ? '<span class="need">需補貨</span>' : ''}</div></div>`;
+  }).join('') || '<div style="color:#94a3b8">這台印表機還沒有耗材項目，請到「項目設定」新增</div>';
+  // 統計：全部年度＝每年一欄；單一年＝每月一欄
+  const recs = inkPrnRecs(inkSel);
+  const used = (x, f) => recs.filter(f).reduce((s, r) => s + Math.max(0, -(Number(r.明細[x.ID]) || 0)), 0);
+  const buys = (x, f) => recs.filter(f).reduce((s, r) => s + Math.max(0, Number(r.明細[x.ID]) || 0), 0);
+  let heads, fns;
+  if(Y){
+    heads = Array.from({length: 12}, (_, i) => (i + 1) + '月');
+    fns = heads.map((_, i) => r => r.日期.slice(0, 7) === Y + '-' + String(i + 1).padStart(2, '0'));
+  } else {
+    const ys = [...new Set(recs.map(r => r.日期.slice(0, 4)).filter(Boolean))].sort();
+    heads = ys.map(y => y + ' 年'); fns = ys.map(y => r => r.日期.slice(0, 4) === y);
+  }
+  const inY = Y ? (r => r.日期.slice(0, 4) === Y) : (() => true);
+  document.getElementById('inkStatSub').textContent = Y ? Y + ' 年，每月更換幾次' : '全部年度，每年更換幾次';
+  const tot = heads.map(() => 0); let totAll = 0, totBuy = 0;
+  const body = cols.map(x => {
+    const v = fns.map(f => used(x, f)), sum = used(x, inY), b = buys(x, r => inY(r) && r.日期);
+    v.forEach((n, i) => tot[i] += n); totAll += sum; totBuy += b;
+    const c = inkColor_(x);
+    return `<tr><td class="nm" style="overflow:hidden;text-overflow:ellipsis">${c ? `<span class="ink-cdot" style="background:${c}"></span>` : '<span class="ink-cdot" style="background:#e2e8f0"></span>'}<span style="color:#94a3b8;font-size:.75rem;margin-right:6px">${escapeHtml(x.型號)}</span>${escapeHtml(inkShort(x))}${x.停用 ? ' <span style="color:#94a3b8;font-size:.72rem">（停用）</span>' : ''}</td>`
+      + v.map(n => `<td>${n || '<span class="zero">0</span>'}</td>`).join('')
+      + `<td style="font-weight:700">${sum}</td><td style="color:#16a34a">${b || '<span class="zero">0</span>'}</td></tr>`;
+  }).join('');
+  const stEl = document.getElementById('inkStat'); stEl.classList.add('ink-fix'); stEl.style.minWidth = (220 + heads.length * 56 + 180) + 'px';
+  stEl.innerHTML = `<colgroup><col style="width:220px">${heads.map(() => '<col>').join('')}<col style="width:90px"><col style="width:90px"></colgroup>
+    <thead><tr><th style="text-align:left">耗材</th>${heads.map(h => `<th>${h}</th>`).join('')}<th>更換合計</th><th>進貨合計</th></tr></thead>
+    <tbody>${body}</tbody><tfoot><tr><td class="nm">合計</td>${tot.map(n => `<td>${n}</td>`).join('')}<td>${totAll}</td><td style="color:#16a34a">${totBuy}</td></tr></tfoot>`;
+  // 登記紀錄（新的在上面）
+  const shown = recs.filter(r => !Y || r.日期.slice(0, 4) === Y).slice().reverse();
+  document.getElementById('inkRecSub').textContent = '共 ' + shown.length + ' 筆';
+  // 表頭、內容、目前庫存分成三個表格（同一組欄寬），中間捲動，捲動區高度剛好是整數列
+  const cg = `<colgroup><col style="width:110px">${cols.map(() => '<col>').join('')}<col style="width:180px"></colgroup>`;
+  const minW = (110 + 180 + cols.length * 84) + 'px';
+  const tb = (inner) => `<table class="ink-tb table ink-fix" style="min-width:${minW}">${cg}${inner}</table>`;
+  const head = `<thead><tr><th>日期</th>${cols.map(x => { const c = inkColor_(x); return `<th>${c ? `<span class="ink-cdot" style="background:${c}"></span>` : ''}${x.型號 ? escapeHtml(x.型號) + '<small>' + escapeHtml(inkShort(x)) + '</small>' : '<span style="font-size:.74rem">' + escapeHtml(inkShort(x)) + '</span>'}</th>`; }).join('')}<th>備註</th></tr></thead>`;
+  const rbody = `<tbody>${shown.map(r => `<tr class="rec" onclick="openInkRec('${r.ID}')"><td style="white-space:nowrap">${r.日期 ? r.日期.replace(/-/g, '/') : '<span style="color:#94a3b8">期初</span>'}</td>${cols.map(x => `<td>${inkNum(Number(r.明細[x.ID]) || 0)}</td>`).join('')}<td class="note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(r.備註)}">${escapeHtml(r.備註)}</td></tr>`).join('')
+      || `<tr><td colspan="${cols.length + 2}" style="color:#94a3b8">${Y ? Y + ' 年' : ''}還沒有登記紀錄</td></tr>`}</tbody>`;
+  const foot = `<tfoot><tr><td>目前庫存</td>${cols.map(x => { const n = inkStock(x.ID); return `<td style="${n <= 0 ? 'color:#dc2626' : ''}">${n}</td>`; }).join('')}<td></td></tr></tfoot>`;
+  const wrap = document.getElementById('inkRecs');
+  wrap.innerHTML = `<div>${tb(head)}</div><div class="ink-body">${tb(rbody)}</div><div>${tb(foot)}</div>`;
+  const bd = wrap.querySelector('.ink-body'), tr1 = bd.querySelector('tbody tr');
+  const ROWS = 12, h = tr1 ? tr1.getBoundingClientRect().height : 38;
+  bd.style.maxHeight = shown.length > ROWS ? Math.round(h * ROWS) + 'px' : '';
+}
+
+// ── 登記 ──
+function openInkRec(id){
+  const prn = inkCurPrn(); if(!prn){ toast('請先新增印表機', '', 'danger'); return; }
+  const r = id ? inkRecs.find(x => x.ID === id) : null;
+  inkEditId = r ? r.ID : ''; inkEditBlank = !!(r && !r.日期);
+  const cols = r ? inkCols(inkSel) : inkPrnItems(inkSel);
+  if(!cols.length){ toast('這台印表機還沒有耗材項目', '請先到「項目設定」新增', 'danger'); return; }
+  document.getElementById('inkRecTitle').textContent = r ? '修改登記' : '新增登記';
+  document.getElementById('inkFDate').value = r ? r.日期 : twToday();
+  document.getElementById('inkFPrn').innerHTML = '<i class="bi bi-printer me-1"></i>' + escapeHtml(prn.名稱) + (inkEditBlank ? '　<span style="color:#b45309">期初庫存（沒有日期）</span>' : '');
+  document.getElementById('inkFNote').value = r ? r.備註 : '';
+  document.getElementById('inkFDel').style.display = r ? '' : 'none';
+  document.getElementById('inkFItems').innerHTML = cols.map(x => {
+    const v = r ? (Number(r.明細[x.ID]) || 0) : 0;
+    const c = inkColor_(x);
+    return `<div class="ink-row"><div class="lb">${c ? `<span class="ink-cdot" style="background:${c}"></span>` : ''}<small>${escapeHtml(x.型號)}</small>${escapeHtml(inkLines(x).join(' '))}<span class="st">庫存 ${inkStock(x.ID)}</span></div>
+      <button class="btn btn-outline-danger btn-sm" type="button" onclick="inkStep('${x.ID}',-1)">−</button>
+      <input type="number" step="1" class="form-control form-control-sm" data-ink="${x.ID}" value="${v}" oninput="inkColor(this)">
+      <button class="btn btn-outline-success btn-sm" type="button" onclick="inkStep('${x.ID}',1)">＋</button></div>`;
+  }).join('');
+  document.querySelectorAll('#inkFItems input').forEach(inkColor);
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('inkRecModal')).show();
+}
+function inkColor(el){ const n = Number(el.value) || 0; el.classList.toggle('pos', n > 0); el.classList.toggle('neg', n < 0); }
+function inkStep(id, d){ const el = document.querySelector(`#inkFItems input[data-ink="${id}"]`); el.value = (Math.round(Number(el.value) || 0)) + d; inkColor(el); }
+
+async function saveInkRec(){
+  const date = document.getElementById('inkFDate').value;
+  if(!date && !inkEditBlank){ toast('請選擇日期', '', 'danger'); return; }
+  const det = {};
+  document.querySelectorAll('#inkFItems input[data-ink]').forEach(i => { const n = Math.round(Number(i.value) || 0); if(n) det[i.dataset.ink] = n; });
+  if(!Object.keys(det).length){ toast('請至少填一個耗材的數量', '換掉填 −1，進貨填正數', 'danger'); return; }
+  const neg = Object.keys(det).filter(k => det[k] < 0 && inkStock(k) - (inkEditId ? (Number((inkRecs.find(r => r.ID === inkEditId) || {明細:{}}).明細[k]) || 0) : 0) + det[k] < 0);
+  if(neg.length && !confirm('「' + neg.map(k => inkShort(inkItems.find(x => x.ID === k))).join('、') + '」登記後庫存會變成負數。\n確定還是要登記嗎？')) return;
+  showLoad('儲存中...');
+  try{
+    const res = await nlPost({ action: 'saveInkRecord', data: { ID: inkEditId, 日期: date, 期初: inkEditBlank && !date, 印表機ID: inkSel, 明細: det, 備註: document.getElementById('inkFNote').value.trim() } });
+    if(!res.success){ toast('儲存失敗', res.message, 'danger'); return; }
+    const ys = document.getElementById('inkYear'); if(ys.value && date && date.slice(0, 4) !== ys.value) ys.value = date.slice(0, 4);   // 跳到剛登記的那一年
+    bootstrap.Modal.getInstance(document.getElementById('inkRecModal'))?.hide();
+    toast('完成', res.message, 'success');
+    hideLoad(); await loadInk();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+async function deleteInkRec(){
+  if(!inkEditId || !confirm('確定要刪除這筆登記嗎？')) return;
+  showLoad('刪除中...');
+  try{
+    const res = await nlPost({ action: 'deleteInkRecord', id: inkEditId });
+    if(!res.success){ toast('刪除失敗', res.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('inkRecModal'))?.hide();
+    toast('完成', res.message, 'success');
+    hideLoad(); await loadInk();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// ── 項目設定（一次設定一台印表機）──
+function openInkSet(pid){
+  const prn = inkPrn.find(p => p.ID === pid) || null;
+  inkSetId = prn ? prn.ID : '';
+  document.getElementById('inkSetTitle').textContent = prn ? '項目設定：' + prn.名稱 : '新增印表機';
+  document.getElementById('inkSName').value = prn ? prn.名稱 : '';
+  document.getElementById('inkSTitle').value = prn ? prn.標題 : '';
+  document.getElementById('inkSDel').style.display = prn ? '' : 'none';
+  inkSetRows = prn ? inkPrnItems(prn.ID, true).map(x => ({ ID: x.ID, 型號: x.型號, 品名: x.品名, 採購編號: x.採購編號, 顏色: x.顏色 || '', 停用: x.停用 })) : [{ ID: '', 型號: '', 品名: '', 採購編號: '', 顏色: '', 停用: false }];
+  renderInkSet();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('inkSetModal')).show();
+}
+function inkSetRead(){
+  document.querySelectorAll('#inkSetBody tr').forEach((tr, i) => {
+    const r = inkSetRows[i]; if(!r) return;
+    r.型號 = tr.querySelector('[data-f="型號"]').value; r.品名 = tr.querySelector('[data-f="品名"]').value;
+    r.採購編號 = tr.querySelector('[data-f="採購編號"]').value; r.停用 = tr.querySelector('[data-f="停用"]').checked;
+    const ce = tr.querySelector('[data-f="顏色"]'); r.顏色 = ce.dataset.set ? ce.value : '';
+  });
+}
+function renderInkSet(){
+  const used = id => !!id && inkRecs.some(r => r.明細[id]);
+  document.getElementById('inkSetBody').innerHTML = inkSetRows.map((r, i) => `<tr${r.停用 ? ' style="opacity:.6"' : ''}>
+    <td><input class="form-control form-control-sm" data-f="型號" value="${escapeHtml(r.型號)}"></td>
+    <td><textarea class="form-control form-control-sm" data-f="品名" rows="${Math.max(1, String(r.品名).split('\n').length)}">${escapeHtml(r.品名)}</textarea></td>
+    <td><input class="form-control form-control-sm" data-f="採購編號" value="${escapeHtml(r.採購編號)}"></td>
+    <td style="text-align:center;white-space:nowrap"><input type="color" class="form-control form-control-color d-inline-block" data-f="顏色" style="width:38px;height:30px;padding:2px;vertical-align:middle${r.顏色 ? '' : ';opacity:.45'}" value="${r.顏色 || inkColor_(r) || '#94a3b8'}" oninput="this.dataset.set='1';this.style.opacity=1" data-set="${r.顏色 ? '1' : ''}" title="${r.顏色 ? '自己選的顏色' : '照品名自動判斷，點一下可以自己選'}">
+      <button class="btn btn-sm btn-link p-0 ms-1" style="font-size:.72rem" onclick="inkSetAuto(${i})" title="改回照品名自動判斷">自動</button></td>
+    <td style="text-align:center"><input class="form-check-input" type="checkbox" data-f="停用"${r.停用 ? ' checked' : ''}></td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-sm btn-outline-secondary" style="padding:1px 7px" onclick="inkSetMove(${i},-1)"${i ? '' : ' disabled'}>↑</button>
+      <button class="btn btn-sm btn-outline-secondary" style="padding:1px 7px" onclick="inkSetMove(${i},1)"${i < inkSetRows.length - 1 ? '' : ' disabled'}>↓</button>
+      <button class="btn btn-sm btn-outline-danger" style="padding:1px 7px" onclick="inkSetDel(${i})"${used(r.ID) ? ' disabled title="已經有登記紀錄，不能刪除，可以改成停用"' : ''}><i class="bi bi-trash"></i></button>
+    </td></tr>`).join('');
+}
+function inkSetAuto(i){ inkSetRead(); inkSetRows[i].顏色 = ''; renderInkSet(); }
+function inkSetAdd(){ inkSetRead(); inkSetRows.push({ ID: '', 型號: '', 品名: '', 採購編號: '', 顏色: '', 停用: false }); renderInkSet(); }
+function inkSetMove(i, d){ inkSetRead(); const j = i + d; [inkSetRows[i], inkSetRows[j]] = [inkSetRows[j], inkSetRows[i]]; renderInkSet(); }
+function inkSetDel(i){ inkSetRead(); inkSetRows.splice(i, 1); renderInkSet(); }
+
+async function saveInkSet(){
+  inkSetRead();
+  const name = document.getElementById('inkSName').value.trim();
+  if(!name){ toast('請填寫印表機名稱', '', 'danger'); return; }
+  const items = inkSetRows.filter(r => r.型號.trim() || r.品名.trim());
+  if(!items.length){ toast('至少要有一個耗材項目', '', 'danger'); return; }
+  showLoad('儲存中...');
+  try{
+    const res = await nlPost({ action: 'saveInkPrinter', data: { ID: inkSetId, 名稱: name, 標題: document.getElementById('inkSTitle').value.trim(), items } });
+    if(!res.success){ toast('儲存失敗', res.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('inkSetModal'))?.hide();
+    toast('完成', res.message, 'success');
+    if(res.id) inkSel = res.id;
+    hideLoad(); await loadInk();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+async function deleteInkPrn(){
+  if(!inkSetId) return;
+  if(inkRecs.some(r => r.印表機ID === inkSetId)){ toast('不能刪除', '這台印表機還有登記紀錄', 'danger'); return; }
+  if(!confirm('確定要刪除這台印表機和它的耗材項目嗎？')) return;
+  showLoad('刪除中...');
+  try{
+    const res = await nlPost({ action: 'deleteInkPrinter', id: inkSetId });
+    if(!res.success){ toast('刪除失敗', res.message, 'danger'); return; }
+    bootstrap.Modal.getInstance(document.getElementById('inkSetModal'))?.hide();
+    toast('完成', res.message, 'success');
+    hideLoad(); await loadInk();
+  }catch(err){ toast('連線失敗', err.message, 'danger'); }
+  finally{ hideLoad(); }
+}
+
+// ── 匯出 Excel：跟原本的記錄表一樣，一台印表機一頁（標題、型號、品名、採購編號、庫存、每次登記），最後一頁統計 ──
+function exportInk(){
+  if(!inkPrn.length){ toast('沒有資料可以匯出', '', 'danger'); return; }
+  const wb = XLSX.utils.book_new(), A = XLSX.utils.encode_cell, C = c => XLSX.utils.encode_col(c);
+  const sheetName = n => String(n).replace(/[\\\/\?\*\[\]:]/g, '').slice(0, 31) || '印表機';
+  const names = {}, uniq = n => { let s = sheetName(n), k = 2; while(names[s]) s = sheetName(n).slice(0, 28) + '(' + k++ + ')'; names[s] = 1; return s; };
+  const toDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)); };
+  const stat = [], statMerges = [];
+  inkPrn.forEach(prn => {
+    const cols = inkCols(prn.ID), recs = inkPrnRecs(prn.ID), n = cols.length;
+    const first = 7, last = Math.max(first + recs.length - 1 + 100, 206);   // 預留空白列，之後在 Excel 手動加也會算進庫存
+    const sh = {};
+    const put = (r, c, v) => { if(v === '' || v === null || v === undefined) return; sh[A({r, c})] = typeof v === 'number' ? { t: 'n', v } : { t: 's', v: String(v) }; };
+    put(0, 0, prn.標題 || prn.名稱);
+    put(1, 0, '型號'); put(2, 0, '品名'); put(3, 0, '採購編號'); put(5, 0, '庫存');
+    cols.forEach((x, i) => {
+      put(1, i + 1, x.型號); put(2, i + 1, x.品名); put(3, i + 1, x.採購編號);
+      sh[A({r: 5, c: i + 1})] = { t: 'n', v: inkStock(x.ID), f: `SUM(${C(i + 1)}${first}:${C(i + 1)}${last})` };
+    });
+    put(1, n + 1, '備註');
+    recs.forEach((r, j) => {
+      const row = first - 1 + j;
+      if(r.日期) sh[A({r: row, c: 0})] = { t: 'd', v: toDate(r.日期), z: 'yyyy/m/d' };
+      cols.forEach((x, i) => { const v = Number(r.明細[x.ID]) || 0; if(v) put(row, i + 1, v); });
+      put(row, n + 1, r.備註);
+    });
+    sh['!ref'] = XLSX.utils.encode_range({ s: {r: 0, c: 0}, e: {r: Math.max(5, first - 2 + recs.length), c: n + 1} });
+    sh['!merges'] = [{ s: {r: 0, c: 0}, e: {r: 0, c: n} }];
+    sh['!cols'] = [{ wch: 12 }].concat(cols.map(() => ({ wch: 16 }))).concat([{ wch: 24 }]);
+    const sname = uniq(prn.名稱);
+    XLSX.utils.book_append_sheet(wb, sh, sname);
+    // 統計頁：這台印表機一塊
+    const years = [...new Set(recs.map(r => r.日期.slice(0, 4)).filter(Boolean))].sort();
+    const base = stat.length;
+    stat.push([prn.標題 || prn.名稱]);
+    statMerges.push({ s: {r: base, c: 0}, e: {r: base, c: n} });
+    stat.push(['型號'].concat(cols.map(x => x.型號)));
+    stat.push(['品名'].concat(cols.map(x => x.品名)));
+    stat.push(['採購編號'].concat(cols.map(x => x.採購編號)));
+    stat.push(['更換次數'].concat(cols.map((x, i) => ({ f: `-SUMIF('${sname}'!${C(i + 1)}${first}:${C(i + 1)}${last},"<0")`,
+      v: recs.reduce((s, r) => s + Math.max(0, -(Number(r.明細[x.ID]) || 0)), 0) }))));
+    years.forEach(y => stat.push([y + ' 年更換'].concat(cols.map(x => recs.filter(r => r.日期.slice(0, 4) === y).reduce((s, r) => s + Math.max(0, -(Number(r.明細[x.ID]) || 0)), 0)))));
+    stat.push(['目前庫存'].concat(cols.map(x => inkStock(x.ID))));
+    stat.push([]);
+  });
+  const st = {}; let maxC = 0;
+  stat.forEach((row, r) => row.forEach((v, c) => {
+    maxC = Math.max(maxC, c);
+    if(v === '' || v === null || v === undefined) return;
+    st[A({r, c})] = typeof v === 'object' ? { t: 'n', v: v.v, f: v.f } : typeof v === 'number' ? { t: 'n', v } : { t: 's', v: String(v) };
+  }));
+  st['!ref'] = XLSX.utils.encode_range({ s: {r: 0, c: 0}, e: {r: Math.max(0, stat.length - 1), c: maxC} });
+  st['!merges'] = statMerges;
+  st['!cols'] = [{ wch: 12 }].concat(Array.from({length: maxC}, () => ({ wch: 16 })));
+  XLSX.utils.book_append_sheet(wb, st, names['統計'] ? '統計(2)' : '統計');
+  XLSX.writeFile(wb, '印表機墨水耗材記錄表_' + twToday() + '.xlsx');
 }
 </script>
 </body>
