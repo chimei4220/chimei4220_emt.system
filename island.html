@@ -36,34 +36,17 @@ select,input[type=text]{height:44px;width:100%;font-size:16px;border:2px solid v
 /* 載入中：四位小農夫雀躍地跑過來 */
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#cfeff0,#bfe8de);z-index:5;transition:opacity .5s}
 body.drawn #load{opacity:0;pointer-events:none}
-#load .run{display:flex;gap:18px;align-items:flex-end;height:96px}
-.fm{position:relative;width:40px;height:78px;animation:hop .42s ease-in-out infinite alternate}
-.fm:nth-child(2){animation-delay:-.1s}.fm:nth-child(3){animation-delay:-.2s}.fm:nth-child(4){animation-delay:-.3s}
-.fm .hat{position:absolute;left:-2px;top:3px;width:46px;height:8px;border-radius:50%;background:#f0d27a;z-index:4;transform:rotate(-6deg)}
-.fm .hat::before{content:'';position:absolute;left:10px;top:-11px;width:22px;height:14px;border-radius:9px 9px 3px 3px;background:#f0d27a;box-shadow:inset 0 -4px 0 var(--c)}
-.fm .head{position:absolute;left:7px;top:7px;width:28px;height:27px;border-radius:50%;background:#ffdcc4;z-index:2}
-.fm .head::before{content:'';position:absolute;right:6px;top:12px;width:4px;height:6px;border-radius:50%;background:#33282a}
-.fm .head::after{content:'';position:absolute;right:-3px;top:15px;width:7px;height:6px;border-radius:50%;background:#ffcdb0}
-.fm .hair{position:absolute;left:4px;top:8px;width:20px;height:24px;border-radius:55% 30% 35% 60%;background:var(--h);z-index:3}
-.fm .body{position:absolute;left:11px;top:32px;width:20px;height:25px;border-radius:9px 10px 6px 6px;background:var(--c);z-index:2}
-.fm .leg{position:absolute;left:17px;top:53px;width:7px;height:17px;border-radius:4px;background:#3d3430;transform-origin:top;animation:leg .21s linear infinite alternate}
-.fm .leg.l{filter:brightness(.7);z-index:1}.fm .leg.r{z-index:2;animation-delay:-.21s}
-.fm .arm{position:absolute;left:18px;top:35px;width:6px;height:16px;border-radius:4px;background:var(--c);transform-origin:top;animation:leg .21s linear infinite alternate}
-.fm .arm.l{z-index:1;filter:brightness(.8)}.fm .arm.r{z-index:3;animation-delay:-.21s;filter:brightness(1.1)}
-.fm .dust{position:absolute;left:-10px;bottom:-2px;width:12px;height:8px;border-radius:50%;background:#fff;opacity:0;animation:dust .84s ease-out infinite}
-#load .ground{width:250px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#9fd67f 0 18px,#8cc873 18px 36px);animation:roll .5s linear infinite}
+
+#load .ground{width:360px;margin-top:-14px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#9fd67f 0 18px,#8cc873 18px 36px);animation:roll .5s linear infinite}
 #load p{margin:0;font-weight:700;color:var(--ink)}
 #load p span{display:inline-block;animation:bob .42s ease-in-out infinite alternate}#load p span:nth-child(2){animation-delay:-.14s}#load p span:nth-child(3){animation-delay:-.28s}
-@keyframes hop{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(-16px) rotate(10deg)}}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-@keyframes leg{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
-@keyframes dust{0%{opacity:.8;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-22px) scale(1.4)}}
 @keyframes roll{to{background-position:-36px 0}}
-@media (prefers-reduced-motion:reduce){.fm,.fm .leg,.fm .arm,.fm .dust,#load .ground,#load p span{animation:none}}
+@media (prefers-reduced-motion:reduce){#load .ground,#load p span{animation:none}}
 </style>
 <div id="app">
 <section id="stage" aria-label="多媒體製作島">
-  <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張結案的申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait" hidden></p><div id="load" aria-live="polite"><div class="run"><div class="fm" style="--c:#cf4a36;--h:#2d2a30"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div><div class="fm" style="--c:#3f9c82;--h:#5b3b2c"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div><div class="fm" style="--c:#4a7fd0;--h:#a06c42"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div><div class="fm" style="--c:#e3a02c;--h:#2d2a30"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div></div><div class="ground"></div><p>小農夫正在趕來<span>.</span><span>.</span><span>.</span></p></div>
+  <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張結案的申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait" hidden></p><div id="load" aria-live="polite"><div class="run"></div><div class="ground"></div><p>小農夫正在趕來<span>.</span><span>.</span><span>.</span></p></div>
   <div id="top"><div><h1>多媒體製作島</h1><p>拖曳轉動、滾輪拉近，點房子看統計</p></div></div>
   <div id="tools"><button id="night" aria-pressed="false">夜晚</button><button id="spin" aria-pressed="false">自轉</button><button id="home">全景</button><button id="zin" aria-label="拉近">＋</button><button id="zout" aria-label="拉遠">－</button><button id="full">全螢幕</button></div>
   <div id="toast" role="status" hidden></div>
@@ -133,6 +116,42 @@ function say(t,retry){$('load').remove();$('wait').hidden=false;$('wait').textCo
   if(!D.shiCat)return say('後端是舊版的製作島，請把 code.gs 換成新版並重新部署 Apps Script。',true);
   try{start(D);document.body.classList.add('ready')}catch(e){console.error(e);say('島沒有蓋成功：'+e.message,true)}
 })();
+const BAND=['#cf4a36','#3f9c82','#4a7fd0','#e3a02c','#9668c4','#e57aa5'],DARK=['#a8382a','#26705b','#315fa6','#8a5a08','#7447a0','#b03f70'],TONE=['#2d2a30','#5b3b2c','#a06c42'];
+// 小農夫公仔（島上和載入畫面共用）
+function dollKit(){const T3=window.THREE,PI=Math.PI,lin=c=>new T3.Color(c).convertSRGBToLinear(),SPH=(a=14,b=10)=>new T3.SphereGeometry(1,a,b),M=new T3.Matrix4(),Q=new T3.Quaternion(),E=new T3.Euler();
+  const clay=new T3.MeshStandardMaterial({vertexColors:true,roughness:.82}),sh=(h,k)=>{const n=parseInt(h.slice(1),16),m=v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0');return'#'+m(n>>16)+m(n>>8&255)+m(n&255)};
+  const bake=parts=>{const P=[],N=[],C=[];for(const[g0,c,p=[0,0,0],s=1,r=[0,0,0]]of parts){const g=g0.index?g0.toNonIndexed():g0.clone(),k=lin(c);g.applyMatrix4(M.compose(new T3.Vector3(...p),Q.setFromEuler(E.set(...r)),typeof s==='number'?new T3.Vector3(s,s,s):new T3.Vector3(...s)));const a=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<a.length;i++){P.push(a[i]);N.push(n[i])}for(let i=0;i<a.length;i+=3)C.push(k.r,k.g,k.b)}
+    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));return g};
+  const mesh=g=>{const o=new T3.Mesh(g,clay);o.castShadow=o.receiveShadow=true;return o};
+  const loft=(pr,n=2,seg=32)=>{const v=[],f=[];pr.forEach(([r,y])=>{for(let j=0;j<seg;j++){const a=j/seg*2*PI,c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.abs(c)**n+Math.abs(s)**n,-1/n);v.push(r*c*k,y,r*s*k)}});for(let i=0;i<pr.length-1;i++)for(let j=0;j<seg;j++){const a=i*seg+j,b=i*seg+(j+1)%seg,c=a+seg,d=b+seg;f.push(a,c,b,b,c,d)}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();return g};
+  const rod=(r,h,q=r)=>new T3.CylinderGeometry(q,r,h,14),box=(x,y,z)=>new T3.BoxGeometry(x,y,z),ring=(r,t,arc=2*PI)=>new T3.TorusGeometry(r,t,10,30,arc);
+  const doll=p=>{const g=new T3.Group(),hc=TONE[p.tone],c=BAND[p.col],skin='#ffdcc4',B=[
+      [loft([[.001,0],[.25,0],[.27,.05],[.22,.22],[.15,.4],[.001,.42]]),c,[0,.05,0]],[loft([[.001,0],[.2,0],[.22,.05],[.2,.18],[.12,.3],[.001,.31]]),sh(c,1.12),[0,.18,0]],
+      [box(.05,.26,.02),'#fffaf0',[-.06,.38,.2],1,[0,0,-.5]],[box(.05,.26,.02),'#fffaf0',[.06,.38,.2],1,[0,0,.5]],[rod(.205,.07),sh(c,.7),[0,.3,0]],[box(.06,.18,.02),sh(c,.7),[.08,.2,.2]],
+      [SPH(24,18),skin,[0,.78,0],[.3,.28,.28]],[new T3.SphereGeometry(1,24,14,0,2*PI,0,PI*.5),hc,[0,.8,-.02],[.318,.3,.3]],[SPH(20,14),hc,[0,.78,-.075],[.312,.28,.25]],[SPH(),hc,[-.13,.93,.2],[.15,.07,.08],[0,0,.35]],[SPH(),hc,[.13,.93,.2],[.15,.07,.08],[0,0,-.35]],
+      [SPH(),'#33282a',[-.105,.765,.262],[.034,.046,.02]],[SPH(),'#33282a',[.105,.765,.262],[.034,.046,.02]],[SPH(8,6),'#ffffff',[-.094,.783,.28],.012],[SPH(8,6),'#ffffff',[.116,.783,.28],.012],[SPH(),'#ffa9a0',[-.185,.69,.218],[.045,.028,.02]],[SPH(),'#ffa9a0',[.185,.69,.218],[.045,.028,.02]],[ring(.032,.009,PI),'#b0584b',[0,.705,.272],1,[0,0,PI]]];
+    B.push([rod(.4,.03),'#f0d27a',[0,.99,-.01]],[rod(.2,.17,.23),'#f0d27a',[0,1.08,-.01]],[rod(.232,.05),c,[0,1.02,-.01]]); // 草帽
+    if(p.hair===1)B.push([loft([[.001,0],[.2,0],[.27,.08],[.29,.4],[.001,.5]]),hc,[0,.42,-.1],[1,1,.72]]);
+    if(p.hair===2)B.push([SPH(),hc,[-.24,.72,-.06],[.08,.14,.08]],[SPH(),hc,[.24,.72,-.06],[.08,.14,.08]],[SPH(8,6),c,[-.24,.84,-.06],.04],[SPH(8,6),c,[.24,.84,-.06],.04]);
+    if(p.hair===3)B.push([SPH(),hc,[0,.66,-.37],[.1,.24,.11],[.35,0,0]],[SPH(),c,[0,.88,-.31],.055]);
+    g.add(mesh(bake(B)));
+    const leg=bake([[rod(.06,.12),sh(c,.8),[0,-.05,0]],[SPH(),'#3d3430',[0,-.12,.03],[.075,.05,.11]]]);const L=[-.08,.08].map(x=>{const o=mesh(leg);o.position.set(x,.14,0);g.add(o);return o});
+    const arm=bake([[rod(.07,.22,.05),sh(c,1.12),[0,-.1,0]],[SPH(),skin,[0,-.23,0],.055]]),A=[-1,1].map(k=>{const o=mesh(arm);o.position.set(k*.2,.5,0);o.rotation.z=k*.45;g.add(o);return o});
+    const can=mesh(bake([[loft([[.001,0],[.09,0],[.13,.1],[.14,.13],[.12,.13],[.1,.04],[.001,.04]],2,14),'#d8b46a',[0,0,0]],[ring(.11,.012,PI),'#a8764d',[0,.13,0]],[SPH(8,6),'#a9d98a',[.03,.11,0],.05],[SPH(8,6),'#f08a2c',[-.04,.12,.02],.04]]));can.position.set(0,-.3,.04);A[1].add(can);
+    g.userData={p,L,A,can};return g};
+  return{doll}}
+// 載入畫面：四位小農夫側面往右跑（用島上同一個 3D 公仔）
+(function(){const T3=window.THREE,box=document.getElementById('load'),PI=Math.PI;if(!T3||!box)return;try{
+  const W=420,H=170,cv=document.createElement('canvas');cv.style.width=W+'px';cv.style.height=H+'px';box.querySelector('.run').replaceWith(cv);
+  const R=new T3.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);R.outputEncoding=T3.sRGBEncoding;
+  const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(26,W/H,.1,50);cam.position.set(0,.72,4.5);cam.lookAt(0,.6,0);
+  sc.add(new T3.HemisphereLight('#fdf6ff','#cfe3b4',.75));const l=new T3.DirectionalLight('#ffeccb',.75);l.position.set(2,4,5);sc.add(l);
+  const K=dollKit(),D=[0,1,2,3].map(i=>{const g=K.doll({hair:i,tone:i%3,col:i});g.rotation.order='YXZ';g.rotation.y=PI/2;g.position.x=-1.8+i*1.2;g.userData.can.visible=false;sc.add(g);return g});
+  let t0=performance.now(),stop=false;
+  const tick=now=>{if(stop)return;const t=(now-t0)/1000;D.forEach((g,i)=>{const q=t*11+i*1.3;g.position.y=Math.abs(Math.sin(q))*.2;g.rotation.x=.18;const{L,A}=g.userData;L[0].rotation.x=Math.sin(q)*.8;L[1].rotation.x=-Math.sin(q)*.8;A[0].rotation.x=-Math.sin(q)*.9;A[1].rotation.x=Math.sin(q)*.9});R.render(sc,cam);
+    if(document.body.classList.contains('drawn')){stop=true;setTimeout(()=>{R.dispose();R.forceContextLoss&&R.forceContextLoss()},700);return}requestAnimationFrame(tick)};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){R.render(sc,cam)}else requestAnimationFrame(tick);
+}catch(e){console.error(e)}})();
 function start(DATA){
 
 const TODAY=DATA.lastDay,YEAR=DATA.year,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,T3=window.THREE,PI=Math.PI;
@@ -143,7 +162,6 @@ const NV=CATS.length,STOVE=8,ACAD=9,shopOf=c=>{const i=CATS.findIndex(q=>q[2].in
 const JOBS=[['行政','#f0c22e'],['醫技','#36b3b0'],['醫療','#5b8fe0'],['護理','#f2719b'],['未分','#ffffff']];
 const HERBS=[['人參','教材'],['艾草','衛教'],['金銀花','其他']];
 const JOB_OF=s=>({護理師:3,西醫師:2,中醫師:2,牙醫師:2,其他:0})[s]??1;
-const BAND=['#cf4a36','#3f9c82','#4a7fd0','#e3a02c','#9668c4','#e57aa5'],DARK=['#a8382a','#26705b','#315fa6','#8a5a08','#7447a0','#b03f70'],TONE=['#2d2a30','#5b3b2c','#a06c42'];
 let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // ── 房子：每個類別裡，一種「師」一間 ──
@@ -371,20 +389,7 @@ function make3D(){
   const V=new T3.Vector3(),S3=new T3.Vector3();
   const plant=o=>{o.userData.L.forEach((f,i)=>{const s=Math.max(.0001,f.s*f.w*1.45);o.setMatrixAt(i,M.compose(V.set(f.x,f.z,f.y),Q.setFromEuler(E.set(0,f.a,0)),S3.set(s,s,s)))});o.instanceMatrix.needsUpdate=true};beds.forEach(plant);dig();
   // 小農夫公仔：戴草帽、提菜籃
-  const doll=p=>{const g=new T3.Group(),hc=TONE[p.tone],c=BAND[p.col],skin='#ffdcc4',B=[
-      [loft([[.001,0],[.25,0],[.27,.05],[.22,.22],[.15,.4],[.001,.42]]),c,[0,.05,0]],[loft([[.001,0],[.2,0],[.22,.05],[.2,.18],[.12,.3],[.001,.31]]),shadeHex(c,1.12),[0,.18,0]],
-      [box(.05,.26,.02),'#fffaf0',[-.06,.38,.2],1,[0,0,-.5]],[box(.05,.26,.02),'#fffaf0',[.06,.38,.2],1,[0,0,.5]],[rod(.205,.07),shadeHex(c,.7),[0,.3,0]],[box(.06,.18,.02),shadeHex(c,.7),[.08,.2,.2]],
-      [SPH(24,18),skin,[0,.78,0],[.3,.28,.28]],[new T3.SphereGeometry(1,24,14,0,2*PI,0,PI*.5),hc,[0,.8,-.02],[.318,.3,.3]],[SPH(20,14),hc,[0,.78,-.075],[.312,.28,.25]],[SPH(),hc,[-.13,.93,.2],[.15,.07,.08],[0,0,.35]],[SPH(),hc,[.13,.93,.2],[.15,.07,.08],[0,0,-.35]],
-      [SPH(),'#33282a',[-.105,.765,.262],[.034,.046,.02]],[SPH(),'#33282a',[.105,.765,.262],[.034,.046,.02]],[SPH(8,6),'#ffffff',[-.094,.783,.28],.012],[SPH(8,6),'#ffffff',[.116,.783,.28],.012],[SPH(),'#ffa9a0',[-.185,.69,.218],[.045,.028,.02]],[SPH(),'#ffa9a0',[.185,.69,.218],[.045,.028,.02]],[ring(.032,.009,PI),'#b0584b',[0,.705,.272],1,[0,0,PI]]];
-    B.push([rod(.4,.03),'#f0d27a',[0,.99,-.01]],[rod(.2,.17,.23),'#f0d27a',[0,1.08,-.01]],[rod(.232,.05),c,[0,1.02,-.01]]); // 草帽
-    if(p.hair===1)B.push([loft([[.001,0],[.2,0],[.27,.08],[.29,.4],[.001,.5]]),hc,[0,.42,-.1],[1,1,.72]]);
-    if(p.hair===2)B.push([SPH(),hc,[-.24,.72,-.06],[.08,.14,.08]],[SPH(),hc,[.24,.72,-.06],[.08,.14,.08]],[SPH(8,6),c,[-.24,.84,-.06],.04],[SPH(8,6),c,[.24,.84,-.06],.04]);
-    if(p.hair===3)B.push([SPH(),hc,[0,.66,-.37],[.1,.24,.11],[.35,0,0]],[SPH(),c,[0,.88,-.31],.055]);
-    g.add(mesh(bake(B)));
-    const leg=bake([[rod(.06,.12),shadeHex(c,.8),[0,-.05,0]],[SPH(),'#3d3430',[0,-.12,.03],[.075,.05,.11]]]);const L=[-.08,.08].map(x=>{const o=mesh(leg);o.position.set(x,.14,0);g.add(o);return o});
-    const arm=bake([[rod(.07,.22,.05),shadeHex(c,1.12),[0,-.1,0]],[SPH(),skin,[0,-.23,0],.055]]),A=[-1,1].map(k=>{const o=mesh(arm);o.position.set(k*.2,.5,0);o.rotation.z=k*.45;g.add(o);return o});
-    const can=mesh(bake([[loft([[.001,0],[.09,0],[.13,.1],[.14,.13],[.12,.13],[.1,.04],[.001,.04]],2,14),'#d8b46a',[0,0,0]],[ring(.11,.012,PI),'#a8764d',[0,.13,0]],[SPH(8,6),'#a9d98a',[.03,.11,0],.05],[SPH(8,6),'#f08a2c',[-.04,.12,.02],.04]]));can.position.set(0,-.3,.04);A[1].add(can);
-    g.userData={p,L,A,can};return g};
+  const KIT=dollKit(),doll=p=>KIT.doll(p);
   let dolls=[];const rebuild=i=>{if(dolls[i])scene.remove(dolls[i]);dolls[i]=doll(crew[i]);dolls[i].scale.setScalar(1.12);scene.add(dolls[i])};crew.forEach((p,i)=>rebuild(i));
   // 光
   const hemi=new T3.HemisphereLight('#fdf6ff','#cfe3b4',.63),sun=new T3.DirectionalLight('#ffeccb',.7);sun.position.set(CX-12*F,20*F,CY+9*F);sun.target.position.set(CX,0,CY);scene.add(sun.target);sun.castShadow=true;const q=innerWidth<700?1024:F>1.4?4096:2048;sun.shadow.mapSize.set(q,q);Object.assign(sun.shadow.camera,{left:-15*F,right:15*F,top:15*F,bottom:-15*F,near:2,far:50*F});sun.shadow.normalBias=.04*F;sun.shadow.radius=3;scene.add(hemi,sun);
