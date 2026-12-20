@@ -285,9 +285,12 @@ function make3D(){
   inst(bake([[rod(.11,.75,.07),'#9a6b4f',[0,.37,0]],[rod(.05,.45,.03),'#9a6b4f',[.14,.8,0],1,[0,0,-.6]],[SPH(),'#5aa865',[0,1.12,0],[.6,.5,.6]],[SPH(),'#6dbb79',[-.3,1.32,.1],.36],[SPH(),'#7cc47f',[.25,1.42,-.08],.32],[SPH(8,6),'#e2463a',[.42,1.05,.25],.07],[SPH(8,6),'#e2463a',[-.35,1.15,.38],.07],[SPH(8,6),'#e2463a',[.1,.92,.5],.07],[SPH(8,6),'#e2463a',[-.5,1.0,-.2],.07],[SPH(8,6),'#e2463a',[.3,1.4,-.35],.07]]),trees.filter(t=>t.bam),tm); // 蘋果樹
   // 蓮池、沙灘、棧橋、燈塔、離島
   const water=new T3.MeshStandardMaterial({color:lin('#79cfe6'),roughness:.15});
+  const ducks=[];
   {const o=new T3.Mesh(new T3.CircleGeometry(LAKE.r+.25,40),water);o.rotation.x=-PI/2;o.position.set(LAKE.x,-.3,LAKE.y);o.receiveShadow=true;scene.add(o);const B=[];for(let i=0;i<11;i++){const a=i*2.4,q=.7+(i%4)*.55;B.push([rod(.24+.06*(i%3),.04),i%2?'#7dbb6c':'#93cc7e',[LAKE.x+Math.cos(a)*q,-.27,LAKE.y+Math.sin(a)*q]]);if(i%2===0)B.push([loft([[.001,0],[.08,.02],[.14,.1],[.12,.18],[.001,.12]],2,8),'#ffb6c8',[LAKE.x+Math.cos(a)*q,-.24,LAKE.y+Math.sin(a)*q]],[SPH(8,6),'#ffe184',[LAKE.x+Math.cos(a)*q,-.12,LAKE.y+Math.sin(a)*q],.04])}
    for(let i=0;i<14;i++){const a=i*.45+.2,q=LAKE.r+.15+(i%3)*.12,x=LAKE.x+Math.cos(a)*q,y=LAKE.y+Math.sin(a)*q;B.push([SPH(7,5),i%2?'#b9b0a6':'#cfc6ba',[x,high(x,y)+.03,y],[.22+.06*(i%3),.15,.18],[0,i,0]])}
-   for(const[dx,dy,k]of[[.4,1.2,1],[1.2,.7,.75],[1.55,1.2,.6]]){const x=LAKE.x-dx,y=LAKE.y+dy*.6,w=k<1?'#ffe184':'#fffdf6';B.push([SPH(),w,[x,-.17,y],[.26*k,.17*k,.18*k]],[SPH(),w,[x+.2*k,.04*k-.08,y],.12*k],[SPH(),'#f39a3d',[x+.33*k,.02*k-.08,y],[.07*k,.03*k,.05*k]])}scene.add(mesh(bake(B)))}
+   [1,.75,.6].forEach((k,i)=>{const w=k<1?'#ffe184':'#fffdf6',o=mesh(bake([[SPH(),w,[0,0,0],[.26*k,.17*k,.18*k]],[SPH(),w,[.2*k,.04*k+.09,0],.12*k],[SPH(),'#f39a3d',[.33*k,.02*k+.09,0],[.07*k,.03*k,.05*k]],[SPH(6,4),'#2d2a30',[.24*k,.08*k+.09,.08*k],.018],[SPH(6,4),'#2d2a30',[.24*k,.08*k+.09,-.08*k],.018],[SPH(8,6),w,[-.22*k,.06*k,0],[.08*k,.06*k,.06*k]]]));scene.add(o);ducks.push({o,lag:i*.32})});scene.add(mesh(bake(B)))}
+  // 小鴨：鴨媽媽帶兩隻小鴨在池塘裡繞圈游
+  const swim=t=>ducks.forEach(({o,lag},i)=>{const a=t*.18-lag,r=1.55+.25*Math.sin(t*.13)+.08*Math.sin(t*.9+i),x=LAKE.x+Math.cos(a)*r,y=LAKE.y+Math.sin(a)*r;o.position.set(x,-.2+Math.sin(t*2.2+i)*.015,y);o.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a))+Math.sin(t*1.7+i)*.12;o.rotation.z=Math.sin(t*2.2+i)*.04});swim(0);
   const shoreAt=(a,k)=>{const d=edge(a)-k,x=Math.cos(a)*d,y=Math.sin(a)*d;return[x,high(x,y),y]},SHORE=[];
   // 海邊：松樹取代椰子樹
   const pine=(x,z,y,k,q)=>{const B=[],l=.25*Math.sin(q*9),H=1.3*k;for(let i=0;i<4;i++)B.push([rod(.09-.01*i,H/4+.04),i%2?'#9a6a48':'#a87a56',[x+l*(i/3)**2,z+H*(i+.5)/4,y]]);for(let i=0;i<3;i++){const a=i*2.1+q*5,e=.45*k-.1*i;B.push([SPH(10,6),i%2?'#3f8f6a':'#4fa37a',[x+l+Math.cos(a)*.25*k,z+H*.55+i*.32*k,y+Math.sin(a)*.25*k],[e,.14*k,e*.8],[0,-a,0]])}B.push([SPH(10,6),'#5bb185',[x+l,z+H+.1,y],[.3*k,.16*k,.26*k]]);return B};
@@ -385,7 +388,7 @@ function make3D(){
     else c.peck+=dt;
     const hop=d>.05?Math.abs(Math.sin(t*14+i))*.04:0;c.g.position.set(c.x,high(c.x,c.y)+hop,c.y);c.g.rotation.y=c.dir;c.g.rotation.x=d>.05?0:Math.max(0,Math.sin(c.peck*7))*.45});
   henStep(0,0);
-  const frame=(t,dt)=>{if(!reduce)henStep(dt,t);
+  const frame=(t,dt)=>{if(!reduce){henStep(dt,t);swim(t)}
     nk+=((night?1:0)-nk)*(reduce?1:Math.min(1,dt*3));scene.background.copy(SK[0]).lerp(SK[1],nk);scene.fog.color.copy(scene.background);seaM.color.copy(WH).lerp(SE[1],nk);hemi.color.copy(HC[0]).lerp(HC[1],nk);hemi.intensity=.63-.27*nk;sun.color.copy(SC[0]).lerp(SC[1],nk);sun.intensity=.7-.43*nk;winM.emissiveIntensity=nk*1.1;lantM.emissiveIntensity=.15+nk*1.1;lampM.emissiveIntensity=nk*1.2;glowM.opacity=nk*.5;stars.material.opacity=nk*.9;
     const m=reduce?0:t;foam.forEach((o,i)=>{const s=1+Math.sin(m*.9+i*1.5)*.012;o.scale.set(s,s,1)});spinners.forEach((o,i)=>{o.rotation.y=-ang(i)-PI/2+Math.sin(m*.6+i)*.55;o.position.y=statues[i].z+1.18+Math.sin(m*1.4+i)*.05});
     clouds.forEach((o,i)=>{o.position.x+=Math.sin(m*.15+i*2)*dt*.25;o.position.y+=Math.cos(m*.5+i)*dt*.06});
