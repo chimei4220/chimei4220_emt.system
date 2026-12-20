@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>製作島</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2d2a26;--red:#a8322a;--paper:rgba(250,244,230,.94);--line:#8b7b62}
+  html,body{margin:0;height:100%;overflow:hidden;background:#e9e1cc;font-family:"Noto Serif TC","PMingLiU","WenQuanYi Zen Hei",serif;color:var(--ink)}
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+  .paper{background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  .title{position:absolute;left:20px;top:16px;padding:8px 18px 8px 14px;border:2px solid var(--red)}
+  .title h1{margin:0;font-size:26px;letter-spacing:6px;color:var(--red);font-weight:700}
+  .title p{margin:2px 0 0;font-size:13px;color:#5b5348;letter-spacing:1px}
+  .bar{position:absolute;right:20px;top:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+  button,select{font:inherit;font-size:14px;min-height:40px;padding:0 14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+  button:hover{background:#fff8e8}
+  button.on{background:var(--red);color:#fff;border-color:var(--red)}
+  button:focus-visible,select:focus-visible{outline:3px solid #d6a441;outline-offset:2px}
+  .legend{position:absolute;left:20px;bottom:18px;padding:10px 14px;font-size:13px;line-height:1.9;max-width:420px}
+  .legend b{color:var(--red);margin-right:4px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;vertical-align:-1px}
+  .scroll{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(540px,calc(100vw - 480px));min-width:300px;padding:8px 16px;border-left:8px solid #6b4a2b;border-right:8px solid #6b4a2b;font-size:14px;display:flex;align-items:center;gap:12px}
+  .scroll button{min-height:36px;padding:0 12px;white-space:nowrap}
+  .scroll input{flex:1;accent-color:var(--red)}
+  .scroll .d{white-space:nowrap;min-width:150px;text-align:right}
+  .card{position:absolute;right:20px;top:76px;width:330px;max-height:calc(100% - 170px);overflow:auto;padding:14px 18px;display:none;border-top:8px solid #6b4a2b;border-bottom:8px solid #6b4a2b}
+  .card.show{display:block}
+  .card h2{margin:0 0 2px;font-size:21px;color:var(--red);letter-spacing:2px}
+  .card .sub{font-size:13px;color:#6b5f50;margin-bottom:8px}
+  .card .x{position:absolute;right:6px;top:6px;min-height:32px;padding:0 10px;border:0;background:none;font-size:18px}
+  .card table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
+  .card td,.card th{padding:3px 4px;border-bottom:1px dashed #d4c6a8;text-align:left}
+  .card td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .card .big{font-size:30px;color:var(--red);font-weight:700}
+  .card .barc{height:8px;background:var(--red);border-radius:2px;opacity:.8}
+  .card .go{display:block;width:100%;margin-top:8px;background:var(--red);color:#fff;border-color:var(--red)}
+  .card p{font-size:13px;line-height:1.7;margin:6px 0}
+  .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#5b5348;text-align:center;line-height:1.8;padding:20px}
+  .tip{position:absolute;pointer-events:none;padding:4px 10px;font-size:13px;display:none;white-space:nowrap}
+  @media (max-width:900px){.legend{display:none}.scroll{width:calc(100vw - 40px);min-width:0}.card{left:20px;right:20px;width:auto;top:auto;bottom:80px;max-height:50%}.title h1{font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="製作島 3D 畫面，可以拖曳轉動、滾輪縮放，點建築看統計"></canvas>
+<div class="msg" id="msg">製作島載入中…</div>
+<div class="title paper"><h1>製作島</h1><p id="sub">教材組</p></div>
+<div class="bar">
+  <select id="year" aria-label="年份"></select>
+  <button id="bDay" class="on">白天</button>
+  <button id="bNight">夜晚</button>
+  <button id="bSpin">自轉</button>
+  <button id="bHome">全景</button>
+  <button id="bFull" title="全螢幕">⛶</button>
+</div>
+<div class="legend paper">
+  <div><b>藥草＝類型</b><span class="dot" style="background:#c8342b"></span>人參 教材<span class="dot" style="background:#9fb3a0"></span>艾草 衛教<span class="dot" style="background:#f2d36b"></span>金銀花 其他</div>
+  <div><b>藥圃四畦＝四職類</b>靠門口起：行政、醫技、醫療、護理</div>
+  <div style="color:#6b5f50">點建築、船、匠師、老樟樹可以看數字</div>
+</div>
+<div class="scroll paper"><button id="bPlay">▶ 展開卷軸</button><input id="day" type="range" min="1" max="365" value="365" aria-label="日期"><span class="d" id="dayText"></span></div>
+<div class="card paper" id="card" role="dialog" aria-live="polite"><button class="x" id="cardX" aria-label="關閉">✕</button><div id="cardBody"></div></div>
+<div class="tip paper" id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// ══════════════════════════════════════════════
+//  製作島：教材組的古風工坊島（純展示，不能改資料）
+//  資料：父頁面 islandBridge() 給 { api, token }，呼叫 ?action=queryIsland
+//  網址加 #demo 可以用假資料預覽
+// ══════════════════════════════════════════════
+if (typeof THREE === 'undefined') { document.getElementById('msg').textContent = '3D 元件載入失敗，請確認網路，或改用 Chrome、Edge、Safari 開啟'; throw new Error('three.js 沒有載入'); }
+const SKILL_ISLAND_URL = 'https://chimei4220.github.io/chimei4230_ccc.system/';   // 技能中心管理系統（技能島）
+const DEMO = location.hash.indexOf('demo') >= 0;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// 8 座工坊（申請單類別 → 工坊）
+const SHOPS = [
+  { name: '印書坊', cats: ['衛教單張/手冊'], x: -42, z: 10, ac: 0xc8a24a, po: [0, 12] },
+  { name: '書畫閣', cats: ['一般海報'], x: -30, z: -16, ac: 0x4c7a9a, po: [-12, 4] },
+  { name: '藏書閣', cats: ['醫學海報'], x: -8, z: -30, ac: 0x5d6e45, po: [-11, 4] },
+  { name: '論學堂', cats: ['簡報'], x: 14, z: -30, ac: 0x8a5a9a, po: [11, 4] },
+  { name: '觀鏡亭', cats: ['影像處理'], x: 46, z: -18, ac: 0x3b8c8a, po: [11, 6] },
+  { name: '留影台', cats: ['視訊媒體', '現場拍'], x: 52, z: 10, ac: 0xc2603b, po: [0, 12] },
+  { name: '機關坊', cats: ['網頁'], x: 30, z: 30, ac: 0x6a6a6a, po: [12, 0] },
+  { name: '百寶庫', cats: ['其他'], x: -18, z: 36, ac: 0x9a7b3a, po: [-13, 0] }
+];
+const HERB_NAMES = ['人參', '艾草', '金銀花'];
+const JOB_COL = { 行政: 0xd6a441, 醫技: 0x3b8c8a, 醫療: 0x4c7a9a, 護理: 0xc8342b };
+const CREW_COL = [0x4c7a9a, 0x5d8a40, 0xa8322a, 0x8a5a9a];
+const CREW_TOOL = ['毛筆', '刻刀', '算盤', '羅盤'];
+
+// ── 取資料 ──
+async function load(year) {
+  if (DEMO) return demoData(year);
+  let br = null; try { br = window.parent !== window && window.parent.islandBridge && window.parent.islandBridge(); } catch (e) {}
+  if (!br || !br.api) throw new Error('請從教材組管理系統上方的「製作島」打開');
+  const r = await fetch(br.api + '?action=queryIsland&token=' + encodeURIComponent(br.token) + (year ? '&year=' + year : ''));
+  const d = await r.json();
+  if (!d.success) throw new Error(d.message === '未知的action' ? '後端還沒加上製作島，請重新部署 Apps Script' : (d.message || '讀取失敗'));
+  return d;
+}
+function demoData(year) {
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  year = year || 2026;
+  const cats = ['一般海報', '醫學海報', '視訊媒體', '影像處理', '衛教單張/手冊', '網頁', '簡報', '現場拍', '其他'], w = [20, 12, 5, 9, 26, 4, 8, 4, 12];
+  const herbs = [], months = Array(12).fill(0), last = year === 2026 ? 354 : 365;
+  for (let i = 0; i < 480; i++) { let k = r() * 100, c = 0; while (k > w[c]) { k -= w[c]; c++; } const d = 1 + Math.floor(r() * last); herbs.push([c, r() < .45 ? 0 : r() < .7 ? 1 : 2, Math.floor(r() * 4.4) - (r() < .03 ? 5 : 0), d]); months[Math.min(11, Math.floor((d - 1) / 30.5))]++; }
+  herbs.forEach(h => { if (h[2] > 3) h[2] = 3; if (h[2] < 0) h[2] = -1; });
+  return { success: true, year, lastDay: last, years: [2026, 2025, 2024], cats, types: ['教材', '衛教', '其他'], job4: ['行政', '醫技', '醫療', '護理'], herbs, months,
+    trees: [[2024, 812], [2025, 905], [2026, 480]],
+    ships: [['護理師', '護理', 118], ['西醫師', '醫療', 54], ['牙醫師', '醫療', 7], ['中醫師', '醫療', 6], ['藥師', '醫技', 22], ['放射師', '醫技', 18], ['醫檢師', '醫技', 15], ['物理治療師', '醫技', 14], ['營養師', '醫技', 9], ['職能治療師', '醫技', 8], ['其他', '行政', 61]],
+    crew: [['沈俞汎', 132, 210.5, 6], ['王馨珮', 118, 188, 9], ['歐馨憶', 121, 176.5, 4], ['楊琇淳', 109, 160, 7]],
+    stoves: [0, 2, 3, 4, 1], stages: ['申請中', '待拍攝', '製作中', '校對中', '送審中'], pills: { A: 3, B: 8, C: 6, D: 2, E: 4 },
+    scrolls: Array.from({ length: 63 }, () => [Math.floor(r() * 4), Math.floor(r() * 4), 1 + Math.floor(r() * last)]), tmCats: ['平面設計', '簡報設計', '影片製作', '網頁編輯'] };
+}
+
+// ══════════════ 3D ══════════════
+let renderer, scene, camera, controls, sun, hemi, sea, D, world;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const R = (a, b) => a + (b - a) * rnd();
+const M = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
+function add(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = m.receiveShadow = true; (parent || world).add(m); return m; }
+const pickables = [], landPicks = [], anim = [], lanterns = [], lampLights = [];
+let herbIM = [], herbList = [], scrollIM = null, scrollList = [];
+let night = false, spinning = false, playing = false, curDay = 365;
+
+const coast = th => 66 + 7 * Math.sin(3 * th + 1) + 4 * Math.sin(5 * th + 2.3) + 2.5 * Math.sin(9 * th + .4);
+const SX = 1.22;
+const edge = (x, z) => Math.hypot(x / SX, z) / coast(Math.atan2(z, x / SX));
+const PEAKS = [[-40, -52, 7, 24], [-14, -60, 9, 34], [8, -56, 8, 28], [28, -60, 7, 26], [46, -50, 6, 18], [-58, -42, 5, 15], [-2, -48, 5, 14]];
+const POND = [30, -8, 9];
+function high(x, z) {
+  const e = edge(x, z); let h;
+  if (e < .86) h = 1.6 + .5 * Math.sin(x * .09) * Math.cos(z * .07);
+  else if (e < 1.0) h = 1.6 * (1 - (e - .86) / .14) + .2;
+  else h = .2 - (e - 1) * 30;
+  for (const p of PEAKS) { const d = Math.hypot(x - p[0], z - p[1]), r = p[2] * 2.1; if (d < r) h += 5 * Math.pow(1 - (d / r) ** 2, 1.4); }
+  const dp = Math.hypot(x - POND[0], (z - POND[1]) * 1.3); if (dp < POND[2]) h -= 2.4 * (1 - (dp / POND[2]) ** 2);
+  return Math.max(h, -8);
+}
+function initThree() {
+  const canvas = $('c');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9e1cc); scene.fog = new THREE.Fog(0xe9e1cc, 170, 380);
+  camera = new THREE.PerspectiveCamera(36, 1, 1, 900);
+  controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.maxPolarAngle = 1.38; controls.minDistance = 25; controls.maxDistance = 330;
+  home();
+  hemi = new THREE.HemisphereLight(0xfff6e2, 0x8a7d5c, .85); scene.add(hemi);
+  sun = new THREE.DirectionalLight(0xfff1d6, .95); sun.position.set(-70, 110, 60); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 320 }); sun.shadow.bias = -.0008;
+  scene.add(sun);
+  resize(); addEventListener('resize', resize);
+}
+function home() { camera.position.set(0, 125, 165); controls.target.set(0, 0, 0); controls.update(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 50 : 36; camera.updateProjectionMatrix(); }
+
+const WALL = M(0xf1e6cc), PILLAR = M(0xa8322a), STONE = M(0xb9b2a2), TILE = M(0x3f4a52), GOLD = M(0xd6a441, { emissive: 0x332200 }), WOOD = M(0x7a5634), PATHM = M(0xd8cdb5);
+const LANT = new THREE.MeshLambertMaterial({ color: 0xd8382c, emissive: 0x3a0a05 });
+
+function label(text, x, y, z, s, sub, parent) {
+  const c = document.createElement('canvas'), ctx = c.getContext('2d'), fs = 56, F = '"Noto Serif TC","PMingLiU","WenQuanYi Zen Hei",serif';
+  ctx.font = `bold ${fs}px ${F}`; const w1 = ctx.measureText(text).width; ctx.font = `${fs * .5}px ${F}`; const w2 = sub ? ctx.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 56, h = sub ? 128 : 92; c.width = w; c.height = h;
+  ctx.fillStyle = 'rgba(250,244,230,.95)'; ctx.fillRect(4, 4, w - 8, h - 8); ctx.strokeStyle = '#a8322a'; ctx.lineWidth = 6; ctx.strokeRect(5, 5, w - 10, h - 10);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2d2a26'; ctx.font = `bold ${fs}px ${F}`; ctx.fillText(text, w / 2, sub ? 46 : h / 2 + 2);
+  if (sub) { ctx.font = `${fs * .5}px ${F}`; ctx.fillStyle = '#7a3b2e'; ctx.fillText(sub, w / 2, 98); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); sp.renderOrder = 10;
+  sp.scale.set(w / 34 * s, h / 34 * s, 1); sp.position.set(x, y, z); (parent || world).add(sp); return sp;
+}
+function lantern(x, y, z, r, parent) { const l = add(new THREE.SphereGeometry(r, 10, 8), LANT, x, y, z, parent); l.scale.y = 1.25; lanterns.push(l); return l; }
+function roof(w, d, y, parent) {
+  const g = new THREE.ConeGeometry(1, 1, 4, 1, true); g.rotateY(Math.PI / 4);
+  const r = add(g, TILE, 0, y + d * .22, 0, parent); r.scale.set(w * .82, d * .45, d * .82);
+  add(new THREE.BoxGeometry(w * 1.22, .25, d * 1.22), TILE, 0, y, 0, parent);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const tip = add(new THREE.ConeGeometry(.22, 1.1, 5), TILE, sx * w * .62, y + .3, sz * d * .62, parent); tip.rotation.z = -sx * .7; tip.rotation.x = sz * .7; }
+  add(new THREE.BoxGeometry(w * .5, .3, .3), TILE, 0, y + d * .45, 0, parent);
+}
+function hall(x, z, floors, w, d, accent, rotY) {
+  const gp = new THREE.Group(); gp.position.set(x, high(x, z), z); gp.rotation.y = rotY || 0; world.add(gp);
+  add(new THREE.BoxGeometry(w + 2, .8, d + 2), STONE, 0, .4, 0, gp);
+  let y = .8, cw = w, cd = d;
+  for (let f = 0; f < floors; f++) {
+    const hh = f === 0 ? 3.2 : 2.6;
+    add(new THREE.BoxGeometry(cw, hh, cd), WALL, 0, y + hh / 2, 0, gp);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(.22, .22, hh, 8), PILLAR, sx * cw / 2, y + hh / 2, sz * cd / 2, gp);
+    add(new THREE.BoxGeometry(cw * .28, hh * .7, .1), PILLAR, 0, y + hh * .4, cd / 2 + .05, gp);
+    y += hh;
+    if (f < floors - 1) { add(new THREE.BoxGeometry(cw * 1.18, .3, cd * 1.18), TILE, 0, y, 0, gp); y += .2; cw *= .8; cd *= .8; }
+  }
+  roof(cw, cd, y + .1, gp);
+  add(new THREE.SphereGeometry(.35, 8, 6), GOLD, 0, y + cd * .5 + .4, 0, gp);
+  add(new THREE.BoxGeometry(cw * .5, .7, .12), M(accent), 0, y - .7, cd / 2 + .12, gp);
+  for (const sx of [-1, 1]) lantern(sx * cw * .38, y - 1.1, cd / 2 + .45, .42, gp);
+  return { top: gp.position.y + y + cd * .5 + 1, gp };
+}
+function pine(x, y, z, s) {
+  add(new THREE.CylinderGeometry(.18 * s, .25 * s, 1.6 * s, 6), WOOD, x, y + .8 * s, z);
+  for (let i = 0; i < 3; i++) { const c = add(new THREE.ConeGeometry((1.7 - i * .4) * s, 1.1 * s, 7), M(0x3f6b4e), x, y + (1.6 + i * .75) * s, z); c.scale.y = .9; }
+}
+function bamboo(x, z, n) {
+  const y = high(x, z), mat = M(0x7fa35a), leaf = M(0x88b36a);
+  for (let i = 0; i < n; i++) { const a = R(0, 6.28), r = R(0, 2.2), h = R(5, 8), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+    add(new THREE.CylinderGeometry(.09, .11, h, 5), mat, bx, y + h / 2, bz).rotation.z = R(-.08, .08);
+    add(new THREE.SphereGeometry(.9, 6, 5), leaf, bx, y + h - .3, bz).scale.set(1, .45, 1); }
+}
+function path(x0, z0, x1, z1) {
+  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 1.6), mx = (x0 + x1) / 2 + (z1 - z0) * .15, mz = (z0 + z1) / 2 - (x1 - x0) * .15;
+  for (let i = 0; i <= n; i++) { const t = i / n, x = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * mx + t * t * x1, z = (1 - t) ** 2 * z0 + 2 * t * (1 - t) * mz + t * t * z1;
+    add(new THREE.CylinderGeometry(1.1, 1.1, .12, 8), PATHM, x, high(x, z) + .08, z).castShadow = false; }
+}
+function pick(obj, info) { obj.traverse(o => { if (o.isMesh) o.userData.info = info; }); pickables.push(obj); }
+
+// ── 地形（只蓋一次） ──
+function buildLand() {
+  const g = new THREE.PlaneGeometry(400, 360, 300, 270); g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position, col = [];
+  const sand = new THREE.Color(0xe3cf9f), grass = new THREE.Color(0x9bb27a), grass2 = new THREE.Color(0x7f9c63), deep = new THREE.Color(0x8fa38c), hill = new THREE.Color(0x6f8a5c);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = high(x, z), e = edge(x, z); pos.setY(i, h); let c;
+    if (e > .93) c = sand.clone(); else if (e > .88) c = sand.clone().lerp(grass, (.93 - e) / .05); else c = grass.clone().lerp(grass2, .5 + .5 * Math.sin(x * .13 + z * .08));
+    if (h > 3) c.lerp(hill, Math.min(1, (h - 3) / 4)); if (h < .2 && e < .9) c = deep.clone();
+    col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); land.receiveShadow = true; scene.add(land);
+  sea = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshPhongMaterial({ color: 0x5d9fa6, transparent: true, opacity: .9, shininess: 60, specular: 0x557777 }));
+  sea.rotation.x = -Math.PI / 2; sea.position.y = .05; sea.receiveShadow = true; scene.add(sea);
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(POND[2] * .92, 40), new THREE.MeshPhongMaterial({ color: 0x86c0bd, shininess: 80 }));
+  pond.rotation.x = -Math.PI / 2; pond.scale.y = 1 / 1.3; pond.position.set(POND[0], .9, POND[1]); scene.add(pond);
+  const pts = []; for (let i = 0; i <= 200; i++) { const th = i / 200 * Math.PI * 2, r = coast(th) * 1.03; pts.push(new THREE.Vector3(Math.cos(th) * r * SX, .3, Math.sin(th) * r)); }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7 })));
+  const keep = world; world = scene;
+  for (const p of PEAKS) {
+    const ptsL = [], N = 14;
+    for (let i = 0; i <= N; i++) { const t = i / N, r = p[2] * (t < .85 ? (1 - .62 * t) * (1 + .12 * Math.sin(t * 9)) : (1 - .62 * .85) * Math.sqrt(Math.max(0, 1 - ((t - .85) / .15) ** 2))); ptsL.push(new THREE.Vector2(Math.max(r, .01), t * p[3])); }
+    const lg = new THREE.LatheGeometry(ptsL, 18), lp = lg.attributes.position, lc = [], bot = new THREE.Color(0x6f8a6a), top = new THREE.Color(0x4f6478);
+    for (let i = 0; i < lp.count; i++) { const t = lp.getY(i) / p[3], c = bot.clone().lerp(top, Math.min(1, t * 1.3)); lc.push(c.r, c.g, c.b); lp.setX(i, lp.getX(i) * (1 + .08 * Math.sin(lp.getY(i) * .7 + p[0]))); }
+    lg.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3)); lg.computeVertexNormals();
+    add(lg, new THREE.MeshLambertMaterial({ vertexColors: true }), p[0], high(p[0], p[1]) - 1, p[1]);
+    for (let k = 0; k < 3; k++) { const t = R(.3, .8), a = R(0, 6.28), r = p[2] * (1 - .62 * t) * .95; pine(p[0] + Math.cos(a) * r, high(p[0], p[1]) - 1 + t * p[3], p[1] + Math.sin(a) * r, .6); }
+  }
+  // 蓮池與小橋
+  add(new THREE.TorusGeometry(3.2, .35, 6, 16, Math.PI), PILLAR, POND[0], .9, POND[1]).scale.z = 2.5;
+  for (let i = 0; i < 10; i++) { const a = R(0, 6.28), r = R(2, 6), x = POND[0] + Math.cos(a) * r, z = POND[1] + Math.sin(a) * r / 1.3;
+    add(new THREE.CylinderGeometry(.6, .6, .05, 10), M(0x5f9446), x, 1.0, z).castShadow = false; if (i % 3 === 0) add(new THREE.SphereGeometry(.25, 6, 5), M(0xf2b6c0), x, 1.2, z); }
+  // 樹林、竹林
+  const AVOID = SHOPS.map(s => [s.x, s.z, 9]).concat(SHOPS.map(s => [s.x + s.po[0], s.z + s.po[1], 9]),
+    [[0, 4, 14], [0, 20, 9], [-15, 20, 6], [15, 20, 6], [-26, -40, 10], [54, -38, 12], [-58, -22, 12], [POND[0], POND[1], 10]]);
+  const free = (x, z) => AVOID.every(a => Math.hypot(x - a[0], z - a[1]) > a[2]) && edge(x, z) < .84;
+  for (let c = 0; c < 16; c++) {
+    let cx, cz, k = 0; do { cx = R(-80, 80); cz = R(-60, 60); k++; } while (!free(cx, cz) && k < 60);
+    if (rnd() < .4) { if (free(cx, cz)) bamboo(cx, cz, 10); continue; }
+    for (let i = 0; i < 7; i++) { const x = cx + R(-5, 5), z = cz + R(-5, 5); if (free(x, z)) pine(x, high(x, z), z, R(.8, 1.3)); }
+  }
+  // 遠方的技能島（圓胖的山、花）
+  { const gx = -128, gz = -105, gp = new THREE.Group(); gp.position.set(gx, 0, gz); scene.add(gp);
+    add(new THREE.CylinderGeometry(26, 30, 3, 40), M(0xe3cf9f), 0, .3, 0, gp);
+    add(new THREE.CylinderGeometry(22, 25, 3, 40), M(0xa9cf86), 0, 1.2, 0, gp);
+    [[0, -6, 12, 13], [-7, -2, 8, 9], [8, -3, 9, 10]].forEach(m => { const h = add(new THREE.SphereGeometry(m[2], 20, 14), M(0x8fbf6a), m[0], 2, m[1], gp); h.scale.y = m[3] / m[2]; });
+    for (let i = 0; i < 40; i++) { const a = R(0, 6.28), r = R(8, 20); add(new THREE.SphereGeometry(.7, 6, 5), M([0xf3a6b6, 0xffd95e, 0xffffff, 0xd9513c][i % 4]), Math.cos(a) * r, 2.9, Math.sin(a) * r + 4, gp); }
+    for (let i = 0; i < 4; i++) { const hx = -10 + i * 6.5; add(new THREE.BoxGeometry(3, 2.6, 3), M(0xfff3df), hx, 4, 10, gp); add(new THREE.ConeGeometry(2.6, 2, 4), M(0xd9513c), hx, 6.3, 10, gp).rotation.y = Math.PI / 4; }
+    const lb = label('技能島', gx, 26, gz, 1.4, '臨床技能中心 · 點我搭船', scene);
+    gp.traverse(o => { if (o.isMesh) o.userData.info = { kind: 'skill' }; }); lb.userData.info = { kind: 'skill' }; landPicks.push(gp, lb);
+  }
+  world = keep;
+}
+
+// ── 依資料蓋島 ──
+function buildWorld(d) {
+  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  world = new THREE.Group(); scene.add(world);
+  seed = 7; pickables.length = 0; anim.length = 0; lanterns.length = 0; lampLights.forEach(l => scene.remove(l)); lampLights.length = 0;
+  herbList = []; scrollList = [];
+  buildLand.done || (buildLand(), buildLand.done = true);
+  pickables.push(...landPicks);
+  const cats = d.cats, job4 = d.job4;
+  const catCount = cats.map((c, i) => d.herbs.filter(h => h[0] === i).length);
+  const shopCount = SHOPS.map(s => s.cats.reduce((a, c) => a + (catCount[cats.indexOf(c)] || 0), 0));
+  const maxShop = Math.max(1, ...shopCount);
+  // 中央廣場＋帳房
+  add(new THREE.CylinderGeometry(12, 12.5, .5, 40), PATHM, 0, high(0, 4) + .1, 4).castShadow = false;
+  const zh = hall(0, 2, 2, 7, 5.5, 0xa8322a); pick(zh.gp, { kind: 'ledger' });
+  label('帳房', 0, zh.top + 2.4, 2, 1.1, '總覽統計');
+  // 工坊＋藥圃
+  SHOPS.forEach((s, si) => {
+    const n = shopCount[si], fl = n >= maxShop * .6 ? 3 : n >= maxShop * .25 ? 2 : 1;
+    const h = hall(s.x, s.z, fl, 6 + fl * .6, 5, s.ac, Math.atan2(-s.x, -s.z));
+    pick(h.gp, { kind: 'shop', i: si });
+    label(s.name, s.x, h.top + 2.5, s.z, 1, s.cats.join('・') + '　' + n + ' 件');
+    const pg = plot(s.x + s.po[0], s.z + s.po[1], Math.abs(s.po[0]) > Math.abs(s.po[1]) ? Math.PI / 2 : 0,
+      d.herbs.filter(hb => s.cats.indexOf(cats[hb[0]]) >= 0), job4.length);
+    pick(pg, { kind: 'shop', i: si });
+    path(0, 4, s.x * .82, s.z * .82);
+  });
+  buildHerbs();
+  buildMarket(d); buildTree(d); buildStove(d); buildAcademy(d); buildDocks(d); buildCrew(d);
+  setNight(night);
+}
+function plot(cx, cz, rot, list, rows) {
+  const W = 11, Dp = 8, y = high(cx, cz);
+  const gp = new THREE.Group(); gp.position.set(cx, y, cz); gp.rotation.y = rot; world.add(gp);
+  add(new THREE.BoxGeometry(W, .35, Dp), M(0x8a6744), 0, .15, 0, gp).castShadow = false;
+  for (let r = 0; r < 4; r++) add(new THREE.BoxGeometry(W - 1, .3, 1.5), M(0x6f4f33), 0, .42, -Dp / 2 + 1.1 + r * 1.95, gp).castShadow = false;
+  const fm = M(0xb8a46a);
+  for (let i = 0; i <= 11; i++) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(.07, .07, 1.2, 4), fm, -W / 2 + i * W / 11, .6, sz * Dp / 2, gp);
+  for (let i = 0; i <= 8; i++) for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(.07, .07, 1.2, 4), fm, sx * W / 2, .6, -Dp / 2 + i * Dp / 8, gp);
+  for (const hy of [.5, 1]) { for (const sz of [-1, 1]) add(new THREE.BoxGeometry(W, .08, .08), fm, 0, hy, sz * Dp / 2, gp); for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.08, .08, Dp), fm, sx * W / 2, hy, 0, gp); }
+  gp.updateMatrixWorld(true);
+  // 四畦：沒有職類的平均分到人少的畦
+  const byRow = [[], [], [], []];
+  list.slice().sort((a, b) => a[3] - b[3]).forEach(h => { let r = h[2]; if (r < 0 || r > 3) r = byRow.reduce((m, x, i) => x.length < byRow[m].length ? i : m, 0); byRow[r].push(h); });
+  byRow.forEach((hs, r) => {
+    const n = hs.length; if (!n) return;
+    let best = 1, sp = 0; for (let L = 1; L <= 4; L++) { const cols = Math.ceil(n / L), s = Math.min(.55, (W - 1.2) / cols, 1.4 / L); if (s > sp + .001) { sp = s; best = L; } }
+    const L = best, cols = Math.ceil(n / L), sc = Math.max(.35, Math.min(1, sp / .5));
+    hs.forEach((h, i) => {
+      const col = i % cols, line = Math.floor(i / cols);
+      const lx = -(cols - 1) * sp / 2 + col * sp, lz = -Dp / 2 + 1.1 + r * 1.95 + (line - (L - 1) / 2) * Math.min(.45, 1.4 / L);
+      const wp = new THREE.Vector3(lx, .55, lz).applyMatrix4(gp.matrixWorld);
+      herbList.push({ kind: h[1], day: h[3], x: wp.x, y: wp.y, z: wp.z, s: sc * R(.85, 1.1), rot: R(0, 6.28) });
+    });
+  });
+  return gp;
+}
+const HERB = [
+  [[new THREE.CylinderGeometry(.04, .05, .7, 4), M(0x4e7d3c), 0, .35, 0], [new THREE.SphereGeometry(.35, 6, 4), M(0x5f9446), 0, .55, 0, [1, .35, 1]], [new THREE.SphereGeometry(.16, 6, 5), M(0xc8342b, { emissive: 0x220000 }), 0, .85, 0]],
+  [[new THREE.SphereGeometry(.38, 7, 5), M(0x86a684), 0, .4, 0, [1, 1.3, 1]], [new THREE.SphereGeometry(.26, 6, 4), M(0xa9c1a6), .18, .62, .05]],
+  [[new THREE.SphereGeometry(.36, 6, 5), M(0x5d8a40), 0, .36, 0, [1, .9, 1]], [new THREE.SphereGeometry(.11, 5, 4), M(0xf2d36b), .2, .62, .1], [new THREE.SphereGeometry(.11, 5, 4), M(0xfbf6e6), -.18, .6, -.1], [new THREE.SphereGeometry(.1, 5, 4), M(0xf2d36b), .02, .7, -.2]]
+];
+function buildHerbs() {
+  herbIM = [];
+  HERB.forEach((parts, k) => {
+    const list = herbList.filter(h => h.kind === k);
+    parts.forEach(part => { const im = new THREE.InstancedMesh(part[0], part[1], Math.max(1, list.length)); im.count = list.length; im.castShadow = true; im.userData = { list, part }; world.add(im); herbIM.push(im); });
+  });
+  updateHerbs();
+}
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Euler();
+function updateHerbs() {
+  herbIM.forEach(im => {
+    const { list, part } = im.userData, s5 = part[5] || [1, 1, 1];
+    list.forEach((h, i) => {
+      const g = Math.max(0, Math.min(1, (curDay - h.day + 1) / 6)), k = h.s * (g * g * (3 - 2 * g)) + 1e-4;
+      _q.setFromEuler(_e.set(0, h.rot, 0)); _p.set(part[2], part[3], part[4]).multiplyScalar(k).applyQuaternion(_q);
+      _s.set(s5[0] * k, s5[1] * k, s5[2] * k); _m.compose(_p.set(h.x + _p.x, h.y + _p.y, h.z + _p.z), _q, _s); im.setMatrixAt(i, _m);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  });
+  if (scrollIM) { scrollList.forEach((sc, i) => { const k = curDay >= sc.day ? 1 : 1e-4; _m.compose(_p.set(sc.x, sc.y, sc.z), _q.setFromEuler(_e.set(0, 0, Math.PI / 2)), _s.set(k, k, k)); scrollIM.forEach(im => im.setMatrixAt(i, _m)); }); scrollIM.forEach(im => im.instanceMatrix.needsUpdate = true); }
+}
+// 長廊市集：12 個月
+function buildMarket(d) {
+  const z = 20, x0 = -15, bay = 2.6, y = high(0, z), gp = new THREE.Group(); world.add(gp);
+  for (let i = 0; i <= 12; i++) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(.16, .16, 3, 6), PILLAR, x0 + i * bay, y + 1.5, z + sz * 1.4, gp);
+  add(new THREE.BoxGeometry(12 * bay + 1.2, .3, 3.8), TILE, x0 + 6 * bay, y + 3.1, z, gp);
+  const rg = new THREE.ConeGeometry(1, 1, 4, 1, true); rg.rotateY(Math.PI / 4); add(rg, TILE, x0 + 6 * bay, y + 3.6, z, gp).scale.set(12 * bay * .72, 1, 2.7);
+  const mx = Math.max(1, ...d.months), unit = Math.max(1, Math.ceil(mx / 8)), crate = M(0xc49a5c), cloth = [M(0xa8322a), M(0x4c7a9a), M(0xd6a441)];
+  d.months.forEach((n, i) => { const k = Math.ceil(n / unit); for (let j = 0; j < k; j++) add(new THREE.BoxGeometry(1.3, .3, 1.1), j === k - 1 ? cloth[i % 3] : crate, x0 + (i + .5) * bay, y + .15 + j * .3, z, gp); });
+  pick(gp, { kind: 'market' });
+  label('長廊市集', x0 + 6 * bay, y + 7, z, .9, '每月件數');
+}
+// 老樟樹：歷年
+function buildTree(d) {
+  const tx = -26, tz = -40, ty = high(tx, tz), gp = new THREE.Group(); world.add(gp);
+  const T = d.trees.length ? d.trees : [[d.year, 0]], mx = Math.max(1, ...T.map(t => t[1])), unit = Math.max(1, Math.ceil(mx / 9));
+  add(new THREE.CylinderGeometry(1.4, 2.4, 6 + T.length * 1.6, 10), M(0x6b4a2e), tx, ty + 3 + T.length * .8, tz, gp);
+  const leaf = M(0x557f48);
+  T.forEach(([yr, n], i) => {
+    const hy = ty + 4 + i * 1.6, len = 3 + 7 * n / mx, br = new THREE.Group(); br.position.set(tx, hy, tz); br.rotation.y = i * 2.4 + .4; gp.add(br);
+    add(new THREE.CylinderGeometry(.25, .5, len, 6), M(0x6b4a2e), len / 2, len * .3, 0, br).rotation.z = -1.0;
+    add(new THREE.SphereGeometry(1.6 + 1.8 * n / mx, 8, 6), leaf, len * .85, len * .62, 0, br).scale.y = .6;
+    const k = Math.ceil(n / unit); for (let j = 0; j < k; j++) lantern(len * (.4 + .5 * j / k), len * .62 * (.4 + .5 * j / k) - .9, j % 2 ? .5 : -.5, .3, br);
+    if (yr === d.year) label(yr + '', tx + Math.cos(-br.rotation.y) * len, hy + len * .62 + 3, tz + Math.sin(-br.rotation.y) * len, .6, null, gp);
+  });
+  add(new THREE.SphereGeometry(5, 10, 8), leaf, tx, ty + 8 + T.length * 1.6, tz, gp).scale.y = .6;
+  pick(gp, { kind: 'tree' });
+  label('老樟樹', tx, ty + 14 + T.length * 1.6, tz, 1, '歷年件數');
+}
+// 藥爐坊：視訊影片
+function buildStove(d) {
+  const x = 54, z = -38, h = hall(x, z, 1, 7, 5, 0x8a3b2a, Math.atan2(-x, -z)), y = high(x, z), gp = h.gp;
+  const fire = new THREE.MeshBasicMaterial({ color: 0xff8a2a });
+  const st = d.stoves.slice(0, 8);
+  st.forEach((stage, i) => {
+    const a = -1.1 + i * .45, r = 7, sx = x + Math.cos(a) * r * .9, sz = z + 4 + Math.sin(a) * 2.5 + i * .3;
+    add(new THREE.CylinderGeometry(.9, 1.1, 1.4, 10), M(0x6e5a45), sx, y + 1.2, sz);
+    add(new THREE.CylinderGeometry(.75, .9, .6, 10), M(0x8f7458), sx, y + 2.2, sz);
+    const f = (stage + 1) / 5, fl = add(new THREE.ConeGeometry(.35 + .4 * f, .6 + 1.6 * f, 7), fire, sx, y + 2.9 + .8 * f, sz); fl.castShadow = false;
+    anim.push(t => { fl.scale.set(1 + .08 * Math.sin(t * 9 + i), 1 + .15 * Math.sin(t * 7 + i * 2), 1); });
+  });
+  const L = ['A', 'B', 'C', 'D', 'E'], mx = Math.max(1, ...L.map(k => d.pills[k] || 0)), jc = [0xc8342b, 0x4c7a9a, 0x5d8a40, 0xd6a441, 0x8a5a9a];
+  L.forEach((k, i) => add(new THREE.CylinderGeometry(.5, .6, .4 + 2 * (d.pills[k] || 0) / mx, 10), M(jc[i]), x - 5 + i * 1.4, y + 1 + (d.pills[k] || 0) / mx, z - 4.6));
+  pick(gp, { kind: 'stove' });
+  label('藥爐坊', x, h.top + 2.5, z, 1, '視訊影片 · 製作中 ' + d.stoves.length + ' 支');
+}
+// 書院：輔導教材
+function buildAcademy(d) {
+  const x = -58, z = -22, h = hall(x, z, 2, 8, 6, 0x5d6e45, Math.atan2(-x, -z)), y = high(x, z);
+  const sorted = d.scrolls.slice().sort((a, b) => a[0] - b[0] || a[2] - b[2]);
+  const per = 4, shelfW = Math.max(9, Math.ceil(sorted.length / 4 / per));
+  for (let c = 0; c < 4; c++) { add(new THREE.BoxGeometry(.8, 1.7, Math.min(10, shelfW * .42) + .4), WOOD, x + 6 + c * 1.1, y + 1.6, z + 1); }
+  const cnt = [0, 0, 0, 0];
+  sorted.forEach(s => { const c = s[0], k = cnt[c]++, col = Math.floor(k / per), row = k % per; if (col * .42 > 10) return;
+    scrollList.push({ x: x + 6 + c * 1.1, y: y + .95 + row * .38, z: z + 1 - Math.min(10, shelfW * .42) / 2 + .2 + col * .42, day: s[2], job: s[1] }); });
+  const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .16, 1.0, 6), M(0xd9c48a), Math.max(1, scrollList.length));
+  const tie = new THREE.InstancedMesh(new THREE.CylinderGeometry(.18, .18, .14, 6), new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, scrollList.length));
+  body.count = tie.count = scrollList.length;
+  scrollList.forEach((s, i) => tie.setColorAt(i, new THREE.Color(JOB_COL[d.job4[s.job]] || 0x999999)));
+  world.add(body); world.add(tie); scrollIM = [body, tie];
+  pick(h.gp, { kind: 'academy' }); body.userData.info = tie.userData.info = { kind: 'academy' }; pickables.push(body);
+  label('書院', x, h.top + 2.5, z, 1, '輔導教材 · 竹簡 ' + d.scrolls.length + ' 卷');
+}
+// 碼頭＋商船：各師
+const DOCK = { 行政: 2.75, 醫技: .1, 醫療: 1.25, 護理: 1.85 };
+function ship(x, z, s, rot, flag, parent) {
+  const gp = new THREE.Group(); gp.position.set(x, .2, z); gp.rotation.y = rot; gp.scale.setScalar(s); parent.add(gp);
+  add(new THREE.BoxGeometry(4, 1, 1.6), M(0x6b4a2e), 0, .4, 0, gp);
+  const bow = add(new THREE.ConeGeometry(.8, 1.4, 4), M(0x6b4a2e), 2.6, .45, 0, gp); bow.rotation.z = -Math.PI / 2; bow.scale.z = 1.4;
+  add(new THREE.BoxGeometry(1.4, .8, 1.2), M(0xb08a5a), -1.1, 1.3, 0, gp);
+  add(new THREE.CylinderGeometry(.08, .08, 4.2, 5), WOOD, .4, 2.9, 0, gp);
+  add(new THREE.BoxGeometry(.06, 2.4, 2.2), M(0xf1e6cc), .55, 3, 0, gp).rotation.x = .08;
+  for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(.08, .05, 2.3), WOOD, .58, 2 + i * .65, 0, gp);
+  add(new THREE.BoxGeometry(.04, .5, .9), M(flag), .4, 5.1, .45, gp);
+  const ph = R(0, 6); anim.push(t => { gp.position.y = .2 + .12 * Math.sin(t * 1.3 + ph); gp.rotation.x = .03 * Math.sin(t * 1.1 + ph); });
+  return gp;
+}
+function buildDocks(d) {
+  const mx = Math.max(1, ...d.ships.map(s => s[2]));
+  d.job4.forEach(g => {
+    const th = DOCK[g], r = coast(th), cx = Math.cos(th) * r * SX, cz = Math.sin(th) * r, dx = Math.cos(th) * SX, dz = Math.sin(th), L = 13, rot = Math.atan2(-dz, dx);
+    const pier = new THREE.Group(); pier.position.set(cx - dx * 3, .9, cz - dz * 3); pier.rotation.y = rot; world.add(pier);
+    add(new THREE.BoxGeometry(L, .35, 2.6), M(0x9a7650), L / 2, 0, 0, pier);
+    for (let i = 0; i <= 6; i++) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(.15, .15, 3, 5), WOOD, i * L / 6, -1.2, sz * 1.3, pier);
+    const tip = new THREE.Vector3(L, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationY(rot)).add(pier.position);
+    add(new THREE.CylinderGeometry(.12, .12, 5, 6), WOOD, tip.x, 2.5, tip.z);
+    add(new THREE.BoxGeometry(.06, 1.2, 2), M(JOB_COL[g]), tip.x, 4.3, tip.z + 1).rotation.y = rot;
+    const list = d.ships.filter(s => s[1] === g).sort((a, b) => b[2] - a[2]);
+    list.forEach(([who, , n], i) => {
+      const side = i % 2 ? -1 : 1, along = 4 + Math.floor(i / 2) * 5.4;
+      const p = new THREE.Vector3(along, 0, side * 3.6).applyMatrix4(new THREE.Matrix4().makeRotationY(rot)).add(pier.position);
+      pick(ship(p.x, p.z, .55 + Math.sqrt(n / mx) * .75, rot, JOB_COL[g], world), { kind: 'ship', who, n, g });
+    });
+    pick(pier, { kind: 'dock', g });
+    label(g + '碼頭', tip.x + dx * 4, 9, tip.z + dz * 4, .85, list.length ? list.slice(0, 3).map(s => s[0]).join('、') + (list.length > 3 ? '…' : '') : '這一年沒有船');
+  });
+  // 往技能島的渡船
+  const ferry = ship(-120, -80, 1, 0, 0xd9513c, world); pick(ferry, { kind: 'skill' });
+  anim.push(t => { const k = (Math.sin(t * .05) + 1) / 2; ferry.position.x = -92 - 18 * k; ferry.position.z = -60 - 22 * k; ferry.rotation.y = Math.atan2(22, -18) + (Math.cos(t * .05) < 0 ? Math.PI : 0); });
+}
+// 四位匠師
+function buildCrew(d) {
+  const spots = [[-6, 12], [8, 11], [-2, -6], [14, -2]];
+  d.crew.forEach((c, i) => {
+    const gp = new THREE.Group(); world.add(gp);
+    add(new THREE.ConeGeometry(.75, 2, 10), M(CREW_COL[i]), 0, 1, 0, gp);
+    add(new THREE.SphereGeometry(.45, 10, 8), M(0xf0d2b4), 0, 2.35, 0, gp);
+    add(new THREE.SphereGeometry(.47, 10, 8, 0, 6.28, 0, 1.5), M(0x2b2622), 0, 2.42, 0, gp);
+    add(new THREE.SphereGeometry(.22, 8, 6), M(0x2b2622), 0, 2.95, 0, gp);
+    add(new THREE.BoxGeometry(1.7, .14, .3), M(0xf1e6cc), 0, 1.6, 0, gp);
+    label(c[0], 0, 4.8, 0, .6, null, gp);
+    const [hx, hz] = spots[i % 4], ph = i * 1.7, rr = 5 + i;
+    anim.push(t => { const a = t * .12 + ph, x = hx + Math.cos(a) * rr * .5, z = hz + Math.sin(a * 1.3) * rr * .35; gp.position.set(x, high(x, z) + .2 + Math.abs(Math.sin(t * 5 + ph)) * .12, z); gp.rotation.y = -a; });
+    pick(gp, { kind: 'crew', i });
+  });
+}
+
+// ── 日夜 ──
+function setNight(on) {
+  night = on; $('bDay').classList.toggle('on', !on); $('bNight').classList.toggle('on', on);
+  const sky = on ? 0x1d2a3a : 0xe9e1cc; scene.background.setHex(sky); scene.fog.color.setHex(sky);
+  hemi.color.setHex(on ? 0x6c7fa8 : 0xfff6e2); hemi.groundColor.setHex(on ? 0x1a2230 : 0x8a7d5c); hemi.intensity = on ? .55 : .85;
+  sun.color.setHex(on ? 0x9fb4e0 : 0xfff1d6); sun.intensity = on ? .35 : .95;
+  sea.material.color.setHex(on ? 0x2d4d63 : 0x5d9fa6);
+  LANT.emissive.setHex(on ? 0xff5a2a : 0x3a0a05);
+  lampLights.forEach(l => scene.remove(l)); lampLights.length = 0;
+  if (on) lanterns.forEach((l, i) => { if (i % 4) return; const p = new THREE.PointLight(0xff8a3a, .9, 14); l.getWorldPosition(p.position); scene.add(p); lampLights.push(p); });
+}
+
+// ── 卡片 ──
+let D0 = null;
+function dayToDate(y, n) { const d = new Date(Date.UTC(y, 0, n)); return (d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日'; }
+function rowsHTML(pairs, total) { const mx = Math.max(1, ...pairs.map(p => p[1])); return '<table>' + pairs.map(p => `<tr><td style="width:38%">${esc(p[0])}</td><td><div class="barc" style="width:${p[1] / mx * 100}%"></div></td><td class="n">${p[1]}${total ? ' <span style="color:#998">' + Math.round(p[1] / total * 100) + '%</span>' : ''}</td></tr>`).join('') + '</table>'; }
+function card(info) {
+  const d = D0, H = d.herbs, B = $('cardBody'); let h = '';
+  const cnt = (arr, idx, names) => names.map((n, i) => [n, arr.filter(x => x[idx] === i).length]);
+  if (info.kind === 'ledger') {
+    const tot = d.months.reduce((a, b) => a + b, 0);
+    const shi = d.ships.slice().sort((a, b) => b[2] - a[2]).map(s => [s[0], s[2]]);
+    h = `<h2>帳房</h2><div class="sub">${d.year} 年 申請單總覽（和統計分析頁同一套算法）</div><div class="big">${tot} <span style="font-size:15px;color:#6b5f50">件</span></div>
+      <p><b>類型</b></p>${rowsHTML(cnt(H, 1, d.types), H.length)}<p><b>四職類</b></p>${rowsHTML(cnt(H, 2, d.job4), H.length)}
+      <p><b>類別</b></p>${rowsHTML(cnt(H, 0, d.cats).sort((a, b) => b[1] - a[1]), H.length)}<p><b>各師</b></p>${rowsHTML(shi)}`;
+  } else if (info.kind === 'shop') {
+    const s = SHOPS[info.i], hs = H.filter(x => s.cats.indexOf(d.cats[x[0]]) >= 0);
+    h = `<h2>${s.name}</h2><div class="sub">${s.cats.join('・')} · ${d.year} 年</div><div class="big">${hs.length} <span style="font-size:15px;color:#6b5f50">件</span></div>
+      <p><b>藥草（類型）</b></p>${rowsHTML(d.types.map((t, i) => [HERB_NAMES[i] + '（' + t + '）', hs.filter(x => x[1] === i).length]), hs.length)}
+      <p><b>藥圃四畦（四職類）</b></p>${rowsHTML(d.job4.map((j, i) => [j, hs.filter(x => x[2] === i).length]), hs.length)}`;
+  } else if (info.kind === 'market') {
+    h = `<h2>長廊市集</h2><div class="sub">${d.year} 年每月申請單件數</div>${rowsHTML(d.months.map((n, i) => [(i + 1) + ' 月', n]))}`;
+  } else if (info.kind === 'tree') {
+    h = `<h2>老樟樹</h2><div class="sub">每一年長一根枝幹，燈籠越多件數越多</div>${rowsHTML(d.trees.slice().reverse().map(t => [t[0] + ' 年', t[1]]))}`;
+  } else if (info.kind === 'stove') {
+    h = `<h2>藥爐坊</h2><div class="sub">視訊影片 · 爐火越旺越接近完成</div><p><b>製作中 ${d.stoves.length} 支</b></p>${rowsHTML(d.stages.map((s, i) => [s, d.stoves.filter(x => x === i).length]))}
+      <p><b>${d.year} 年完成（藥丸罐）</b></p>${rowsHTML(['A', 'B', 'C', 'D', 'E'].map(k => [k + ' 類', d.pills[k] || 0]))}`;
+  } else if (info.kind === 'academy') {
+    h = `<h2>書院</h2><div class="sub">輔導教材 · 一筆一卷竹簡，綁帶顏色＝四職類</div><div class="big">${d.scrolls.length} <span style="font-size:15px;color:#6b5f50">卷</span></div>
+      <p><b>類別</b></p>${rowsHTML(cnt(d.scrolls, 0, d.tmCats), d.scrolls.length)}<p><b>四職類</b></p>${rowsHTML(cnt(d.scrolls, 1, d.job4), d.scrolls.length)}`;
+  } else if (info.kind === 'ship' || info.kind === 'dock') {
+    const list = d.ships.filter(s => s[1] === info.g).sort((a, b) => b[2] - a[2]);
+    h = `<h2>${info.g}碼頭</h2><div class="sub">${d.year} 年 各師送來的申請單</div>${info.who ? `<p>這艘是 <b>${esc(info.who)}</b>，載了 <b>${info.n}</b> 件</p>` : ''}${rowsHTML(list.map(s => [s[0], s[2]]))}`;
+  } else if (info.kind === 'crew') {
+    const c = d.crew[info.i];
+    h = `<h2>${esc(c[0])}</h2><div class="sub">匠師 · 手持${CREW_TOOL[info.i % 4]} · ${d.year} 年</div><table><tr><td>經手申請單</td><td class="n">${c[1]} 件</td></tr><tr><td>申請單工時</td><td class="n">${c[2]} 小時</td></tr><tr><td>完成影片</td><td class="n">${c[3]} 支</td></tr></table><p style="color:#6b5f50">只算系統裡的申請單；匯入的歷史月份沒有製作人資料。</p>`;
+  } else if (info.kind === 'skill') {
+    h = `<h2>技能島</h2><div class="sub">臨床技能中心 · 教具借用的花園島</div><p>搭渡船過去看看鄰居的島。會在新分頁打開臨床技能中心管理系統，需要用那邊的帳號登入。</p><button class="go" id="goSkill">⛵ 搭船前往技能島</button>`;
+  }
+  B.innerHTML = h; $('card').classList.add('show');
+  const g = $('goSkill'); if (g) g.onclick = () => window.open(SKILL_ISLAND_URL + '#island', '_blank', 'noopener');
+}
+$('cardX').onclick = () => $('card').classList.remove('show');
+
+// ── 點選 ──
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function hit(ev) {
+  const r = $('c').getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera); const hs = ray.intersectObjects(pickables, true);
+  for (const h of hs) { let o = h.object; while (o && !o.userData.info) o = o.parent; if (o) return o.userData.info; }
+  return null;
+}
+let down = null;
+$('c').addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+$('c').addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const info = hit(e); if (info) card(info); });
+$('c').addEventListener('pointermove', e => { if (e.buttons) return; const info = hit(e); $('c').style.cursor = info ? 'pointer' : 'grab'; });
+
+// ── 時間軸 ──
+function setDay(n) { curDay = n; $('day').value = n; $('dayText').textContent = dayToDate(D0.year, Math.min(n, D0.lastDay)) + ' · ' + D0.herbs.filter(h => h[3] <= n).length + ' 株藥草'; updateHerbs(); }
+$('day').oninput = e => { playing = false; $('bPlay').textContent = '▶ 展開卷軸'; setDay(Number(e.target.value)); };
+$('bPlay').onclick = () => { playing = !playing; $('bPlay').textContent = playing ? '❚❚ 暫停' : '▶ 展開卷軸'; if (playing && curDay >= D0.lastDay) setDay(0); };
+$('bDay').onclick = () => setNight(false); $('bNight').onclick = () => setNight(true);
+$('bSpin').onclick = () => { spinning = !spinning; $('bSpin').classList.toggle('on', spinning); };
+$('bHome').onclick = home;
+$('bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+$('year').onchange = e => start(Number(e.target.value));
+
+let last = performance.now(), T = 0;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now; if (!REDUCED) T += dt;
+  if (playing) { const n = curDay + dt * D0.lastDay / 24; if (n >= D0.lastDay) { setDay(D0.lastDay); playing = false; $('bPlay').textContent = '▶ 展開卷軸'; } else setDay(n); }
+  controls.autoRotate = spinning; controls.autoRotateSpeed = .6; controls.update();
+  anim.forEach(f => f(T));
+  renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+
+async function start(year) {
+  $('msg').style.display = 'flex'; $('msg').textContent = '製作島載入中…';
+  try {
+    const d = await load(year); D0 = d;
+    if (!renderer) { initThree(); requestAnimationFrame(loop); }
+    buildWorld(d);
+    $('sub').textContent = '教材組 · ' + d.year + ' 年';
+    const sel = $('year'); sel.innerHTML = (d.years.length ? d.years : [d.year]).map(y => `<option value="${y}">${y} 年</option>`).join(''); sel.value = d.year;
+    $('day').max = d.lastDay; setDay(d.lastDay);
+    $('card').classList.remove('show'); $('msg').style.display = 'none';
+  } catch (e) {
+    $('msg').style.display = 'flex';
+    $('msg').innerHTML = esc(typeof THREE === 'undefined' ? '3D 元件載入失敗，請確認網路，或改用 Chrome、Edge、Safari 開啟' : e.message);
+  }
+}
+start();
+</script>
+</body>
+</html>
