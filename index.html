@@ -373,6 +373,14 @@ tr.vd-cancel .vd-name{text-decoration:line-through;}
 /* Main */
 .main{flex:1;overflow-y:auto;padding:22px 26px;}
 .panel{display:none;}.panel.active{display:block;}
+/* 製作島按鈕（時間左邊）＋ iframe 填滿選單以下的畫面 */
+.tb-island{display:flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:#f3e3c3;color:#a8322a;font-size:.82rem;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s;}
+.tb-island:hover{background:#fbefd6;color:#a8322a;}
+.tb-island.active{background:#fff;color:#a8322a;}
+@media (max-width:1099.98px){.tb-island span{display:none;}.tb-island{padding:0 10px;}}
+#islandFrame{display:block;width:100%;height:100%;border:0;}
+.main:has(#panel-island.active){padding:0!important;overflow:hidden;}
+#panel-island.active{height:100%;}
 /* Page title */
 .pg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
 .pg-title{display:flex;align-items:center;gap:8px;}
@@ -619,6 +627,7 @@ a{color:var(--ac-dk);}
     <a class="sb-link" data-panel="changelog" onclick="showPanel('changelog',this)"><i class="bi bi-clock-history"></i>更新日誌</a>
   </nav>
   <div class="tb-right">
+    <a class="sb-link tb-island" data-panel="island" onclick="showPanel('island',this)" title="製作島"><i class="bi bi-bank"></i><span>製作島</span></a>
     <span class="tb-time" id="clock"></span>
     <span class="tb-ver" id="sidebarVersion">版本 v—</span>
     <div class="tb-admin" style="cursor:pointer" onclick="doLogout()" title="點擊登出"><i class="bi bi-person-circle"></i><span id="currentUser">管理員</span><i class="bi bi-box-arrow-right ms-1" style="font-size:.75rem"></i></div>
@@ -644,6 +653,7 @@ a{color:var(--ac-dk);}
     <div class="mnav-sec">統計分析</div>
     <a class="sb-link" data-panel="apstats" onclick="showPanel('apstats',this)"><i class="bi bi-file-earmark-bar-graph"></i>申請單</a>
     <a class="sb-link" data-panel="tutoring" onclick="showPanel('tutoring',this)"><i class="bi bi-bar-chart-line"></i>輔導教材</a>
+    <a class="sb-link" data-panel="island" onclick="showPanel('island',this)"><i class="bi bi-bank"></i>製作島</a>
     <div class="mnav-sec">系統</div>
     <a class="sb-link" data-panel="progress" onclick="showPanel('progress',this)"><i class="bi bi-list-check"></i>導入進度</a>
     <a class="sb-link" data-panel="changelog" onclick="showPanel('changelog',this)"><i class="bi bi-clock-history"></i>更新日誌</a>
@@ -657,6 +667,11 @@ a{color:var(--ac-dk);}
 <div class="app-body">
 <!-- Main -->
 <div class="main">
+
+<!-- 製作島（內容在 island.html） -->
+<div id="panel-island" class="panel">
+  <iframe id="islandFrame" title="製作島" allow="fullscreen"></iframe>
+</div>
 
 <!-- 行事曆 -->
 <div id="panel-calendar" class="panel active">
@@ -2060,6 +2075,7 @@ async function doLogin(){
       document.getElementById('loginPage').classList.add('hidden');
       document.getElementById('currentUser').textContent = r.name;
       showSavedVersion(); loadCalendar(); loadChangelog(true);   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
+      if(location.hash==='#island') showPanel('island');   // 從技能島搭船過來
     } else {
       errEl.textContent = r.message || '帳號或密碼錯誤';
     }
@@ -2078,6 +2094,7 @@ function doLogout(){
   document.getElementById('loginUser').value='';
   document.getElementById('loginPass').value='';
   document.getElementById('loginPage').classList.remove('hidden');
+  if(document.getElementById('panel-island').classList.contains('active')) showPanel('calendar');
 }
 
 // 按 Enter 登入
@@ -2100,6 +2117,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('currentUser').textContent = savedName;
     showSavedVersion(); loadCalendar(); loadChangelog(true);   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
+      if(location.hash==='#island') showPanel('island');   // 從技能島搭船過來
   }
 });
 
@@ -2133,6 +2151,15 @@ function showPanel(name,el){
   if(name==='ink') loadInk();
   if(name==='apstats') loadApStats();
   if(name==='calendar') loadCalendar();
+  islandToggle(name==='island');
+}
+
+// 製作島：打開才載入，離開就關掉，不會拖慢其他頁面（API 網址和登入都沿用主系統）
+function islandBridge(){ return { api:API, token:getToken() }; }
+function islandToggle(on){
+  const f=document.getElementById('islandFrame');
+  if(on && !f.getAttribute('src')) f.src='island.html?v='+Date.now();   // 加上時間，避免瀏覽器拿舊的島
+  if(!on && f.getAttribute('src')){ f.removeAttribute('src'); f.replaceWith(f.cloneNode(false)); }
 }
 
 // Loading / Toast
