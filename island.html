@@ -89,7 +89,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink
 // ══════════════════════════════════════════════
 //  多媒體製作島：教材組的森林蘑菇村（純展示，不能改資料；只有小農夫造型可以在設定裡改）
 //  ・一個村子＝一種申請單類別；村裡一間房子＝送單來的一種「師」（護理師、西醫師…），越常送單房子越大
-//  ・一顆蔬果＝一張結案的申請單，每個村子種一種（CROPS）；每 10 件疊一層蘑菇傘
+//  ・一顆蔬果＝一張結案的申請單，每個村子種一種（CROPS），種在整齊的田畦；每 10 件蘑菇屋長大一級並多一樣裝飾
 //  ・後山：影片樹屋＝視訊影片（螢火蟲＝還在做的影片）、輔導書屋＝輔導教材、山頂森林老樹＝歷年件數；中央大蘑菇＝帳房總覽
 //  資料：父頁面 islandBridge() 給 { api, token }，呼叫 ?action=queryIsland
 // ══════════════════════════════════════════════
@@ -124,11 +124,11 @@ const houses=[],flowers=[],trees=[];
 DATA.shiCat.forEach(([c,s,n])=>{if(!n)return;const k=shopOf(DATA.cats[c]);let h=houses.find(q=>q.cat===k&&q.name===s);if(!h)houses.push(h={cat:k,name:s,job:JOB_OF(s),qty:0,s:1,v:0,use:0});h.qty+=n});
 CATS.forEach((q,k)=>{if(k>=STOVE)return;const n=DATA.herbs.filter(f=>shopOf(DATA.cats[f[0]])===k).length;if(n&&!houses.some(h=>h.cat===k))houses.push({cat:k,name:'各單位',job:-1,qty:n,s:1,v:0,use:0})});
 const sp={stove:{cat:STOVE,name:'影片樹屋',special:'stove',qty:DATA.stoves.length,s:1,v:0,use:0},acad:{cat:ACAD,name:'輔導書屋',special:'acad',qty:DATA.scrolls.length,s:1,v:0,use:0}};houses.push(sp.stove,sp.acad);
-const PER=10,MAXF=6;houses.forEach(h=>{h.k=rnd();h.fl=h.special?2:1});
+const PER=10,MAXF=6,GROW=f=>1+.1*(f-1);houses.forEach(h=>{h.k=rnd();h.fl=h.special?2:1});
 // 蔬果種在同一個村子、同職類的房子旁邊（照件數比例分）
 const pickH=(k,j)=>{let L=houses.filter(h=>h.cat===k&&!h.special&&h.job===j);if(!L.length)L=houses.filter(h=>h.cat===k&&!h.special);if(!L.length)return null;const t=L.reduce((a,h)=>a+h.qty,0);let r=rnd()*t;for(const h of L){r-=h.qty;if(r<=0)return h}return L[L.length-1]};
 const herbH=DATA.herbs.map(f=>pickH(shopOf(DATA.cats[f[0]]),f[2]));herbH.forEach(h=>{if(h)h.use++});
-const maxUse=Math.max(1,...houses.map(h=>h.special?0:h.use));houses.forEach(h=>{h.sc=h.special?1.25:.9+.08*h.k+.14*Math.sqrt(h.use/maxUse);if(!h.special)h.fl=Math.min(MAXF,1+Math.floor(h.use/PER))}); // 每 PER 件蓋一層，播放時一層層長高
+const maxUse=Math.max(1,...houses.map(h=>h.special?0:h.use));houses.forEach(h=>{if(!h.special)h.fl=Math.min(MAXF,1+Math.floor(h.use/PER));h.sc=h.special?1.25:(.9+.08*h.k)*GROW(h.fl)}); // 每 PER 件蓋一層，播放時一層層長高
 const cnt=CATS.map((c,i)=>houses.filter(h=>h.cat===i).length),blob=[{r:3.7,x:0,y:0,fix:1}];
 const HILL={r:5.4,x:-6,y:-21};
 const vill=CATS.map((c,i)=>{const r=1.62*Math.sqrt(cnt[i]+1)+1;if(i>=STOVE){const k=i===STOVE?-1:1;const b={r,x:HILL.x+k*(HILL.r+r+.2),y:HILL.y-.8};blob.push(b);return b}const HA=Math.atan2(HILL.y,HILL.x),a=HA+1.5+i*(2*PI-3)/(STOVE-1)+(rnd()-.5)*.15;const b={r,x:Math.cos(a)*(5+r),y:Math.sin(a)*(5+r)};blob.push(b);return b});
@@ -174,8 +174,13 @@ for(const g of groves){const bam=rnd()<.3;for(let n=0,c=2+rnd()*3;n<40&&c>0;n++)
 for(const[a,q,k]of[[.9,1.4,.2],[2.2,1.5,.7],[3.9,1.9,.3],[5.2,1.7,.8]])trees.push({x:HILL.x+Math.cos(a)*q,y:HILL.y+Math.sin(a)*q,k});
 const G=.34,grid=new Map(),cell=(x,y)=>Math.floor(x/G)+','+Math.floor(y/G),taken=p=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const q=grid.get(cell(p.x+i*G,p.y+j*G));if(q&&q.some(f=>dist(f,p)<.33))return true}return false};
 const fits=p=>inland(p)>2.3&&!near(p,1.12)&&!onPath(p)&&!taken(p)&&dist(p,LAKE)>LAKE.r&&dist(p,HILL)>4.2&&!atFence(p,.24)&&!trees.some(t=>dist(t,p)<.55);
-function spot(h){let r=h?h.r||1.9:0;for(let n=0;n<600;n++){let p;if(h){if(n%20===19)r+=.15;const a=rnd()*6.283,q=1.1+Math.sqrt(rnd())*(r-1.1);p={x:h.x+Math.cos(a)*q,y:h.y+Math.sin(a)*q}}else{const a=rnd()*6.283,q=Math.sqrt(rnd())*ISL;p={x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}}if(fits(p)){if(h)h.r=Math.max(1.9,r-.1);return p}}return null}
-DATA.herbs.forEach(([c,t,j,d],i)=>{const h=herbH[i],p=spot(h)||spot(null)||{x:(rnd()-.5)*6,y:6*(rnd()-.5)+9};const f={...p,h,c:h?h.cat:shopOf(DATA.cats[c]),t:Math.max(0,Math.min(2,t)),r:j>=0&&j<4?j:4,day:d,s:1,w:.85+rnd()*.35,a:rnd()*6};flowers.push(f);f.z=high(f.x,f.y);const k=cell(f.x,f.y);grid.has(k)?grid.get(k).push(f):grid.set(k,[f])});
+const BIG=k=>k===2||k===4,LAT=k=>BIG(k)?[.66,.54]:[.5,.37];
+function spot(h){if(h){if(!h.cells){const v=vill[h.cat],th=ang(h.cat),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(h.cat),L=[];for(let ru=-16;ru<=16;ru++)for(let cw=-22;cw<=22;cw++){const q={x:v.x+ru*RS*c-cw*CS*sn,y:v.y+ru*RS*sn+cw*CS*c,row:ru,col:cw},d=dist(q,h);if(d>1.05&&d<7)L.push([d+((ru*7+cw*3)&3)*.02,q])}h.cells=L.sort((a,b)=>a[0]-b[0]).map(e=>e[1]);h.ci=0}
+  while(h.ci<h.cells.length){const q=h.cells[h.ci++];if(fits(q))return q}}
+  let r=h?h.r||1.9:0;for(let n=0;n<600;n++){let p;if(h){if(n%20===19)r+=.15;const a=rnd()*6.283,q=1.1+Math.sqrt(rnd())*(r-1.1),v=vill[h.cat],th=ang(h.cat),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(h.cat),x0=h.x+Math.cos(a)*q-v.x,y0=h.y+Math.sin(a)*q-v.y,ru=Math.round((x0*c+y0*sn)/RS),cw=Math.round((-x0*sn+y0*c)/CS);p={x:v.x+ru*RS*c-cw*CS*sn,y:v.y+ru*RS*sn+cw*CS*c,row:ru,col:cw}}else{const a=rnd()*6.283,q=Math.sqrt(rnd())*ISL;p={x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}}if(fits(p)){if(h)h.r=Math.max(1.9,r-.1);return p}}return null}
+DATA.herbs.forEach(([c,t,j,d],i)=>{const h=herbH[i],p=spot(h)||spot(null)||{x:(rnd()-.5)*6,y:6*(rnd()-.5)+9};const f={...p,h,c:h?h.cat:shopOf(DATA.cats[c]),t:Math.max(0,Math.min(2,t)),r:j>=0&&j<4?j:4,day:d,s:1,w:.85+rnd()*.35,a:rnd()*6};if(h&&f.row!==undefined)f.a=ang(h.cat)+(rnd()-.5)*.5;flowers.push(f);f.z=high(f.x,f.y)+(f.row!==undefined?.05:0);const k=cell(f.x,f.y);grid.has(k)?grid.get(k).push(f):grid.set(k,[f])});
+// 田畦：同一排連在一起的蔬果下面鋪一條土
+const soil=[];{const R=new Map();flowers.forEach(f=>{if(f.row===undefined)return;const k=f.h.cat+':'+f.row;if(!R.has(k))R.set(k,[]);R.get(k).push(f)});R.forEach(L=>{const k=L[0].h.cat,v=vill[k],th=ang(k),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(k),cols=[...new Set(L.map(f=>f.col))].sort((a,b)=>a-b);let st=0;for(let i=1;i<=cols.length;i++)if(i===cols.length||cols[i]>cols[i-1]+1){const a=cols[st],b=cols[i-1],m=(a+b)/2,x=v.x+L[0].row*RS*c-m*CS*sn,y=v.y+L[0].row*RS*sn+m*CS*c;soil.push({x,y,len:(b-a+1)*CS+.12,wd:RS*.72,th,z:high(x,y)});st=i}})}
 const uses=new Map();flowers.forEach(f=>{if(f.h){if(!uses.has(f.h))uses.set(f.h,[]);uses.get(f.h).push(f)}});const used=h=>uses.get(h)||[];
 houses.forEach(h=>{const L=used(h);h.born=h.special?1:L.length?Math.min(...L.map(f=>f.day)):TODAY+1}); // 第一張單那天才蓋房子
 // ── 小農夫資料 ──
@@ -250,14 +255,19 @@ function make3D(){
       P.push([loft([[.001,0],[.95,0],[.86,.12],[.8,.95],[.001,.95]],2,26),'#a9754f',[0,0,0]],[rod(.8,.06),'#e9c995',[0,.97,0]],[ring(.55,.02),'#c79a64',[0,1.0,0],1,[PI/2,0,0]],[ring(.3,.02),'#c79a64',[0,1.0,0],1,[PI/2,0,0]],[SPH(),'#7fb85a',[-.3,1.02,-.2],[.4,.1,.35]],[rod(.07,.3),'#fff3dc',[.25,1.15,.1]],[capG(.02,.2),'#e2463a',[.25,1.28,.1],.8],[box(.32,.5,.04),'#6e4a30',[0,.32,.86]],[SPH(12,8),'#6e4a30',[0,.56,.86],[.16,.12,.03]]);
       win(.56,.55,.62,PI/4);win(-.56,.55,.62,-PI/4);LN.push(...at(lanG(1),.32,.6,.95));
       for(let i=0;i<Math.min(15,Math.max(3,Math.round(DATA.scrolls.length/8)));i++)P.push([box(.22,.06,.3),JOBS[i%4][1],[.75+(i%3)*.05,.04+Math.floor(i/3)*.065,1.0],1,[0,(i%3)*.3,0]])}
-    else{ // 蘑菇屋：每 PER 件疊一層蘑菇傘
-      let y=.12,w=W;for(let f=0;f<FL;f++){const Z=f?.5:.68,top=f===FL-1,hh=top?.85:.4;P.push([loft([[.001,0],[w+.05,0],[w,Z*.5],[w*.93,Z],[.001,Z]],2,24),wall,[0,y,0]]);
-        for(let q=0;q<4;q++){const a=q*PI/2+PI/4;win(Math.sin(a)*w*.97,y+Z*.5,Math.cos(a)*w*.97,a,f?.8:1)}if(f)win(0,y+Z*.5,w*.97,0,.8);
-        y+=Z;P.push([capG(w,hh),c,[0,y-.05,0]]);dotsOn(P,w,y-.05,hh,top?7:4,v+f*.3);if(!top){y+=hh*.35;w*=.8}}
-      const fz=W*.97;P.push([box(.3,.44,.06),'#a8764d',[0,.34,fz]],[SPH(12,8),'#a8764d',[0,.56,fz],[.15,.12,.03]],[SPH(8,6),'#f2c14e',[.08,.34,fz+.04],.025],[block(.24,.08,.03,3),'#e9dcc6',[0,-.02,fz+.22]]);
-      LN.push(...at(lanG(1),-.32,.62,fz+.1),...at(lanG(1),.32,.62,fz+.1))}
+    else{ // 蘑菇屋：一間，件數越多整間越大，依序加上閣樓窗、煙囪、小陽台、窗台花箱、風向雞
+      const Z=.95,w=W,hh=.95,y=.12,cy=y+Z-.05;P.push([loft([[.001,0],[w+.06,0],[w,Z*.5],[w*.94,Z],[.001,Z]],2,26),wall,[0,y,0]]);
+      for(let q=0;q<4;q++){const a=q*PI/2+PI/4;win(Math.sin(a)*w*.97,y+Z*.5,Math.cos(a)*w*.97,a)}
+      P.push([capG(w,hh),c,[0,cy,0]]);dotsOn(P,w,cy,hh,7,v);
+      const fz=W*.97;P.push([box(.3,.46,.06),'#a8764d',[0,.35,fz]],[SPH(12,8),'#a8764d',[0,.58,fz],[.15,.12,.03]],[SPH(8,6),'#f2c14e',[.08,.35,fz+.04],.025],[block(.24,.08,.03,3),'#e9dcc6',[0,-.02,fz+.22]]);
+      LN.push(...at(lanG(1),-.32,.62,fz+.1),...at(lanG(1),.32,.62,fz+.1));
+      if(FL>=2){const a=-.7,x=Math.sin(a)*(w+.05),z=Math.cos(a)*(w+.05),yy=cy+hh*.42;P.push([box(.26,.24,.2),wall,[x,yy,z],1,[0,a,0]],[new T3.ConeGeometry(.22,.18,4),shadeHex(c,.85),[x,yy+.2,z],1,[0,a+PI/4,0]]);G.push([box(.14,.13,.03),'#fff',[x+Math.sin(a)*.1,yy,z+Math.cos(a)*.1],1,[0,a,0]])}
+      if(FL>=3){const x=.38,z=-.3,yy=cy+hh*.45;P.push([box(.16,.5,.16),'#c46a4a',[x,yy+.1,z]],[box(.2,.06,.2),'#9a4f38',[x,yy+.37,z]]);for(let i=0;i<3;i++)P.push([SPH(8,6),'#f4f1ec',[x+.04*i,yy+.5+i*.14,z-.03*i],.07+.025*i])}
+      if(FL>=4){const yy=y+Z*.72;P.push([rod(.42,.05),'#c98a5a',[0,yy,fz*.75],[1,1,.55]]);for(let i=0;i<7;i++){const a=-1.2+i*.4;P.push([rod(.012,.16),'#a8764d',[Math.sin(a)*.4,yy+.09,fz*.75+Math.cos(a)*.22]])}P.push([ring(.4,.015,PI),'#a8764d',[0,yy+.17,fz*.75],[1,.55,1],[PI/2,0,PI]]);win(0,yy+.15,w*.97,0,.85)}
+      if(FL>=5)for(const a of[PI/4,-PI/4]){const x=Math.sin(a)*(w+.05),z=Math.cos(a)*(w+.05);P.push([box(.26,.07,.1),'#a8764d',[x,y+Z*.5-.15,z],1,[0,a,0]]);for(let i=0;i<3;i++)P.push([SPH(8,6),['#f27fa8','#f2c94c','#fffaf0'][i],[x+Math.cos(a)*(i-1)*.08,y+Z*.5-.09,z-Math.sin(a)*(i-1)*.08],.045])}
+      if(FL>=6){const yy=cy+hh+.02;P.push([rod(.012,.35),'#7a5a42',[0,yy+.17,0]],[box(.26,.02,.02),'#7a5a42',[0,yy+.22,0]],[SPH(8,6),'#e2463a',[.03,yy+.4,0],[.07,.06,.04]],[new T3.ConeGeometry(.05,.1,4),'#f2c14e',[-.06,yy+.42,0],1,[0,0,PI/2]],[SPH(6,4),'#f2c14e',[0,yy+.36,0],.03])}}
     const g=new T3.Group();g.add(mesh(bake(P)),new T3.Mesh(bake(G),winM),mesh(bake(LN),lantM));return g};
-  houses.forEach(h=>{const g=new T3.Group();h.vars=[];for(let f=1;f<=h.fl;f++){if(h.special&&f<h.fl)continue;const o=build(h,f);o.visible=f===h.fl;g.add(o);h.vars.push(o)}h.cur=h.special?1:h.fl;g.position.set(h.x,h.z+.02,h.y);g.rotation.y=h.rot;g.userData.h=h;scene.add(g);hs.push(g)});
+  houses.forEach(h=>{const g=new T3.Group();h.vars=[];for(let f=1;f<=h.fl;f++){if(h.special&&f<h.fl)continue;const o=build(h,f);o.visible=f===h.fl;if(!h.special)o.scale.setScalar(GROW(f)/GROW(h.fl));g.add(o);h.vars.push(o)}h.cur=h.special?1:h.fl;g.position.set(h.x,h.z+.02,h.y);g.rotation.y=h.rot;g.userData.h=h;scene.add(g);hs.push(g)});
   const fireM=new T3.MeshBasicMaterial({color:'#fff27a'}),fireO=fires.map(f=>{const o=new T3.Mesh(new T3.SphereGeometry(.05+.05*f.k,10,8),fireM);scene.add(o);o.userData=f;return o});
   // 山頂的森林老樹：每一年長一根枝，掛的螢火蟲燈越多，那年做的件數越多
   {const T=DATA.trees.length?DATA.trees:[[YEAR,0]],mx=Math.max(1,...T.map(t=>t[1])),B=[[rod(.26,2.2,.18),'#8a5a3c',[0,1.1,0]],[SPH(),'#5fae6b',[0,2.6,0],[1.25,.9,1.25]],[SPH(),'#76c07a',[-.55,2.95,.3],.75],[SPH(),'#86cb86',[.5,3.1,-.2],.7]],LB=[];
@@ -317,13 +327,14 @@ function make3D(){
   const cropG=k=>{const p=[],G='#5faa58',D='#4a9448';
     if(k===0){for(let i=0;i<6;i++){const a=i*1.05;p.push([lf,'#7fbf6a',[Math.cos(a)*.15,.1,Math.sin(a)*.15],[.17,.06,.13],[0,-a,.5]])}p.push([SPH(12,10),'#c8e6a0',[0,.17,0],.16],[SPH(10,8),'#a9d98a',[.05,.2,.06],[.12,.12,.1]])}
     else if(k===1){p.push([rod(.025,.85,.03),'#7cb24f',[0,.42,0]]);for(let i=0;i<4;i++){const a=i*1.6;p.push([lf,i%2?G:D,[Math.cos(a)*.13,.25+i*.13,Math.sin(a)*.13],[.2,.025,.05],[0,-a,-.5]])}p.push([SPH(10,8),'#f7d046',[.06,.48,.03],[.055,.13,.055],[0,0,-.25]],[lf,'#9ccc6a',[.08,.42,.04],[.05,.1,.04],[0,0,-.4]],[cone(.03,.12),'#e8c26a',[0,.9,0]])}
-    else if(k===2){for(let i=0;i<6;i++){const a=i*1.05;p.push([SPH(10,8),'#f08a2c',[Math.cos(a)*.07,.11,Math.sin(a)*.07],[.11,.11,.11]])}p.push([rod(.02,.08),'#6e8a3a',[0,.24,0]],[lf,G,[.2,.04,.1],[.15,.03,.12]],[lf,D,[-.18,.04,-.12],[.14,.03,.12]])}
+    else if(k===2){for(let i=0;i<6;i++){const a=i*1.05;p.push([SPH(10,8),'#f08a2c',[Math.cos(a)*.07,.11,Math.sin(a)*.07],[.11,.11,.11]])}p.push([rod(.02,.08),'#6e8a3a',[0,.24,0]],[ring(.2,.014,PI*1.4),'#5f9a3a',[.12,.02,0],1,[PI/2,0,0]],[ring(.12,.012,PI),'#5f9a3a',[-.14,.02,.05],1,[PI/2,0,2]],[lf,G,[.3,.03,.08],[.12,.025,.1]],[lf,D,[-.24,.03,-.1],[.12,.025,.1]],[lf,G,[.05,.03,.26],[.1,.02,.09]],[ring(.03,.006),'#5f9a3a',[.32,.05,-.12],1,[0,.5,0]])}
     else if(k===3){p.push([cone(.06,.14),'#f07a2a',[0,.06,0],1,[PI,0,0]],[SPH(8,6),'#f07a2a',[0,.13,0],[.065,.03,.065]]);for(let i=0;i<5;i++){const a=i*1.26;p.push([rod(.008,.22),'#6aaa55',[Math.cos(a)*.04,.25,Math.sin(a)*.04],1,[Math.sin(a)*.3,0,-Math.cos(a)*.3]],[lf,'#6fb85a',[Math.cos(a)*.08,.37,Math.sin(a)*.08],[.06,.04,.05]])}}
-    else if(k===4){p.push([SPH(14,10),'#4f9a45',[0,.13,0],[.2,.14,.14]]);for(const z of[-.09,-.03,.03,.09])p.push([SPH(12,8),'#2f6e33',[0,.13,z],[.205,.13,.012]]);p.push([lf,G,[-.2,.03,.12],[.12,.025,.08]],[rod(.008,.12),'#6e8a3a',[.2,.22,0],1,[0,0,1]])}
+    else if(k===4){p.push([SPH(14,10),'#4f9a45',[0,.13,0],[.2,.14,.14]]);for(const z of[-.09,-.03,.03,.09])p.push([SPH(12,8),'#2f6e33',[0,.13,z],[.205,.13,.012]]);p.push([ring(.22,.014,PI*1.3),'#5f9a3a',[-.05,.02,.02],1,[PI/2,0,.6]],[lf,G,[-.28,.03,.12],[.12,.025,.09]],[lf,D,[.1,.03,.26],[.11,.025,.09]],[lf,G,[.26,.03,-.18],[.1,.02,.08]],[rod(.008,.12),'#6e8a3a',[.2,.22,0],1,[0,0,1]])}
     else if(k===5){for(let i=0;i<4;i++){const a=i*1.57+.4;p.push([lf,i%2?G:D,[Math.cos(a)*.1,.08,Math.sin(a)*.1],[.11,.03,.09],[0,-a,.4]])}for(const[x,z]of[[.12,.05],[-.06,.12],[.02,-.13]])p.push([cone(.05,.09),'#e8343f',[x,.07,z],1,[PI,0,0]],[SPH(8,6),'#e8343f',[x,.1,z],[.05,.035,.05]],[lf,'#4a9448',[x,.13,z],[.04,.012,.04]]);p.push([SPH(6,4),'#fffaf0',[0,.17,0],.03],[SPH(6,4),'#f7d046',[0,.18,0],.012])}
     else if(k===6){p.push([rod(.018,.45,.022),'#5a7a3a',[0,.22,0]]);for(let i=0;i<4;i++){const a=i*1.57+.3;p.push([lf,i%2?G:D,[Math.cos(a)*.12,.22+i*.06,Math.sin(a)*.12],[.14,.03,.08],[0,-a,.3]])}for(const[x,z,y]of[[.09,.05,.22],[-.08,-.04,.28]])p.push([SPH(10,8),'#6a3d9a',[x,y,z],[.05,.12,.05],[0,0,x>0?-.3:.3]],[cone(.04,.06),'#5a8a3a',[x*.9,y+.12,z]])}
     else{for(let i=0;i<8;i++){const a=i*.785;p.push([lf,i%2?'#4f9a6a':'#62ad78',[Math.cos(a)*.1,.08,Math.sin(a)*.1],[.15,.02,.035],[0,-a,.6]])}p.push([SPH(12,10),'#f2b33d',[0,.22,0],[.1,.14,.1]]);for(let i=0;i<6;i++){const a=i*1.05;p.push([cone(.025,.16),'#4f9a6a',[Math.cos(a)*.03,.42,Math.sin(a)*.03],1,[Math.sin(a)*.4,0,-Math.cos(a)*.4]])}for(let i=0;i<10;i++){const a=i*2.4;p.push([SPH(6,4),'#c98a2a',[Math.cos(a)*.095,.14+(i%4)*.045,Math.sin(a)*.095],.018])}}
     return bake(p)};
+  {const B=[];soil.forEach(q=>B.push([box(q.len,.08,q.wd),'#9b6b45',[q.x,q.z+.02,q.y],1,[0,-Math.atan2(Math.cos(q.th),-Math.sin(q.th)),0]],[box(q.len-.06,.02,q.wd*.35),'#b07d52',[q.x,q.z+.065,q.y],1,[0,-Math.atan2(Math.cos(q.th),-Math.sin(q.th)),0]]));if(B.length){const o=mesh(bake(B),clay,false);scene.add(o)}}
   const beds=[];CROPS.forEach((n,k)=>{const L=flowers.filter(f=>f.c===k);if(!L.length)return;const o=new T3.InstancedMesh(cropG(k),clay,L.length);o.castShadow=flowers.length<700;o.receiveShadow=true;o.frustumCulled=false;o.userData.L=L;scene.add(o);beds.push(o)});
   const V=new T3.Vector3(),S3=new T3.Vector3();
   const plant=o=>{o.userData.L.forEach((f,i)=>{const s=Math.max(.0001,f.s*f.w*1.45);o.setMatrixAt(i,M.compose(V.set(f.x,f.z,f.y),Q.setFromEuler(E.set(0,f.a,0)),S3.set(s,s,s)))});o.instanceMatrix.needsUpdate=true};beds.forEach(plant);
@@ -415,7 +426,7 @@ function card(){const h=sel,I=$('cInfo'),B=$('cBars');I.textContent='';B.textCon
   else if(h.special==='stove'){$('cName').textContent='影片樹屋（視訊影片）';kv([['製作中',DATA.stoves.length+' 支（螢火蟲飛越高越接近完成）'],[YEAR+' 年完成',Object.values(DATA.pills).reduce((a,b)=>a+b,0)+' 支']]);DATA.stages.forEach(s=>bar(B,s,'#e2604d'));fill(B,DATA.stages.map((s,i)=>DATA.stoves.filter(x=>x===i).length))}
   else if(h.special==='acad'){$('cName').textContent='輔導書屋（輔導教材）';const L=DATA.scrolls.filter(s=>s[2]<=day);kv([['書',L.length+' 本（一筆輔導一本）']]);DATA.tmCats.forEach(c=>bar(B,c,'#7fb85a'));fill(B,DATA.tmCats.map((c,i)=>L.filter(s=>s[0]===i).length))}
   else if(h.special==='vill'){const k=h.cat,c=CATS[k];$('cName').textContent=c[0]+'＝'+c[2].join('、');const L=flowers.filter(f=>isIn(f)&&f.h&&f.h.cat===k),H=houses.filter(o=>o.cat===k&&!o.special).map(o=>[o.name==='其他'?'其他單位':o.name,used(o).filter(isIn).length]).sort((a,b)=>b[1]-a[1]);kv([['申請單類別',c[2].join('、')],['種的蔬果',CROPS[k]],[YEAR+' 年',L.length+' 件'],['說明','一間房子＝一個送單的師，下面是各師件數']]);H.forEach(q=>bar(B,q[0],c[1]));fill(B,H.map(q=>q[1]))}
-  else{$('cName').textContent=CATS[h.cat][0]+'（'+CATS[h.cat][2].join('、')+'）· '+(h.name==='其他'?'其他單位':h.name);const L=used(h).filter(isIn);kv([['類別',CATS[h.cat][2].join('、')],['送單的師',h.name==='其他'?'其他單位':h.name],[YEAR+' 年',L.length+' 件'],['樓層',(h.cur||1)+' 層（每 '+PER+' 件蓋一層，最高 '+MAXF+' 層）']]);HERBS.forEach((q,t)=>bar(B,q[1],['#e2463a','#5fb86a','#f2b33d'][t]));fill(B,HERBS.map((q,t)=>L.filter(f=>f.t===t).length))}
+  else{$('cName').textContent=CATS[h.cat][0]+'（'+CATS[h.cat][2].join('、')+'）· '+(h.name==='其他'?'其他單位':h.name);const L=used(h).filter(isIn);kv([['類別',CATS[h.cat][2].join('、')],['送單的師',h.name==='其他'?'其他單位':h.name],[YEAR+' 年',L.length+' 件'],['房子等級',(h.cur||1)+' 級（每 '+PER+' 件長大一級，最高 '+MAXF+' 級）']]);HERBS.forEach((q,t)=>bar(B,q[1],['#e2463a','#5fb86a','#f2b33d'][t]));fill(B,HERBS.map((q,t)=>L.filter(f=>f.t===t).length))}
   $('pick').value=h.special==='vill'?'':h.special?h.special:houses.indexOf(h)}
 let last='';function stats(){const n=HERBS.map(()=>0),j=JOBS.map(()=>0);flowers.forEach(f=>{if(isIn(f)){n[f.t]++;j[f.r]++}});const key=n.join()+'|'+j.join();if(key===last)return;last=key;$('sHead').textContent=day<TODAY?`到 ${label(day)}，島上長了`:`${YEAR} 年島上長了`;$('sBig').textContent=n.reduce((a,b)=>a+b,0)+' 顆蔬果';$('sSub').textContent='一張結案的申請單是一顆蔬果，取消的不算；每個村子種一種蔬果。下面是申請單的類型。';fill($('bars'),n);fill($('jobs'),j);[...$('jobs').children].forEach((b,i)=>b.hidden=i===4&&!j[4]);card()}
 HERBS.forEach((q,t)=>bar($('bars'),q[1],['#e2463a','#5fb86a','#f2b33d'][t]));JOBS.forEach(q=>bar($('jobs'),q[0],q[1]==='#ffffff'?'#d9ccb8':q[1]));
