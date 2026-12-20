@@ -33,10 +33,35 @@ select,input[type=text]{height:44px;width:100%;font-size:16px;border:2px solid v
 @media(min-width:1000px){#app{grid:100vh/minmax(0,1fr) 350px}#stage{height:auto}aside{overflow-y:auto}}
 @media(max-width:600px){#tools{left:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}#tools button{padding:0 11px}#stage{height:70vh}h1{font-size:28px}}
 #top>div{background:var(--card);border-radius:20px;padding:10px 18px 11px}
+/* 載入中：四位小農夫雀躍地跑過來 */
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#cfeff0,#bfe8de);z-index:5;transition:opacity .5s}
+body.drawn #load{opacity:0;pointer-events:none}
+#load .run{display:flex;gap:18px;align-items:flex-end;height:96px}
+.fm{position:relative;width:40px;height:78px;animation:hop .42s ease-in-out infinite alternate}
+.fm:nth-child(2){animation-delay:-.1s}.fm:nth-child(3){animation-delay:-.2s}.fm:nth-child(4){animation-delay:-.3s}
+.fm .hat{position:absolute;left:-4px;top:2px;width:48px;height:9px;border-radius:50%;background:#f0d27a;z-index:3}
+.fm .hat::before{content:'';position:absolute;left:12px;top:-11px;width:24px;height:15px;border-radius:9px 9px 3px 3px;background:#f0d27a;box-shadow:inset 0 -4px 0 var(--c)}
+.fm .head{position:absolute;left:5px;top:6px;width:30px;height:28px;border-radius:50%;background:#ffdcc4;z-index:2}
+.fm .head::before,.fm .head::after{content:'';position:absolute;top:12px;width:4px;height:6px;border-radius:50%;background:#33282a}.fm .head::before{left:8px}.fm .head::after{right:8px}
+.fm .hair{position:absolute;left:3px;top:8px;width:34px;height:22px;border-radius:50% 50% 40% 40%;background:var(--h);z-index:1}
+.fm .body{position:absolute;left:8px;top:32px;width:24px;height:26px;border-radius:10px 10px 6px 6px;background:var(--c);z-index:2}
+.fm .leg{position:absolute;top:54px;width:7px;height:16px;border-radius:4px;background:#3d3430;transform-origin:top;animation:leg .21s linear infinite alternate}
+.fm .leg.l{left:12px}.fm .leg.r{left:21px;animation-delay:-.21s}
+.fm .arm{position:absolute;top:35px;width:6px;height:16px;border-radius:4px;background:var(--c);transform-origin:top;animation:leg .21s linear infinite alternate-reverse;filter:brightness(1.1)}
+.fm .arm.l{left:4px}.fm .arm.r{left:30px;animation-direction:alternate}
+.fm .dust{position:absolute;left:-10px;bottom:-2px;width:12px;height:8px;border-radius:50%;background:#fff;opacity:0;animation:dust .84s ease-out infinite}
+#load .ground{width:250px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#9fd67f 0 18px,#8cc873 18px 36px);animation:roll .5s linear infinite}
+#load p{margin:0;font-weight:700;color:var(--ink)}
+#load p span{display:inline-block;animation:hop .42s ease-in-out infinite alternate}#load p span:nth-child(2){animation-delay:-.14s}#load p span:nth-child(3){animation-delay:-.28s}
+@keyframes hop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}
+@keyframes leg{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+@keyframes dust{0%{opacity:.8;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-22px) scale(1.4)}}
+@keyframes roll{to{background-position:-36px 0}}
+@media (prefers-reduced-motion:reduce){.fm,.fm .leg,.fm .arm,.fm .dust,#load .ground,#load p span{animation:none}}
 </style>
 <div id="app">
 <section id="stage" aria-label="多媒體製作島">
-  <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張結案的申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait">正在蓋小島…</p>
+  <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張結案的申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait" hidden></p><div id="load" aria-live="polite"><div class="run"><div class="fm" style="--c:#cf4a36;--h:#2d2a30"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div><div class="fm" style="--c:#3f9c82;--h:#5b3b2c"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div><div class="fm" style="--c:#4a7fd0;--h:#a06c42"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div><div class="fm" style="--c:#e3a02c;--h:#2d2a30"><i class="dust"></i><i class="leg l"></i><i class="leg r"></i><i class="arm l"></i><i class="arm r"></i><i class="body"></i><i class="hair"></i><i class="head"></i><i class="hat"></i></div></div><div class="ground"></div><p>小農夫正在趕來<span>.</span><span>.</span><span>.</span></p></div>
   <div id="top"><div><h1>多媒體製作島</h1><p>拖曳轉動、滾輪拉近，點房子看統計</p></div></div>
   <div id="tools"><button id="night" aria-pressed="false">夜晚</button><button id="spin" aria-pressed="false">自轉</button><button id="home">全景</button><button id="zin" aria-label="拉近">＋</button><button id="zout" aria-label="拉遠">－</button><button id="full">全螢幕</button></div>
   <div id="toast" role="status" hidden></div>
@@ -97,7 +122,7 @@ const SKILL_ISLAND_URL='https://chimei4220.github.io/chimei4230_ccc.system/';   
 const $=i=>document.getElementById(i);
 const link=()=>{try{return window.parent!==window&&window.parent.islandBridge?window.parent.islandBridge():null}catch(e){return null}};
 const post=async o=>(await fetch(link().api,{method:'POST',body:JSON.stringify(o)})).json();
-function say(t,retry){$('wait').hidden=false;$('wait').textContent=t;if(retry){const b=document.createElement('button');b.textContent='再試一次';b.style.marginLeft='12px';b.onclick=()=>location.reload();$('wait').append(b)}}
+function say(t,retry){$('load').remove();$('wait').hidden=false;$('wait').textContent=t;if(retry){const b=document.createElement('button');b.textContent='再試一次';b.style.marginLeft='12px';b.onclick=()=>location.reload();$('wait').append(b)}}
 (async()=>{
   const L=link();if(!L)return say('請從教材組管理系統上方的「多媒體製作島」打開。');
   if(!window.THREE||!THREE.OrbitControls)return say('3D 元件沒有載入，可能是網路擋住了 cdn.jsdelivr.net。',true);
@@ -182,7 +207,7 @@ DATA.herbs.forEach(([c,t,j,d],i)=>{const h=herbH[i],p=spot(h)||spot(null)||{x:(r
 // 田畦：同一排連在一起的蔬果下面鋪一條土
 const soil=[];{const R=new Map();flowers.forEach(f=>{if(f.row===undefined)return;const k=f.h.cat+':'+f.row;if(!R.has(k))R.set(k,[]);R.get(k).push(f)});R.forEach(L=>{const k=L[0].h.cat,v=vill[k],th=ang(k),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(k),cols=[...new Set(L.map(f=>f.col))].sort((a,b)=>a-b);let st=0;for(let i=1;i<=cols.length;i++)if(i===cols.length||cols[i]>cols[i-1]+1){const a=cols[st],b=cols[i-1],m=(a+b)/2,x=v.x+L[0].row*RS*c-m*CS*sn,y=v.y+L[0].row*RS*sn+m*CS*c;const run=L.filter(f=>f.col>=a&&f.col<=b);soil.push({x,y,len:(b-a+1)*CS+.12,wd:RS*.72,th,z:high(x,y),L:run,s:0});st=i}})}
 const uses=new Map();flowers.forEach(f=>{if(f.h){if(!uses.has(f.h))uses.set(f.h,[]);uses.get(f.h).push(f)}});const used=h=>uses.get(h)||[];
-houses.forEach(h=>{const L=used(h);h.born=h.special?1:L.length?Math.min(...L.map(f=>f.day)):TODAY+1}); // 第一張單那天才蓋房子
+houses.forEach(h=>{const L=used(h);h.born=h.special?1:L.length?Math.min(...L.map(f=>f.day)):TODAY+1;h.s=h.born<=TODAY?1:0}); // 第一張單那天才蓋房子
 // ── 小農夫資料 ──
 let showNames=true;
 const crew=['沈俞汎','王馨珮','歐馨憶','楊琇淳'].map((name,i)=>({name,hair:i,tone:i%3,col:i,x:[-2,2,1.6,-1.6][i],y:[1.6,-1.6,2,-2][i],dir:i*1.6,step:0,wait:.3+i*.7,task:null,say:'',sayT:0,st:(DATA.crew.find(c=>c[0]===name)||[name,0,0,0])}));
@@ -462,7 +487,7 @@ DATA.years.forEach(y=>put($('year'),'option',y+' 年').value=y);if(!DATA.years.i
 $('play').onclick=()=>{playing=!playing;if(playing&&day>=TODAY)day=1;sync()};$('day').oninput=e=>{playing=false;day=+e.target.value;sync()};
 $('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('stage').requestFullscreen()}catch(e){toast('這裡不能開全螢幕，請把網頁單獨開啟再試')}};
 team();card();sync();
-try{view3=make3D();crew.forEach((p,i)=>portrait(i));$('wait').hidden=true}catch(e){console.error(e);$('wait').hidden=false;$('wait').textContent='這個瀏覽器無法顯示 3D，請換 Chrome、Edge 或 Safari 再試。'}
+try{view3=make3D();crew.forEach((p,i)=>portrait(i));$('wait').hidden=true}catch(e){console.error(e);$('load').remove();$('wait').hidden=false;$('wait').textContent='這個瀏覽器無法顯示 3D，請換 Chrome、Edge 或 Safari 再試。'}
 // ── 設定：用系統的帳號密碼解鎖，造型存在後端（指令碼屬性 MAKER_LOOKS）──
 let open=false,idle=0,busy=false;const dirty=()=>JSON.stringify(look4())!==saved;
 function touch(){const d=dirty();$('sSave').disabled=busy||!d;$('sUndo').disabled=!d;$('sState').textContent=busy?'儲存中…':d?'有變更還沒儲存':'造型已儲存，大家打開都一樣'}
@@ -477,11 +502,11 @@ $('sClose').onclick=()=>{if(busy)return;if(dirty()&&$('sClose').dataset.ask!=='1
 $('sSave').onclick=async()=>{const d=look4();busy=true;touch();try{const q=await post({action:'saveMakerLooks',token:link().token,data:d});if(!q.success)throw Error(q.message);saved=JSON.stringify(d);calm();toast('造型儲存好了')}catch(e){toast('沒有存成功：'+(e.message||'請確認網路後再按一次'))}finally{busy=false;touch()}};
 for(const n of['pointerdown','keydown'])addEventListener(n,()=>idle=Date.now(),true);setInterval(()=>{if(open&&!busy&&Date.now()-idle>3e5){shut();toast('太久沒動作，設定已自動上鎖')}},5000);
 touch();
-let pv=0;function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.1,(ms-pv)/1000);if(dt<.012)return;pv=ms;
+let pv=0,drawn=false;function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.1,(ms-pv)/1000);if(dt<.012)return;pv=ms;
   if(playing){day=Math.min(TODAY,day+dt*TODAY/30);if(day>=TODAY)playing=false;sync()}
   houses.forEach(h=>{const g=h.born<=day?1:0;if(reduce){h.s=g;return}h.v+=((g-h.s)*120-h.v*13)*Math.min(dt,.03);h.s=Math.max(0,h.s+h.v*Math.min(dt,.03))});
   flowers.forEach(f=>{const g=isIn(f)?1:0;f.d=Math.abs(g-f.s)>.002;if(f.d)f.s=reduce?g:f.s+(g-f.s)*Math.min(1,dt*7);else if(f.s!==g){f.s=g;f.d=true}});
-  if(!reduce)crew.forEach(p=>move(p,dt));if(view3)view3.frame(ms/1000,dt)}
+  if(!reduce)crew.forEach(p=>move(p,dt));if(view3){view3.frame(ms/1000,dt);if(!drawn){drawn=true;requestAnimationFrame(()=>document.body.classList.add('drawn'))}}}
 requestAnimationFrame(loop);
 
 }
