@@ -39,21 +39,23 @@ body.drawn #load{opacity:0;pointer-events:none}
 #load .run{display:flex;gap:18px;align-items:flex-end;height:96px}
 .fm{position:relative;width:40px;height:78px;animation:hop .42s ease-in-out infinite alternate}
 .fm:nth-child(2){animation-delay:-.1s}.fm:nth-child(3){animation-delay:-.2s}.fm:nth-child(4){animation-delay:-.3s}
-.fm .hat{position:absolute;left:-4px;top:2px;width:48px;height:9px;border-radius:50%;background:#f0d27a;z-index:3}
-.fm .hat::before{content:'';position:absolute;left:12px;top:-11px;width:24px;height:15px;border-radius:9px 9px 3px 3px;background:#f0d27a;box-shadow:inset 0 -4px 0 var(--c)}
-.fm .head{position:absolute;left:5px;top:6px;width:30px;height:28px;border-radius:50%;background:#ffdcc4;z-index:2}
-.fm .head::before,.fm .head::after{content:'';position:absolute;top:12px;width:4px;height:6px;border-radius:50%;background:#33282a}.fm .head::before{left:8px}.fm .head::after{right:8px}
-.fm .hair{position:absolute;left:3px;top:8px;width:34px;height:22px;border-radius:50% 50% 40% 40%;background:var(--h);z-index:1}
-.fm .body{position:absolute;left:8px;top:32px;width:24px;height:26px;border-radius:10px 10px 6px 6px;background:var(--c);z-index:2}
-.fm .leg{position:absolute;top:54px;width:7px;height:16px;border-radius:4px;background:#3d3430;transform-origin:top;animation:leg .21s linear infinite alternate}
-.fm .leg.l{left:12px}.fm .leg.r{left:21px;animation-delay:-.21s}
-.fm .arm{position:absolute;top:35px;width:6px;height:16px;border-radius:4px;background:var(--c);transform-origin:top;animation:leg .21s linear infinite alternate-reverse;filter:brightness(1.1)}
-.fm .arm.l{left:4px}.fm .arm.r{left:30px;animation-direction:alternate}
+.fm .hat{position:absolute;left:-2px;top:3px;width:46px;height:8px;border-radius:50%;background:#f0d27a;z-index:4;transform:rotate(-6deg)}
+.fm .hat::before{content:'';position:absolute;left:10px;top:-11px;width:22px;height:14px;border-radius:9px 9px 3px 3px;background:#f0d27a;box-shadow:inset 0 -4px 0 var(--c)}
+.fm .head{position:absolute;left:7px;top:7px;width:28px;height:27px;border-radius:50%;background:#ffdcc4;z-index:2}
+.fm .head::before{content:'';position:absolute;right:6px;top:12px;width:4px;height:6px;border-radius:50%;background:#33282a}
+.fm .head::after{content:'';position:absolute;right:-3px;top:15px;width:7px;height:6px;border-radius:50%;background:#ffcdb0}
+.fm .hair{position:absolute;left:4px;top:8px;width:20px;height:24px;border-radius:55% 30% 35% 60%;background:var(--h);z-index:3}
+.fm .body{position:absolute;left:11px;top:32px;width:20px;height:25px;border-radius:9px 10px 6px 6px;background:var(--c);z-index:2}
+.fm .leg{position:absolute;left:17px;top:53px;width:7px;height:17px;border-radius:4px;background:#3d3430;transform-origin:top;animation:leg .21s linear infinite alternate}
+.fm .leg.l{filter:brightness(.7);z-index:1}.fm .leg.r{z-index:2;animation-delay:-.21s}
+.fm .arm{position:absolute;left:18px;top:35px;width:6px;height:16px;border-radius:4px;background:var(--c);transform-origin:top;animation:leg .21s linear infinite alternate}
+.fm .arm.l{z-index:1;filter:brightness(.8)}.fm .arm.r{z-index:3;animation-delay:-.21s;filter:brightness(1.1)}
 .fm .dust{position:absolute;left:-10px;bottom:-2px;width:12px;height:8px;border-radius:50%;background:#fff;opacity:0;animation:dust .84s ease-out infinite}
 #load .ground{width:250px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#9fd67f 0 18px,#8cc873 18px 36px);animation:roll .5s linear infinite}
 #load p{margin:0;font-weight:700;color:var(--ink)}
-#load p span{display:inline-block;animation:hop .42s ease-in-out infinite alternate}#load p span:nth-child(2){animation-delay:-.14s}#load p span:nth-child(3){animation-delay:-.28s}
-@keyframes hop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}
+#load p span{display:inline-block;animation:bob .42s ease-in-out infinite alternate}#load p span:nth-child(2){animation-delay:-.14s}#load p span:nth-child(3){animation-delay:-.28s}
+@keyframes hop{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(-16px) rotate(10deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 @keyframes leg{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
 @keyframes dust{0%{opacity:.8;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-22px) scale(1.4)}}
 @keyframes roll{to{background-position:-36px 0}}
