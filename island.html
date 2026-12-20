@@ -123,11 +123,11 @@ const houses=[],flowers=[],trees=[];
 DATA.shiCat.forEach(([c,s,n])=>{if(!n)return;const k=shopOf(DATA.cats[c]);let h=houses.find(q=>q.cat===k&&q.name===s);if(!h)houses.push(h={cat:k,name:s,job:JOB_OF(s),qty:0,s:1,v:0,use:0});h.qty+=n});
 CATS.forEach((q,k)=>{if(k>=STOVE)return;const n=DATA.herbs.filter(f=>shopOf(DATA.cats[f[0]])===k).length;if(n&&!houses.some(h=>h.cat===k))houses.push({cat:k,name:'各單位',job:-1,qty:n,s:1,v:0,use:0})});
 const sp={stove:{cat:STOVE,name:'藥爐坊',special:'stove',qty:DATA.stoves.length,s:1,v:0,use:0},acad:{cat:ACAD,name:'書院',special:'acad',qty:DATA.scrolls.length,s:1,v:0,use:0}};houses.push(sp.stove,sp.acad);
-houses.forEach(h=>{h.k=rnd();h.fl=h.special?2:h.qty>=40?3:h.qty>=12?2:1});
+const PER=10,MAXF=6;houses.forEach(h=>{h.k=rnd();h.fl=h.special?2:1});
 // 藥草種在同一個工坊、同職類的房子旁邊（照件數比例分）
 const pickH=(k,j)=>{let L=houses.filter(h=>h.cat===k&&!h.special&&h.job===j);if(!L.length)L=houses.filter(h=>h.cat===k&&!h.special);if(!L.length)return null;const t=L.reduce((a,h)=>a+h.qty,0);let r=rnd()*t;for(const h of L){r-=h.qty;if(r<=0)return h}return L[L.length-1]};
 const herbH=DATA.herbs.map(f=>pickH(shopOf(DATA.cats[f[0]]),f[2]));herbH.forEach(h=>{if(h)h.use++});
-const maxUse=Math.max(1,...houses.map(h=>h.special?0:h.use));houses.forEach(h=>{h.sc=h.special?1.25:.84+.1*h.k+.34*Math.sqrt(h.use/maxUse)}); // 越常送單的房子越大
+const maxUse=Math.max(1,...houses.map(h=>h.special?0:h.use));houses.forEach(h=>{h.sc=h.special?1.25:.9+.08*h.k+.14*Math.sqrt(h.use/maxUse);if(!h.special)h.fl=Math.min(MAXF,1+Math.floor(h.use/PER))}); // 每 PER 件蓋一層，播放時一層層長高
 const cnt=CATS.map((c,i)=>houses.filter(h=>h.cat===i).length),blob=[{r:3.7,x:0,y:0,fix:1}];
 const HILL={r:5.4,x:-6,y:-21};
 const vill=CATS.map((c,i)=>{const r=1.62*Math.sqrt(cnt[i]+1)+1;if(i>=STOVE){const k=i===STOVE?-1:1;const b={r,x:HILL.x+k*(HILL.r+r+.2),y:HILL.y-.8};blob.push(b);return b}const HA=Math.atan2(HILL.y,HILL.x),a=HA+1.5+i*(2*PI-3)/(STOVE-1)+(rnd()-.5)*.15;const b={r,x:Math.cos(a)*(5+r),y:Math.sin(a)*(5+r)};blob.push(b);return b});
@@ -176,7 +176,7 @@ const fits=p=>inland(p)>2.3&&!near(p,1.12)&&!onPath(p)&&!taken(p)&&dist(p,LAKE)>
 function spot(h){let r=h?h.r||1.9:0;for(let n=0;n<600;n++){let p;if(h){if(n%20===19)r+=.15;const a=rnd()*6.283,q=1.1+Math.sqrt(rnd())*(r-1.1);p={x:h.x+Math.cos(a)*q,y:h.y+Math.sin(a)*q}}else{const a=rnd()*6.283,q=Math.sqrt(rnd())*ISL;p={x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}}if(fits(p)){if(h)h.r=Math.max(1.9,r-.1);return p}}return null}
 DATA.herbs.forEach(([c,t,j,d],i)=>{const h=herbH[i],p=spot(h)||spot(null)||{x:(rnd()-.5)*6,y:6*(rnd()-.5)+9};const f={...p,h,t:Math.max(0,Math.min(2,t)),r:j>=0&&j<4?j:4,day:d,s:1,w:.85+rnd()*.35,a:rnd()*6};flowers.push(f);f.z=high(f.x,f.y);const k=cell(f.x,f.y);grid.has(k)?grid.get(k).push(f):grid.set(k,[f])});
 const uses=new Map();flowers.forEach(f=>{if(f.h){if(!uses.has(f.h))uses.set(f.h,[]);uses.get(f.h).push(f)}});const used=h=>uses.get(h)||[];
-houses.forEach(h=>h.born=h.special?1:used(h).reduce((m,f)=>Math.min(m,f.day),TODAY>1?2:1));
+houses.forEach(h=>{const L=used(h);h.born=h.special?1:L.length?Math.min(...L.map(f=>f.day)):TODAY+1}); // 第一張單那天才蓋房子
 // ── 匠師資料 ──
 let showNames=true;
 const crew=['沈俞汎','王馨珮','歐馨憶','楊琇淳'].map((name,i)=>({name,hair:i,tone:i%3,col:i,x:[-2,2,1.6,-1.6][i],y:[1.6,-1.6,2,-2][i],dir:i*1.6,step:0,wait:.3+i*.7,task:null,say:'',sayT:0,st:(DATA.crew.find(c=>c[0]===name)||[name,0,0,0])}));
@@ -233,7 +233,7 @@ function make3D(){
   // 工坊：白牆紅柱、彩色屋瓦、屋簷翹角、門口掛紅燈籠
   const winM=new T3.MeshStandardMaterial({color:lin('#fbe3b0'),emissive:lin('#ffbf47'),emissiveIntensity:0,roughness:.3}),lantM=new T3.MeshStandardMaterial({vertexColors:true,emissive:lin('#ff6a2a'),emissiveIntensity:0,roughness:.6}),hs=[],fires=[];
   const WALL=['#fff8ec','#fdeedd','#f4f3ea','#fff3e4','#f7efe6'];
-  const build=h=>{const st=h.cat,v=h.k,c=shadeHex(CATS[st][1],.9+.2*((v*7)%1)),wall=WALL[Math.floor(v*97)%5],trim='#cf4a36',P=[],G=[],LN=[];let fl=h.fl,W=.62;
+  const build=(h,FL)=>{const st=h.cat,v=h.k,c=shadeHex(CATS[st][1],.9+.2*((v*7)%1)),wall=WALL[Math.floor(v*97)%5],trim='#cf4a36',P=[],G=[],LN=[];let fl=FL,W=.62;
     const round=st===4,n=round?2:6.5,seg=round?8:36;
     const win=(x,y,z,a,k=1)=>{P.push([box(.32*k,.36*k,.05),'#a8764d',[x,y,z],1,[0,a,0]]);G.push([box(.24*k,.28*k,.07),'#fff',[x,y,z],1,[0,a,0]]);for(const q of[-.06,.06])P.push([box(.018,.28*k,.08),'#a8764d',[x+Math.cos(a)*q*k,y,z-Math.sin(a)*q*k],1,[0,a,0]]);P.push([box(.24*k,.018,.08),'#a8764d',[x,y,z],1,[0,a,0]])};
     P.push([block(W+.18,.7,.05,n),'#d8bf9b',[0,-.6,0]],[block(W+.24,.14,.04,n),'#e9dcc6',[0,0,0]]);
@@ -259,8 +259,8 @@ function make3D(){
     else if(st===5){P.push([rod(.025,.9),'#8a5a3c',[e[0],.4,e[2]]]);LN.push(...at(lanG(1.4),e[0],.9,e[2]))}
     else if(st===6)P.push([ring(.22,.04),'#a8764d',[e[0],.3,e[2]]],[box(.42,.03,.03),'#a8764d',[e[0],.3,e[2]]],[box(.03,.42,.03),'#a8764d',[e[0],.3,e[2]]],[rod(.04,.12),'#8a5a3c',[e[0],.3,e[2]],1,[PI/2,0,0]],[box(.06,.12,.06),'#8a5a3c',[e[0],.05,e[2]]]);
     else P.push([box(.36,.22,.24),'#a8764d',[e[0],.11,e[2]]],[box(.38,.03,.26),'#f2c14e',[e[0],.16,e[2]]],[loft([[.001,0],[.19,0],[.19,.08],[.001,.1]],6,4),'#8a5a3c',[e[0],.22,e[2]],[1,1,.68],[0,PI/4,0]],[SPH(8,6),'#f2c14e',[e[0]-.3,.07,e[2]+.05],.07]);
-    const g=new T3.Group();g.add(mesh(bake(P)),new T3.Mesh(bake(G),winM),mesh(bake(LN),lantM));g.position.set(h.x,h.z+.02,h.y);g.rotation.y=h.rot;g.userData.h=h;scene.add(g);hs.push(g)};
-  houses.forEach(build);
+    const g=new T3.Group();g.add(mesh(bake(P)),new T3.Mesh(bake(G),winM),mesh(bake(LN),lantM));return g};
+  houses.forEach(h=>{const g=new T3.Group();h.vars=[];for(let f=1;f<=h.fl;f++){if(h.special&&f<h.fl)continue;const o=build(h,f);o.visible=f===h.fl;g.add(o);h.vars.push(o)}h.cur=h.special?1:h.fl;g.position.set(h.x,h.z+.02,h.y);g.rotation.y=h.rot;g.userData.h=h;scene.add(g);hs.push(g)});
   const fireM=new T3.MeshBasicMaterial({color:'#ff9a3a'}),fireO=fires.map(f=>{const o=new T3.Mesh(new T3.ConeGeometry(.15+.1*f.k,.25+.45*f.k,8),fireM);scene.add(o);o.userData=f;return o});
   // 山頂的老樟樹：每一年長一根枝，掛的燈籠越多，那年做的件數越多
   {const T=DATA.trees.length?DATA.trees:[[YEAR,0]],mx=Math.max(1,...T.map(t=>t[1])),B=[[rod(.26,2.2,.18),'#8a5a3c',[0,1.1,0]],[SPH(),'#5fae6b',[0,2.6,0],[1.25,.9,1.25]],[SPH(),'#76c07a',[-.55,2.95,.3],.75],[SPH(),'#86cb86',[.5,3.1,-.2],.7]],LB=[];
@@ -376,7 +376,7 @@ function make3D(){
     clouds.forEach((o,i)=>{o.position.x+=Math.sin(m*.15+i*2)*dt*.25;o.position.y+=Math.cos(m*.5+i)*dt*.06});
     FLEET.forEach(({o,at,w,i})=>{const[x,y]=at(m),[x2,y2]=at(m+.1);o.rotation.y=Math.atan2(x2-x,y2-y);if(w){o.position.set(x,SEA+.08+Math.sin(m*.9+i*2)*.2,y);o.rotation.x=-Math.cos(m*.9+i*2)*.13}else{o.position.set(x,SEA+.04+Math.sin(m*1.5+i)*.05,y);o.rotation.z=Math.sin(m*1.2+i*1.7)*.06}});
     SP.forEach(({o,k},n)=>{const c=(m*.28+n*.37)%1;for(let q=0;q<10;q++){const t=c*2.4-q*.05,on=!reduce&&t>0&&t<1,a=q*2.4,s=on?.075*k*(1-t*.5):.0001;spout.setMatrixAt(n*10+q,M.compose(V.set(o.position.x+Math.cos(a)*t*.45*k,o.position.y+.6*k+(t*2.6-t*t*2.5)*k,o.position.z+Math.sin(a)*t*.45*k),Q.identity(),S3.set(s,s,s)))}});spout.instanceMatrix.needsUpdate=true;
-    hs.forEach(g=>{const h=g.userData.h;if(h.special==='tree')return;g.visible=h.s>.01;g.scale.set(1+(1-h.s)*.1,Math.max(.01,h.s),1+(1-h.s)*.1).multiplyScalar(Math.min(1,.4+h.s*.6)*h.sc)});
+    hs.forEach(g=>{const h=g.userData.h;if(h.special==='tree')return;if(!h.special&&h.vars){const f=Math.min(h.vars.length,1+Math.floor(used(h).filter(isIn).length/PER));if(f!==h.cur){h.cur=f;h.vars.forEach((o,i)=>o.visible=i===f-1);if(!reduce&&h.s>.9)h.s=.8}}g.visible=h.s>.01;g.scale.set(1+(1-h.s)*.1,Math.max(.01,h.s),1+(1-h.s)*.1).multiplyScalar(Math.min(1,.4+h.s*.6)*h.sc)});
     fireO.forEach(o=>{const f=o.userData,h=f.h,c=Math.cos(h.rot),s=Math.sin(h.rot),x=f.x*h.sc,z=f.z*h.sc;o.position.set(h.x+x*c+z*s,h.z+.5*h.sc+Math.sin(m*8+f.x*9)*.02,h.y-x*s+z*c);o.scale.set(1,1+.18*Math.sin(m*9+f.z*7),1)});
     glows.forEach(o=>{const h=o.userData.h;o.visible=h.L||h.s>.6});pickRing.position.set(sel.x,(sel.z||0)+.22,sel.y);pickRing.scale.setScalar((sel.sc||1)*1.05);pickRing.visible=(sel.s??1)>.5;
     beds.forEach(o=>{if(o.userData.L.some(f=>f.d)){plant(o)}});
@@ -413,7 +413,7 @@ function card(){const h=sel,I=$('cInfo'),B=$('cBars');I.textContent='';B.textCon
   else if(h.special==='stove'){$('cName').textContent='藥爐坊（視訊影片）';kv([['製作中',DATA.stoves.length+' 支（爐火越旺越接近完成）'],[YEAR+' 年完成',Object.values(DATA.pills).reduce((a,b)=>a+b,0)+' 支']]);DATA.stages.forEach(s=>bar(B,s,'#e2604d'));fill(B,DATA.stages.map((s,i)=>DATA.stoves.filter(x=>x===i).length))}
   else if(h.special==='acad'){$('cName').textContent='書院（輔導教材）';const L=DATA.scrolls.filter(s=>s[2]<=day);kv([['竹簡',L.length+' 卷（一筆輔導一卷）']]);DATA.tmCats.forEach(c=>bar(B,c,'#7fb85a'));fill(B,DATA.tmCats.map((c,i)=>L.filter(s=>s[0]===i).length))}
   else if(h.special==='vill'){const k=h.cat,c=CATS[k];$('cName').textContent=c[0]+'＝'+c[2].join('、');const L=flowers.filter(f=>isIn(f)&&f.h&&f.h.cat===k),H=houses.filter(o=>o.cat===k&&!o.special).map(o=>[o.name==='其他'?'其他單位':o.name,used(o).filter(isIn).length]).sort((a,b)=>b[1]-a[1]);kv([['申請單類別',c[2].join('、')],[YEAR+' 年',L.length+' 件'],['說明','一間房子＝一個送單的師，下面是各師件數']]);H.forEach(q=>bar(B,q[0],c[1]));fill(B,H.map(q=>q[1]))}
-  else{$('cName').textContent=CATS[h.cat][0]+'（'+CATS[h.cat][2].join('、')+'）· '+(h.name==='其他'?'其他單位':h.name);const L=used(h).filter(isIn);kv([['類別',CATS[h.cat][2].join('、')],['送單的師',h.name==='其他'?'其他單位':h.name],[YEAR+' 年',L.length+' 件']]);HERBS.forEach((q,t)=>bar(B,q[1],'#8fbf6a',k=>herbIcon(k,t)));fill(B,HERBS.map((q,t)=>L.filter(f=>f.t===t).length))}
+  else{$('cName').textContent=CATS[h.cat][0]+'（'+CATS[h.cat][2].join('、')+'）· '+(h.name==='其他'?'其他單位':h.name);const L=used(h).filter(isIn);kv([['類別',CATS[h.cat][2].join('、')],['送單的師',h.name==='其他'?'其他單位':h.name],[YEAR+' 年',L.length+' 件'],['樓層',(h.cur||1)+' 層（每 '+PER+' 件蓋一層，最高 '+MAXF+' 層）']]);HERBS.forEach((q,t)=>bar(B,q[1],'#8fbf6a',k=>herbIcon(k,t)));fill(B,HERBS.map((q,t)=>L.filter(f=>f.t===t).length))}
   $('pick').value=h.special==='vill'?'':h.special?h.special:houses.indexOf(h)}
 let last='';function stats(){const n=HERBS.map(()=>0),j=JOBS.map(()=>0);flowers.forEach(f=>{if(isIn(f)){n[f.t]++;j[f.r]++}});const key=n.join()+'|'+j.join();if(key===last)return;last=key;$('sHead').textContent=day<TODAY?`到 ${label(day)}，島上長了`:`${YEAR} 年島上長了`;$('sBig').textContent=n.reduce((a,b)=>a+b,0)+' 株藥草';$('sSub').textContent='一張結案的申請單是一株藥草，取消的不算；藥草種類是申請單的類型。';fill($('bars'),n);fill($('jobs'),j);[...$('jobs').children].forEach((b,i)=>b.hidden=i===4&&!j[4]);card()}
 HERBS.forEach((q,t)=>bar($('bars'),q[1],['#c8342b','#9fb3a0','#f2d36b'][t],k=>herbIcon(k,t)));JOBS.forEach(q=>bar($('jobs'),q[0],q[1]==='#ffffff'?'#d9ccb8':q[1]));
