@@ -129,8 +129,9 @@ const pickH=(k,j)=>{let L=houses.filter(h=>h.cat===k&&!h.special&&h.job===j);if(
 const herbH=DATA.herbs.map(f=>pickH(shopOf(DATA.cats[f[0]]),f[2]));herbH.forEach(h=>{if(h)h.use++});
 const maxUse=Math.max(1,...houses.map(h=>h.special?0:h.use));houses.forEach(h=>{h.sc=h.special?1.25:.84+.1*h.k+.34*Math.sqrt(h.use/maxUse)}); // 越常送單的房子越大
 const cnt=CATS.map((c,i)=>houses.filter(h=>h.cat===i).length),blob=[{r:3.7,x:0,y:0,fix:1}];
-const vill=CATS.map((c,i)=>{const a=i*2*PI/NV+1.9+(rnd()-.5)*.4,r=1.62*Math.sqrt(cnt[i]+1)+1;const b={r,x:Math.cos(a)*(5+r),y:Math.sin(a)*(5+r)};blob.push(b);return b});
-const HILL={r:5.4,x:-6,y:-21},LAKE={r:3.1,x:12,y:-9};blob.push(HILL,LAKE);
+const HILL={r:5.4,x:-6,y:-21};
+const vill=CATS.map((c,i)=>{const r=1.62*Math.sqrt(cnt[i]+1)+1;if(i>=STOVE){const k=i===STOVE?-1:1;const b={r,x:HILL.x+k*(HILL.r+r+.2),y:HILL.y-.8};blob.push(b);return b}const HA=Math.atan2(HILL.y,HILL.x),a=HA+1.5+i*(2*PI-3)/(STOVE-1)+(rnd()-.5)*.15;const b={r,x:Math.cos(a)*(5+r),y:Math.sin(a)*(5+r)};blob.push(b);return b});
+const LAKE={r:3.1,x:12,y:-9};blob.push(HILL,LAKE);
 for(let n=0;n<500;n++){for(const a of blob){if(a.fix)continue;a.x*=.994;a.y*=.994;for(const b of blob){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01,o=a.r+b.r-d;if(o>0){a.x+=dx/d*o*.5;a.y+=dy/d*o*.5}}}}
 const EN=240,raw=[...Array(EN)].map((_,i)=>{const t=i/EN*2*PI;let m=5;for(const b of blob){const d=Math.hypot(b.x,b.y),D=Math.atan2(b.y,b.x)-t,q=b.r*b.r-(d*Math.sin(D))**2;if(q>0&&(d<b.r||Math.cos(D)>0))m=Math.max(m,d*Math.cos(D)+Math.sqrt(q))}return m});
 const blur=(L,w)=>L.map((_,i)=>{let a=0,c=0;for(let k=-w*2;k<=w*2;k++){const g=Math.exp(-k*k/(w*w));a+=L[(i+k+EN)%EN]*g;c+=g}return a/c});
@@ -167,8 +168,8 @@ const fences=vill.map((v,i)=>{const N=72,own=houses.filter(h=>h.cat===i);let R=[
   out.forEach(p=>p.gate=onWay(p,.72));return out});
 const FP=fences.flat().filter(p=>!p.gate),atFence=(p,w)=>FP.some(q=>Math.abs(q.x-p.x)<w&&Math.abs(q.y-p.y)<w&&dist(q,p)<w);
 // 樹：成片的小樹林、竹林
-{const groves=[...Array(Math.round(9*F))].map(()=>{const a=rnd()*2*PI,q=Math.sqrt(rnd())*ISL;return{x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}});groves.push({x:HILL.x+3.5,y:HILL.y+4},{x:HILL.x-4,y:HILL.y+3},{x:HILL.x+5,y:HILL.y},{x:LAKE.x+2,y:LAKE.y-3},{x:LAKE.x+3.4,y:LAKE.y+2});
-for(const g of groves){const bam=rnd()<.5;for(let n=0,c=3+rnd()*6;n<40&&c>0;n++){const a=rnd()*2*PI,q=Math.sqrt(rnd())*3,p={x:g.x+Math.cos(a)*q,y:g.y+Math.sin(a)*q,k:rnd(),bam};if(inland(p)>2.4&&!near(p,1.55)&&!onWay(p,.8)&&dist(p,LAKE)>LAKE.r+.3&&Math.hypot(p.x,p.y)>3.6&&dist(p,HILL)>3.4&&!atFence(p,.55)&&!trees.some(t=>dist(t,p)<.95)){trees.push(p);c--}}}}
+{const groves=[...Array(Math.round(4*F))].map(()=>{const a=rnd()*2*PI,q=Math.sqrt(rnd())*ISL;return{x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}});groves.push({x:HILL.x+3.5,y:HILL.y+4},{x:HILL.x-4,y:HILL.y+3},{x:HILL.x+5,y:HILL.y},{x:LAKE.x+2,y:LAKE.y-3},{x:LAKE.x+3.4,y:LAKE.y+2});
+for(const g of groves){const bam=rnd()<.3;for(let n=0,c=2+rnd()*3;n<40&&c>0;n++){const a=rnd()*2*PI,q=Math.sqrt(rnd())*3,p={x:g.x+Math.cos(a)*q,y:g.y+Math.sin(a)*q,k:rnd(),bam};if(inland(p)>2.4&&!near(p,2.6)&&!onWay(p,.8)&&dist(p,LAKE)>LAKE.r+.3&&!vill.some((v,i)=>i<STOVE&&dist(v,p)<v.r+.6)&&Math.hypot(p.x,p.y)>3.6&&dist(p,HILL)>3.4&&!atFence(p,.55)&&!trees.some(t=>dist(t,p)<.95)){trees.push(p);c--}}}}
 for(const[a,q,k]of[[.9,1.4,.2],[2.2,1.5,.7],[3.9,1.9,.3],[5.2,1.7,.8]])trees.push({x:HILL.x+Math.cos(a)*q,y:HILL.y+Math.sin(a)*q,k});
 const G=.34,grid=new Map(),cell=(x,y)=>Math.floor(x/G)+','+Math.floor(y/G),taken=p=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const q=grid.get(cell(p.x+i*G,p.y+j*G));if(q&&q.some(f=>dist(f,p)<.33))return true}return false};
 const fits=p=>inland(p)>2.3&&!near(p,1.12)&&!onPath(p)&&!taken(p)&&dist(p,LAKE)>LAKE.r&&dist(p,HILL)>4.2&&!atFence(p,.24)&&!trees.some(t=>dist(t,p)<.55);
@@ -323,7 +324,7 @@ function make3D(){
     return bake(p)};
   const beds=[];HERBS.forEach((hb,t)=>JOBS.forEach((j,r)=>{const L=flowers.filter(f=>f.t===t&&f.r===r);if(!L.length)return;const o=new T3.InstancedMesh(herbG(t,j[1]),clay,L.length);o.castShadow=flowers.length<700;o.receiveShadow=true;o.frustumCulled=false;o.userData.L=L;scene.add(o);beds.push(o)}));
   const V=new T3.Vector3(),S3=new T3.Vector3();
-  const plant=o=>{o.userData.L.forEach((f,i)=>{const s=Math.max(.0001,f.s*f.w*1.25);o.setMatrixAt(i,M.compose(V.set(f.x,f.z,f.y),Q.setFromEuler(E.set(0,f.a,0)),S3.set(s,s,s)))});o.instanceMatrix.needsUpdate=true};beds.forEach(plant);
+  const plant=o=>{o.userData.L.forEach((f,i)=>{const s=Math.max(.0001,f.s*f.w*1.45);o.setMatrixAt(i,M.compose(V.set(f.x,f.z,f.y),Q.setFromEuler(E.set(0,f.a,0)),S3.set(s,s,s)))});o.instanceMatrix.needsUpdate=true};beds.forEach(plant);
   // 匠師公仔：古裝長袍、髮髻插簪、提著採藥的竹籃
   const doll=p=>{const g=new T3.Group(),hc=TONE[p.tone],c=BAND[p.col],skin='#ffdcc4',B=[
       [loft([[.001,0],[.25,0],[.27,.05],[.22,.22],[.15,.4],[.001,.42]]),c,[0,.05,0]],[loft([[.001,0],[.2,0],[.22,.05],[.2,.18],[.12,.3],[.001,.31]]),shadeHex(c,1.12),[0,.18,0]],
