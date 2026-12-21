@@ -102,7 +102,11 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .cal-cell:hover{background:#fdf6f6;}
 .cal-cell.out{background:#f8f9fa;}
 .cal-cell.out .cal-dnum{color:#9aa0a6;}
-.cal-dnum{text-align:center;font-size:.82rem;font-weight:600;color:#3c4043;margin-bottom:3px;}
+.cal-dnum{text-align:center;font-size:.82rem;font-weight:600;color:#3c4043;margin-bottom:3px;position:relative;}
+/* 請假人員：日期右側的灰色小圓圈（名字尾字） */
+.cal-lv{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;}
+.cal-lv i{font-style:normal;width:20px;height:20px;line-height:20px;border-radius:50%;background:#e5e7eb;color:#4b5563;font-size:.68rem;font-weight:600;text-align:center;border:1.5px solid #fff;margin-left:-4px;box-sizing:content-box;}
+.cal-lv i:first-child{margin-left:0;}
 .cal-dnum span{display:inline-block;min-width:26px;height:26px;line-height:26px;border-radius:13px;padding:0 5px;}
 .cal-dnum span.today{background:var(--ac);color:#fff;font-weight:700;}
 .cal-ev{font-size:.76rem;color:#3c4043;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 5px;border-radius:5px;margin-bottom:2px;cursor:pointer;line-height:18px;}
@@ -163,7 +167,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .up-list{overflow-y:auto;}
 @media (min-width:992px){.cal-wrap{align-items:stretch;}.cal-side .up-card{flex:1;min-height:0;display:flex;flex-direction:column;}.up-list{flex:1;min-height:0;}}
 @media (max-width:991.98px){.cal-wrap{flex-direction:column;align-items:stretch;}.cal-side{width:auto;flex:none;order:2;}.cal-side .mini-card{display:none;}.up-list{max-height:none;}}
-@media (max-width:767.98px){.cal-cell{min-height:88px;padding:2px 1px;}.cal-ev{font-size:.62rem;padding:0 2px;line-height:15px;}.cal-ev.cal-bar.cont-l{margin-left:-1px;}.cal-ev.cal-bar.cont-r{margin-right:-1px;}.cal-t{display:none;}.cal-dnum{white-space:nowrap;font-size:.68rem;}.cal-dnum span{min-width:22px;height:22px;line-height:22px;}.cal-more{font-size:.6rem;white-space:nowrap;padding:0 2px;}}
+@media (max-width:767.98px){.cal-cell{min-height:88px;padding:2px 1px;}.cal-ev{font-size:.62rem;padding:0 2px;line-height:15px;}.cal-ev.cal-bar.cont-l{margin-left:-1px;}.cal-ev.cal-bar.cont-r{margin-right:-1px;}.cal-t{display:none;}.cal-dnum{white-space:nowrap;font-size:.68rem;}.cal-lv{position:static;transform:none;justify-content:center;margin-top:1px;min-height:16px;}.cal-lv i{width:14px;height:14px;line-height:14px;font-size:.55rem;border-width:1px;margin-left:-5px;}.cal-dnum span{min-width:22px;height:22px;line-height:22px;}.cal-more{font-size:.6rem;white-space:nowrap;padding:0 2px;}}
 /* 視訊影片 */
 #panel-video .card{overflow:hidden;}
 .vd-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;}
@@ -5445,6 +5449,7 @@ async function loadCalendar(navOnly){
   const grid = document.getElementById('calGrid'); grid.style.opacity = '.55';
   const tok = '&token=' + encodeURIComponent(getToken());
   if(!navOnly) loadUpcoming(tok);
+  calLoadLeave(r, tok, !navOnly);
   try{
     const data = await fetchJson(API + '?action=queryCalendar&holidays=1&start=' + r.start + '&end=' + r.end + tok);
     if(!data.success){ toast('讀取日曆失敗', data.message, 'danger'); return; }
@@ -5454,6 +5459,36 @@ async function loadCalendar(navOnly){
     renderCalendar();
   }catch(err){ toast('連線失敗', err.message, 'danger'); }
   finally{ grid.style.opacity = ''; }
+}
+
+// ── 請假人員（讀班表的資料，日期右側顯示灰色小圓圈＋名字尾字） ──
+let calLeave = {};   // 年 → { entries, staff }；按重新整理才重讀
+function calLoadLeave(r, tok, fresh){
+  if (fresh) calLeave = {};
+  const ys = [...new Set([r.start.slice(0, 4), calAddDays(r.end, -1).slice(0, 4)])].filter(y => !calLeave[y]);
+  ys.forEach(y => {
+    calLeave[y] = { entries: [], staff: [], loading: true };
+    fetchJson(API + '?action=queryShifts&year=' + y + tok).then(data => {
+      calLeave[y] = data.success ? { entries: data.entries || [], staff: data.staff || [] } : { entries: [], staff: [] };
+      renderCalendar();
+    }).catch(() => { delete calLeave[y]; });
+  });
+}
+// 算不算請假：年假、用掉時數、各種假（加班、公出不算）
+function calIsLeave(code){
+  const p = sfParse(code);
+  return p.年 < 0 || p.時 < 0 || /補休|婚|喪|病|職|事|產|檢|陪|生|健|育|公(?!出)/.test(code);
+}
+function calLeaveList(d){ const L = calLeave[d.slice(0, 4)]; return L ? L.entries.filter(e => e.日期 === d && calIsLeave(e.內容)) : []; }
+// keep＝這一週有其他天有人請假：留一個空位，手機版跨天的橫條才不會上下錯開
+function calLeaveHtml(d, keep){
+  const L = calLeave[d.slice(0, 4)], list = calLeaveList(d);
+  if (!list.length) return keep ? '<div class="cal-lv"></div>' : '';
+  const order = L.staff.map(s => s.name);
+  list.sort((a, b) => order.indexOf(a.人員) - order.indexOf(b.人員));
+  return '<div class="cal-lv">' + list.map(e => { const st = L.staff.find(s => s.name === e.人員);
+    const sh = st ? st.short : e.人員.slice(-1);
+    return `<i title="${escapeHtml(e.人員 + '　' + e.內容)}">${escapeHtml(sh)}</i>`; }).join('') + '</div>';
 }
 
 // 即將到來的行程：今天起 30 天
@@ -5558,6 +5593,7 @@ function renderCalendar(){
     return A.start < B.start ? -1 : A.start > B.start ? 1 : 0;
   };
   const MAX = calMax; let html = '';
+  const wkLeave = Array.from({ length: r.weeks }, (_, w) => Array.from({ length: 7 }, (_, k) => calLeaveList(calAddDays(r.start, w * 7 + k)).length).some(Boolean));
   for (let i = 0; i < r.weeks * 7; i++) {
     const d = calAddDays(r.start, i);
     const inMonth = Number(d.slice(5, 7)) === calM;
@@ -5576,7 +5612,7 @@ function renderCalendar(){
     }).join('');
     const more = list.length > MAX ? `<div class="cal-more" onclick="event.stopPropagation();openCalDay('${d}')">還有 ${list.length - (MAX - 1)} 項</div>` : '';
     html += `<div class="cal-cell ${inMonth ? '' : 'out'}" onclick="openCalModal(null,'${d}')">
-      <div class="cal-dnum"><span class="${d === today ? 'today' : ''}">${label}</span></div>${evHtml}${more}</div>`;
+      <div class="cal-dnum"><span class="${d === today ? 'today' : ''}">${label}</span>${calLeaveHtml(d, wkLeave[Math.floor(i / 7)])}</div>${evHtml}${more}</div>`;
   }
   document.getElementById('calGrid').innerHTML = html;
   renderMini();
