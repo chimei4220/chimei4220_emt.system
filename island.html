@@ -189,7 +189,7 @@ const lightA=-.12,dockA=2.35,angd=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
 const ER=blur(blur(raw,9).map((b,i)=>Math.max(b,raw[i])),3).map((b,i)=>{const t=i/EN*2*PI;return b+2.5+.75*Math.sin(t*5+1)+.5*Math.sin(t*9+2)+.35*Math.sin(t*14)+3.6*Math.exp(-Math.pow(angd(t,lightA)/.13,2))});
 const edge=a=>{const q=((a/(2*PI))%1+1)%1*EN,i=Math.floor(q),f=q-i;return ER[i%EN]*(1-f)+ER[(i+1)%EN]*f};
 // 農夫之家：碼頭小橋走過去的獨立小島，四位小農夫各一間家，中間的小廣場先空著，之後放功能（FA＝從小島往外海的方向）
-const FA=dockA,BR=4.2,FARM={r:7.6},FR=a=>FARM.r*(1+.13*Math.sin(3*a+1.3)+.07*Math.sin(5*a+.4)+.04*Math.sin(8*a+2))+2.4*Math.exp(-((Math.atan2(Math.sin(a-FA-1.3),Math.cos(a-FA-1.3))/.32)**2));   // 最後一項：橘屋頂那間後面往外凸一塊放摩天輪   // FR：小島在 a 方向的海岸線半徑（不規則）
+const FA=dockA,BR=4.2,FARM={r:7.6},FR=a=>FARM.r*(1+.13*Math.sin(3*a+1.3)+.07*Math.sin(5*a+.4)+.04*Math.sin(8*a+2))+3.6*Math.exp(-((Math.atan2(Math.sin(a-FA-1.3),Math.cos(a-FA-1.3))/.42)**2));   // 最後一項：橘屋頂那間後面往外凸一塊放摩天輪   // FR：小島在 a 方向的海岸線半徑（不規則）
 {const d=edge(dockA)+BR+FR(dockA+PI);FARM.x=Math.cos(dockA)*d;FARM.y=Math.sin(dockA)*d}
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ER.forEach((e,i)=>{const t=i/EN*2*PI,x=Math.cos(t)*e,y=Math.sin(t)*e;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
 const CX=(x0+x1)/2,CY=(y0+y1)/2,ISL=Math.max(...ER.map((e,i)=>{const t=i/EN*2*PI;return Math.hypot(Math.cos(t)*e-CX,Math.sin(t)*e-CY)})),F=ISL/11.6;
@@ -209,7 +209,7 @@ const homes=[0,1,2,3].map(i=>{const a=FA+[-1.85,-.62,.62,1.85][i],x=FARM.x+Math.
 houses.push(...homes);
 const PLAZA={special:'farm',name:'農夫之家',x:FARM.x,y:FARM.y,sc:1.6,s:1,fl:1,rot:0};
 // 摩天輪（農夫之家小島後面）：點一下就轉，隨機停在一位農夫的車廂，四人機率一樣
-const WHEEL={special:'wheel',name:'摩天輪',x:FARM.x+Math.cos(FA+1.3)*8.3,y:FARM.y+Math.sin(FA+1.3)*8.3,sc:1,s:1,fl:3,spin:null,win:-1};WHEEL.rot=Math.atan2(.3,.86);   // 輪面朝向一打開的全景鏡頭
+const WHEEL={special:'wheel',name:'摩天輪',x:FARM.x+Math.cos(FA+1.3)*8.1,y:FARM.y+Math.sin(FA+1.3)*8.1,sc:1,s:1,fl:3,spin:null,win:-1};WHEEL.rot=Math.atan2(.3,.86);   // 輪面朝向一打開的全景鏡頭
 const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const BUMPS=[[HILL.x,HILL.y,4.1,3.5],[HILL.x-2.7,HILL.y+1.3,2.7,2.1],[HILL.x+2.8,HILL.y+1.1,2.5,1.75]];
 // 地面高度：沙灘慢慢下到海裡、草地有起伏、後面有一座山、旁邊有蓮池
@@ -234,7 +234,7 @@ const FP=fences.flat().filter(p=>!p.gate),atFence=(p,w)=>FP.some(q=>Math.abs(q.x
 {const groves=[...Array(Math.round(4*F))].map(()=>{const a=rnd()*2*PI,q=Math.sqrt(rnd())*ISL;return{x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}});groves.push({x:HILL.x+3.5,y:HILL.y+4},{x:HILL.x-4,y:HILL.y+3},{x:HILL.x+5,y:HILL.y},{x:LAKE.x+2,y:LAKE.y-3},{x:LAKE.x+3.4,y:LAKE.y+2});
 for(const g of groves){const bam=rnd()<.3;for(let n=0,c=2+rnd()*3;n<40&&c>0;n++){const a=rnd()*2*PI,q=Math.sqrt(rnd())*3,p={x:g.x+Math.cos(a)*q,y:g.y+Math.sin(a)*q,k:rnd(),bam};if(inland(p)>2.4&&!near(p,2.6)&&!onWay(p,.8)&&dist(p,LAKE)>LAKE.r+.3&&!vill.some((v,i)=>i<STOVE&&dist(v,p)<v.r+.6)&&Math.hypot(p.x,p.y)>3.6&&dist(p,FARM)>2.3&&dist(p,HILL)>3.4&&!atFence(p,.55)&&!trees.some(t=>dist(t,p)<.95)){trees.push(p);c--}}}}
 for(const[a,q,k]of[[.9,1.4,.2],[2.2,1.5,.7],[3.9,1.9,.3],[5.2,1.7,.8]])trees.push({x:HILL.x+Math.cos(a)*q,y:HILL.y+Math.sin(a)*q,k});
-for(const[a,q,k]of[[1.25,.78,.5],[-1.25,.8,.62],[2.45,.72,.9],[-2.5,.74,.55]])trees.push({x:FARM.x+Math.cos(FA+a)*q*FR(FA+a),y:FARM.y+Math.sin(FA+a)*q*FR(FA+a),k});   // 農夫之家小島的樹
+for(const[a,q,k]of[[-1.25,.8,.62],[2.45,.72,.9],[-2.5,.74,.55]])trees.push({x:FARM.x+Math.cos(FA+a)*q*FR(FA+a),y:FARM.y+Math.sin(FA+a)*q*FR(FA+a),k});   // 農夫之家小島的樹
 const G=.34,grid=new Map(),cell=(x,y)=>Math.floor(x/G)+','+Math.floor(y/G),taken=p=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const q=grid.get(cell(p.x+i*G,p.y+j*G));if(q&&q.some(f=>dist(f,p)<.33))return true}return false};
 const fits=p=>dist(p,FARM)>FARM.r*1.3+1&&inland(p)>2.3&&!near(p,1.12)&&!onPath(p)&&!taken(p)&&dist(p,LAKE)>LAKE.r&&dist(p,HILL)>4.2&&!atFence(p,.24)&&!trees.some(t=>dist(t,p)<.55);
 const BIG=k=>k===2||k===4,LAT=k=>BIG(k)?[.66,.54]:[.5,.37];
@@ -339,6 +339,7 @@ function make3D(){
    B.push([rod(.09,.9),'#e2604d',[0,WH2,0],1,[PI/2,0,0]],[box(.4,.32,.3),'#ffd36e',[1.55,.32,.45]],[new T3.ConeGeometry(.36,.26,4),'#e2604d',[1.55,.61,.45],1,[0,PI/4,0]],[box(.32,.1,.02),'#fffaf0',[1.55,.38,.61]]);   // 支架、輪軸、旁邊的小售票亭
    wG.add(mesh(bake(B)))}
   const wheelR=new T3.Group();wheelR.position.y=WH2;wG.add(wheelR);
+  {const hit=new T3.Mesh(new T3.CylinderGeometry(2.1,2.1,4.4,16),new T3.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=2.1;wG.add(hit)}   // 看不見的點擊範圍：點輪子、中間空隙、支架、底座都算
   {const B=[];for(const z of[-.2,.2]){B.push([new T3.TorusGeometry(WR,.045,8,48),'#e2604d',[0,0,z]],[new T3.TorusGeometry(WR*.55,.03,6,32),'#ffd36e',[0,0,z]]);for(let k=0;k<8;k++){const a=k*PI/4;B.push([rod(.022,WR),'#fffaf0',[Math.cos(a)*WR/2,Math.sin(a)*WR/2,z],1,[0,0,a-PI/2]])}}
    for(let k=0;k<8;k++){const a=k*PI/4;B.push([rod(.025,.44),'#fffaf0',[Math.cos(a)*WR,Math.sin(a)*WR,0],1,[PI/2,0,0]],[SPH(8,6),k%2?'#ffd36e':'#ff8fa8',[Math.cos(a)*(WR+.06),Math.sin(a)*(WR+.06),.24],.05])}
    B.push([rod(.16,.5),'#ffd36e',[0,0,0],1,[PI/2,0,0]],[SPH(10,8),'#e2604d',[0,0,.27],.1]);wheelR.add(mesh(bake(B),clay,false))}
@@ -451,7 +452,7 @@ function make3D(){
   // 船和鯨魚
   const RS=blur(ER,14),rs=a=>RS[Math.floor((((a/(2*PI))%1+1)%1)*EN)%EN],loop=(a,off,L,w,sp,ph=0)=>m=>{const d=rs(a)+off,c=Math.cos(a),q=Math.sin(a),t=m*sp+ph,u=L*Math.cos(t),v=w*Math.sin(t);return[c*(d+v)-q*u,q*(d+v)+c*u]},RO=Math.max(...RS),angd2=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),
     // 外圈航線遇到農夫之家小島、技能島時往外繞一個大彎，不會從島上穿過去
-    BUMP=[[Math.hypot(FARM.x,FARM.y),Math.atan2(FARM.y,FARM.x),FARM.r*1.25+2.4],[Math.hypot(SKX,SKY),Math.atan2(SKY,SKX),5.6*F]],
+    BUMP=[[Math.hypot(FARM.x,FARM.y),Math.atan2(FARM.y,FARM.x),FARM.r*1.25+3.6],[Math.hypot(SKX,SKY),Math.atan2(SKY,SKX),5.6*F]],
     orbit=(off,sp,ph)=>m=>{const t=m*sp+ph;let r=RO+off;for(const[D,A,R]of BUMP){const need=D+R+2.5+off*.45,w=1.7*Math.asin(Math.min(1,(R+2.5)/D));if(need>r)r+=(need-r)*Math.exp(-((angd2(t,A)/w)**2))}return[Math.cos(t)*r,Math.sin(t)*r]};
   const hull=c=>[loft([[.001,0],[.3,.02],[.5,.2],[.56,.42],[.5,.42],[.42,.26],[.001,.24]],2.3),c,[0,-.1,0],[1,1,1.9]];
   // 古風帆船：一片片橫條的帆
@@ -494,7 +495,7 @@ function make3D(){
   const stars=new T3.Points(new T3.BufferGeometry(),new T3.PointsMaterial({color:'#fff',size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false}));{const a=[];for(let i=0;i<260;i++){const t=i*2.4,e=.05+(i%40)/60;a.push(Math.cos(t)*300*Math.cos(e),300*Math.sin(e),Math.sin(t)*300*Math.cos(e))}stars.geometry.setAttribute('position',new T3.Float32BufferAttribute(a,3));scene.add(stars)}
   // 鏡頭
   const oc=new T3.OrbitControls(cam,cv);oc.enableDamping=true;oc.dampingFactor=.08;oc.enablePan=true;oc.screenSpacePanning=false;oc.mouseButtons={LEFT:T3.MOUSE.PAN,MIDDLE:T3.MOUSE.DOLLY,RIGHT:T3.MOUSE.ROTATE};oc.touches={ONE:T3.TOUCH.PAN,TWO:T3.TOUCH.DOLLY_ROTATE};   // 左鍵／單指拖曳＝移動，右鍵／雙指＝轉動
-  {const B=[Math.min(x0,FARM.x-FARM.r*1.3-2),Math.max(x1,FARM.x+FARM.r*1.3+2),Math.min(y0,FARM.y-FARM.r*1.3-2),Math.max(y1,FARM.y+FARM.r*1.3+2)],D=new T3.Vector3();oc.addEventListener('change',()=>{const t=oc.target,x=Math.max(B[0],Math.min(B[1],t.x)),z=Math.max(B[2],Math.min(B[3],t.z));if(x!==t.x||z!==t.z){D.set(x-t.x,0,z-t.z);t.add(D);cam.position.add(D)}})}   // 移動範圍限制在兩座島附近，不會拖到空海
+  {const B=[Math.min(x0,FARM.x-FARM.r*1.3-3),Math.max(x1,FARM.x+FARM.r*1.3+3),Math.min(y0,FARM.y-FARM.r*1.3-3),Math.max(y1,FARM.y+FARM.r*1.3+3)],D=new T3.Vector3();oc.addEventListener('change',()=>{const t=oc.target,x=Math.max(B[0],Math.min(B[1],t.x)),z=Math.max(B[2],Math.min(B[3],t.z));if(x!==t.x||z!==t.z){D.set(x-t.x,0,z-t.z);t.add(D);cam.position.add(D)}})}   // 移動範圍限制在兩座島附近，不會拖到空海
   oc.minDistance=4;oc.maxPolarAngle=1.38;oc.minPolarAngle=.25;oc.autoRotateSpeed=.7;
   let W=1,H=1,far=32,want=null;const home=()=>{const t=new T3.Vector3(CX+(FARM.x-CX)*.36,-1.2*F,CY+(FARM.y-CY)*.36);want={t,p:new T3.Vector3(.3,.55,.86).normalize().multiplyScalar(far*1.3).add(t)}};   // 全景往農夫之家小島偏一點，才看得到
   const fit=first=>{W=$('stage').clientWidth;H=$('stage').clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();const o=far;far=Math.max(20.5,38.5/(W/H))*F;oc.maxDistance=far*2;scene.fog.near=far*2.2;scene.fog.far=far*5;if(first){home();cam.position.copy(want.p);oc.target.copy(want.t);want=null}else if(Math.abs(o-far)>.5)cam.position.sub(oc.target).multiplyScalar(far/o).add(oc.target)};
@@ -503,7 +504,7 @@ function make3D(){
   const ray=new T3.Raycaster();let dn=null;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
     const hit=ray.intersectObjects([...hs.filter(g=>g.visible),pavG,farmG,wG,...dolls,skG,...pillars],true)[0];if(!hit)return;if(hit.object.parent===skG){$('goSkill').click();return}let o=hit.object;while(o&&!o.userData.h&&!o.userData.p)o=o.parent;if(!o)return;if(o.userData.h)pickHouse(o.userData.h);else{const p=o.userData.p;if(!$('vSet').hidden){me=crew.indexOf(p);team()}p.say=`今年 ${p.st[1]} 件`;p.sayT=2.5}});
   // 標籤
-  const tag=c=>{const e=document.createElement('span');if(c)e.className=c;$('tags').append(e);return e},cT=CATS.map((c,i)=>{const e=tag();e.textContent=c[0]+(i<STOVE?' · '+CROPS[i]:'');return e}),nT=crew.map(()=>tag('nm')),sT=crew.map(()=>tag()),tT=tag(),lT=tag(),kT=tag('sk'),fT=tag(),wT2=tag(),hT=homes.map(()=>tag());fT.textContent='農夫之家';wT2.textContent='摩天輪';kT.textContent='技能島 ⛵ 點我搭船';tT.textContent='森林老樹';lT.textContent='糧倉';
+  const tag=c=>{const e=document.createElement('span');if(c)e.className=c;$('tags').append(e);return e},cT=CATS.map((c,i)=>{const e=tag();e.textContent=c[0]+(i<STOVE?' · '+CROPS[i]:'');return e}),nT=crew.map(()=>tag('nm')),sT=crew.map(()=>tag()),tT=tag(),lT=tag(),kT=tag('sk'),fT=tag(),wT2=tag(),hT=homes.map(()=>tag());fT.textContent='農夫之家';wT2.textContent='摩天輪';wT2.style.pointerEvents='auto';wT2.style.cursor='pointer';wT2.onclick=()=>pickHouse(WHEEL);kT.textContent='技能島 ⛵ 點我搭船';tT.textContent='森林老樹';lT.textContent='糧倉';
   const place=(e,x,y,z,ok)=>{if(ok){V.set(x,y,z).project(cam);ok=V.z<1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05}e.style.display=ok?'':'none';if(ok)e.style.transform=`translate(${((V.x+1)/2*W).toFixed(1)}px,${((1-V.y)/2*H).toFixed(1)}px) translate(-50%,-50%)`};
   // 頭像
   let av=null;const avatar=(k,i)=>{if(!av){const r=new T3.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.outputEncoding=T3.sRGBEncoding;r.setSize(128,144);const s=new T3.Scene(),l=new T3.DirectionalLight('#fff4e0',.6);l.position.set(-2,4,5);s.add(new T3.HemisphereLight('#ffffff','#f0e6da',.8),l);const c=new T3.PerspectiveCamera(26,128/144,.1,20);c.position.set(.9,1.2,3.3);c.lookAt(0,.72,0);av={r,s,c}}
