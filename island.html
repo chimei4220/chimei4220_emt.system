@@ -182,31 +182,29 @@ const cnt=CATS.map((c,i)=>houses.filter(h=>h.cat===i).length),blob=[{r:3.7,x:0,y
 const HILL={r:5.4,x:-6,y:-21};
 const vill=CATS.map((c,i)=>{const r=1.62*Math.sqrt(cnt[i]+1)+1;if(i>=STOVE){const k=i===STOVE?-1:1;const b={r,x:HILL.x+k*(HILL.r+r+.2),y:HILL.y-.8};blob.push(b);return b}const HA=Math.atan2(HILL.y,HILL.x),a=HA+1.5+i*(2*PI-3)/(STOVE-1)+(rnd()-.5)*.15;const b={r,x:Math.cos(a)*(5+r),y:Math.sin(a)*(5+r)};blob.push(b);return b});
 const LAKE={r:3.1,x:12,y:-9};blob.push(HILL,LAKE);
-// 農夫之家：從島的左後方延伸出去的一區，四位小農夫各一間家，中間的小廣場先空著，之後放功能
-const FA=Math.atan2(HILL.y,HILL.x)-1.15,FARM={r:5.2,x:0,y:0};
 for(let n=0;n<500;n++){for(const a of blob){if(a.fix)continue;a.x*=.994;a.y*=.994;for(const b of blob){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||.01,o=a.r+b.r-d;if(o>0){a.x+=dx/d*o*.5;a.y+=dy/d*o*.5}}}}
-// 農夫之家放在其他區塊外面一點，島就會往那邊長出一塊半島
-for(let d=8;d<60;d+=.25){FARM.x=Math.cos(FA)*d;FARM.y=Math.sin(FA)*d;if(blob.every(b=>dist(b,FARM)>b.r+FARM.r+.4))break}blob.push(FARM);
 const EN=240,raw=[...Array(EN)].map((_,i)=>{const t=i/EN*2*PI;let m=5;for(const b of blob){const d=Math.hypot(b.x,b.y),D=Math.atan2(b.y,b.x)-t,q=b.r*b.r-(d*Math.sin(D))**2;if(q>0&&(d<b.r||Math.cos(D)>0))m=Math.max(m,d*Math.cos(D)+Math.sqrt(q))}return m});
 const blur=(L,w)=>L.map((_,i)=>{let a=0,c=0;for(let k=-w*2;k<=w*2;k++){const g=Math.exp(-k*k/(w*w));a+=L[(i+k+EN)%EN]*g;c+=g}return a/c});
 const lightA=-.12,dockA=2.35,angd=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const ER=blur(blur(raw,9).map((b,i)=>Math.max(b,raw[i])),3).map((b,i)=>{const t=i/EN*2*PI;return b+2.5+.75*Math.sin(t*5+1)+.5*Math.sin(t*9+2)+.35*Math.sin(t*14)+3.6*Math.exp(-Math.pow(angd(t,lightA)/.13,2))});
 const edge=a=>{const q=((a/(2*PI))%1+1)%1*EN,i=Math.floor(q),f=q-i;return ER[i%EN]*(1-f)+ER[(i+1)%EN]*f};
+// 農夫之家：碼頭小橋走過去的獨立小島，四位小農夫各一間家，中間的小廣場先空著，之後放功能（FA＝從小島往外海的方向）
+const FA=dockA,BR=5.2,FARM={r:5.4};{const d=edge(dockA)+BR+FARM.r;FARM.x=Math.cos(dockA)*d;FARM.y=Math.sin(dockA)*d}
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ER.forEach((e,i)=>{const t=i/EN*2*PI,x=Math.cos(t)*e,y=Math.sin(t)*e;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
 const CX=(x0+x1)/2,CY=(y0+y1)/2,ISL=Math.max(...ER.map((e,i)=>{const t=i/EN*2*PI;return Math.hypot(Math.cos(t)*e-CX,Math.sin(t)*e-CY)})),F=ISL/11.6;
 // 彎彎的小路：廣場 → 各村落中心
 const statues=vill.map((v,i)=>({x:v.x,y:v.y,i})),ang=i=>Math.atan2(vill[i].y,vill[i].x),lampA=i=>i*2*PI/NV;
 const paths=vill.map((v,i)=>{const d=Math.hypot(v.x,v.y),a=ang(i),b=(i%2?1:-1)*Math.min(3,d*.2),mx=Math.cos(a)*d*.55-Math.sin(a)*b,my=Math.sin(a)*d*.55+Math.cos(a)*b,sx=Math.cos(a)*2.3,sy=Math.sin(a)*2.3,n=Math.ceil(d*1.7);return[...Array(n+1)].map((_,k)=>{const t=k/n,u=1-t;return{x:u*u*sx+2*u*t*mx+t*t*v.x,y:u*u*sy+2*u*t*my+t*t*v.y}})});
-{const v=FARM,d=Math.hypot(v.x,v.y),a=Math.atan2(v.y,v.x),b=Math.min(3,d*.2),mx=Math.cos(a)*d*.55-Math.sin(a)*b,my=Math.sin(a)*d*.55+Math.cos(a)*b,sx=Math.cos(a)*2.3,sy=Math.sin(a)*2.3,n=Math.ceil(d*1.7);paths.push([...Array(n+1)].map((_,k)=>{const t=k/n,u=1-t;return{x:u*u*sx+2*u*t*mx+t*t*v.x,y:u*u*sy+2*u*t*my+t*t*v.y}}).filter(q=>dist(q,v)>1.7))}
+{const v={x:Math.cos(dockA)*(edge(dockA)-2.2),y:Math.sin(dockA)*(edge(dockA)-2.2)},d=Math.hypot(v.x,v.y),a=Math.atan2(v.y,v.x),b=Math.min(3,d*.2),mx=Math.cos(a)*d*.55-Math.sin(a)*b,my=Math.sin(a)*d*.55+Math.cos(a)*b,sx=Math.cos(a)*2.3,sy=Math.sin(a)*2.3,n=Math.ceil(d*1.7);paths.push([...Array(n+1)].map((_,k)=>{const t=k/n,u=1-t;return{x:u*u*sx+2*u*t*mx+t*t*v.x,y:u*u*sy+2*u*t*my+t*t*v.y}}))}
 const PP=paths.flat(),onWay=(p,r)=>PP.some(q=>dist(q,p)<r),inland=p=>edge(Math.atan2(p.y,p.x))-Math.hypot(p.x,p.y);
-const blocked=p=>dist(p,FARM)<FARM.r+.8||dist(p,LAKE)<LAKE.r+.2||dist(p,HILL)<HILL.r-.6||Math.hypot(p.x,p.y)<3.1;
+const blocked=p=>dist(p,paths[paths.length-1][paths[paths.length-1].length-1])<1.6||dist(p,LAKE)<LAKE.r+.2||dist(p,HILL)<HILL.r-.6||Math.hypot(p.x,p.y)<3.1;
 // 房子在村落裡隨意散開，門朝村子中心的小廣場
 CATS.forEach((c,i)=>{const v=vill[i],L=houses.filter(h=>h.cat===i).sort((a,b)=>b.use-a.use);L.forEach(h=>{let R=v.r-.6,gap=2.75,p=null;for(let n=0;n<1500&&!p;n++){if(n%100===99){gap=Math.max(2,gap-.07);R+=.06}const a=rnd()*2*PI,q=1.75+Math.sqrt(rnd())*Math.max(.1,R-1.75),t={x:v.x+Math.cos(a)*q,y:v.y+Math.sin(a)*q};if(inland(t)>2.6&&!blocked(t)&&!onWay(t,1.25)&&!houses.some(o=>o.x!==undefined&&dist(o,t)<gap))p=t}
   for(let g=2.4;!p;g-=.1)for(let n=0;n<200&&!p;n++){const a=rnd()*2*PI,q=rnd()*(v.r+4),t={x:v.x+Math.cos(a)*q,y:v.y+Math.sin(a)*q};if(inland(t)>2&&dist(t,v)>1.4&&!blocked(t)&&!houses.some(o=>o.x!==undefined&&dist(o,t)<g))p=t}
   h.x=p.x;h.y=p.y;h.rot=Math.atan2(v.x-p.x,v.y-p.y)+(rnd()-.5)*.9})});
 // 農夫之家：四間家圍著中間的小廣場，門朝廣場；房子看今年結案幾件升級（LV 是門檻）
 const LV=HOME_LV,lvOf=n=>LV.filter(t=>n>=t).length,ptOf=d=>HOME_PTS[DATA.cats[d[1]]]||1;
-const homes=[0,1,2,3].map(i=>{const a=FA+[-1.8,-.62,.62,1.8][i],x=FARM.x+Math.cos(a)*3.3,y=FARM.y+Math.sin(a)*3.3;return{special:'home',i,cat:-1,name:'',x,y,rot:Math.atan2(FARM.x-x,FARM.y-y),k:.3+i*.17,fl:6,sc:.82*GROW(6),s:1,v:0,use:0,qty:0}});
+const homes=[0,1,2,3].map(i=>{const a=FA+[-1.85,-.62,.62,1.85][i],x=FARM.x+Math.cos(a)*3.45,y=FARM.y+Math.sin(a)*3.45;return{special:'home',i,cat:-1,name:'',x,y,rot:Math.atan2(FARM.x-x,FARM.y-y),k:.3+i*.17,fl:6,sc:.95,s:1,v:0,use:0,qty:0}});
 houses.push(...homes);
 const PLAZA={special:'farm',name:'農夫之家',x:FARM.x,y:FARM.y,sc:1.6,s:1,fl:1,rot:0};
 const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -215,7 +213,9 @@ const BUMPS=[[HILL.x,HILL.y,4.1,3.5],[HILL.x-2.7,HILL.y+1.3,2.7,2.1],[HILL.x+2.8
 const high=(x,y)=>{const p={x,y},d=Math.hypot(x,y),k=inland(p),dl=dist(p,LAKE);let z=-2.1+2.1*ss(-1.5,2.5,k);
   z+=(.55+.75*(Math.sin(x*.33+1)+Math.sin(y*.29+2.2)+Math.sin((x+y)*.2+.5))/2)*ss(2.2,6,k)*ss(3.2,6.5,d)*ss(LAKE.r,LAKE.r+2.5,dl);
   for(const[bx,by,br,bh]of BUMPS){const q=Math.hypot(x-bx,y-by)/br;if(q<1)z=Math.max(z,(z<0?z:z*.4)+bh*Math.pow(1-q*q,.62)*ss(.3,2.2,k))}
-  return z-1.15*ss(LAKE.r,LAKE.r*.55,dl)};
+  z-=1.15*ss(LAKE.r,LAKE.r*.55,dl);
+  const fd=dist(p,FARM);if(fd<FARM.r+3){const zf=-2.1+2.45*ss(FARM.r+1.6,FARM.r-.6,fd)+.12*Math.sin(x*.8)*Math.sin(y*.7)*ss(FARM.r-.5,FARM.r-1.5,fd);if(zf>z)z=zf}   // 農夫之家小島
+  return z};
 houses.forEach(h=>h.z=high(h.x,h.y));statues.forEach(s=>s.z=high(s.x,s.y));
 const VILL=statues.map(s=>s.i===STOVE?sp.stove:s.i===ACAD?sp.acad:{special:'vill',cat:s.i,name:CATS[s.i][0],x:s.x,y:s.y,z:s.z,rot:-ang(s.i)+PI/2,sc:1,s:1,fl:1});
 PLAZA.z=high(PLAZA.x,PLAZA.y);const TREE={x:HILL.x,y:HILL.y,z:high(HILL.x,HILL.y),special:'tree',name:'森林老樹',sc:1.6,s:1,fl:3,rot:0},LEDGER={x:0,y:0,z:0,special:'ledger',name:'帳房',sc:1.9,s:1,fl:1,rot:0};
@@ -231,6 +231,7 @@ const FP=fences.flat().filter(p=>!p.gate),atFence=(p,w)=>FP.some(q=>Math.abs(q.x
 {const groves=[...Array(Math.round(4*F))].map(()=>{const a=rnd()*2*PI,q=Math.sqrt(rnd())*ISL;return{x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}});groves.push({x:HILL.x+3.5,y:HILL.y+4},{x:HILL.x-4,y:HILL.y+3},{x:HILL.x+5,y:HILL.y},{x:LAKE.x+2,y:LAKE.y-3},{x:LAKE.x+3.4,y:LAKE.y+2});
 for(const g of groves){const bam=rnd()<.3;for(let n=0,c=2+rnd()*3;n<40&&c>0;n++){const a=rnd()*2*PI,q=Math.sqrt(rnd())*3,p={x:g.x+Math.cos(a)*q,y:g.y+Math.sin(a)*q,k:rnd(),bam};if(inland(p)>2.4&&!near(p,2.6)&&!onWay(p,.8)&&dist(p,LAKE)>LAKE.r+.3&&!vill.some((v,i)=>i<STOVE&&dist(v,p)<v.r+.6)&&Math.hypot(p.x,p.y)>3.6&&dist(p,FARM)>2.3&&dist(p,HILL)>3.4&&!atFence(p,.55)&&!trees.some(t=>dist(t,p)<.95)){trees.push(p);c--}}}}
 for(const[a,q,k]of[[.9,1.4,.2],[2.2,1.5,.7],[3.9,1.9,.3],[5.2,1.7,.8]])trees.push({x:HILL.x+Math.cos(a)*q,y:HILL.y+Math.sin(a)*q,k});
+for(const[a,q,k]of[[1.25,4.1,.5],[-1.25,4.2,.62],[2.5,3.8,.9],[-2.55,3.9,.55]])trees.push({x:FARM.x+Math.cos(FA+a)*q,y:FARM.y+Math.sin(FA+a)*q,k});   // 農夫之家小島的樹
 const G=.34,grid=new Map(),cell=(x,y)=>Math.floor(x/G)+','+Math.floor(y/G),taken=p=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const q=grid.get(cell(p.x+i*G,p.y+j*G));if(q&&q.some(f=>dist(f,p)<.33))return true}return false};
 const fits=p=>dist(p,FARM)>FARM.r+.6&&inland(p)>2.3&&!near(p,1.12)&&!onPath(p)&&!taken(p)&&dist(p,LAKE)>LAKE.r&&dist(p,HILL)>4.2&&!atFence(p,.24)&&!trees.some(t=>dist(t,p)<.55);
 const BIG=k=>k===2||k===4,LAT=k=>BIG(k)?[.66,.54]:[.5,.37];
@@ -276,10 +277,13 @@ function make3D(){
     q.copy(PAL.g1).lerp(n>0?PAL.g3:PAL.g2,Math.min(1,Math.abs(n)*.5));let m=9;for(const w of PP){const e=(w.x-x)**2+(w.y-y)**2;if(e<m)m=e}m=Math.sqrt(m);q.lerp(PAL.way,.85*(1-ss(.3,.62,m)));
     if(dist(p,HILL)<HILL.r+.6)q.lerp(PAL.g3,ss(.8,3.4,z)*.8);
     q.lerp(PAL.bed,ss(LAKE.r+.15,LAKE.r-.35,dist(p,LAKE)));q.lerp(PAL.sand,1-ss(1.5,2.25,k+.25*n*.5));q.lerp(PAL.wet,1-ss(-1.1,-.85,z));return[x,z,y,q]}),clay,false));
+  // 農夫之家小島的地面（草地＋沙灘）
+  scene.add(mesh(polar(26,90,(t,a)=>{const d=t*(FARM.r+2.6),x=FARM.x+Math.cos(a)*d,y=FARM.y+Math.sin(a)*d,z=high(x,y),q=new T3.Color(),n=Math.sin(x*.5+2)+Math.sin(y*.43);q.copy(PAL.g1).lerp(n>0?PAL.g3:PAL.g2,Math.min(1,Math.abs(n)*.5));q.lerp(PAL.sand,1-ss(FARM.r-1,FARM.r-.3,d));q.lerp(PAL.wet,1-ss(-1.1,-.85,z));return[x,z,y,q]}),clay,false));
   // 海
   const seaM=new T3.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:.35}),near0=lin('#b6f0e2'),mid=lin('#7fdbd8'),deep=lin('#5cc3d2');
   {const o=new T3.Mesh(polar(26,160,(t,a)=>{const e=edge(a)-2.2,d=e+t*t*(t>.97?420:34),q=new T3.Color().copy(near0).lerp(mid,ss(0,.35,t)).lerp(deep,ss(.35,.95,t));return[Math.cos(a)*d,SEA,Math.sin(a)*d,q]}),seaM);o.receiveShadow=true;scene.add(o)}
   const foam=[.15,1.15].map((k,i)=>{const sh=new T3.Shape(),ho=new T3.Path(),w=.2-.06*i,P=(j,q)=>{const a=j/240*2*PI,e=edge(-a)+q+.12*Math.sin(a*23);return[Math.cos(a)*e,Math.sin(a)*e]};for(let j=0;j<=240;j++)j?(sh.lineTo(...P(j,k)),ho.lineTo(...P(j,k-w))):(sh.moveTo(...P(j,k)),ho.moveTo(...P(j,k-w)));sh.holes.push(ho);const o=new T3.Mesh(new T3.ShapeGeometry(sh),new T3.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.7-i*.35,depthWrite:false}));o.rotation.x=-PI/2;o.position.y=SEA+.03+i*.01;scene.add(o);return o});
+  {const o=new T3.Mesh(new T3.RingGeometry(FARM.r+1.05,FARM.r+1.25,64),new T3.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.7}));o.rotation.x=-PI/2;o.position.set(FARM.x,SEA+.03,FARM.y);scene.add(o)}
   // 古風的屋頂：一圈圈疊起來，屋簷往上翹；n 越大越方，seg=8 是八角
   const roofG=(w,h,n=6,seg=36)=>loft([[.001,0],[w+.34,-.02],[w+.46,.12],[w+.38,.13],[w+.12,.1],[w*.82,.24],[w*.5,.5*h],[w*.22,.8*h],[.001,h]],n,seg);
   const eaveG=(w,n=6,seg=36)=>loft([[w*.8,.18],[w+.3,-.02],[w+.4,.1],[w+.32,.11],[w*.8,.26]],n,seg);
@@ -324,6 +328,24 @@ function make3D(){
       P.push([loft([[.001,0],[.95,0],[.86,.12],[.8,.95],[.001,.95]],2,26),'#a9754f',[0,0,0]],[rod(.8,.06),'#e9c995',[0,.97,0]],[ring(.55,.02),'#c79a64',[0,1.0,0],1,[PI/2,0,0]],[ring(.3,.02),'#c79a64',[0,1.0,0],1,[PI/2,0,0]],[SPH(),'#7fb85a',[-.3,1.02,-.2],[.4,.1,.35]],[rod(.07,.3),'#fff3dc',[.25,1.15,.1]],[capG(.02,.2),'#e2463a',[.25,1.28,.1],.8],[box(.32,.5,.04),'#6e4a30',[0,.32,.86]],[SPH(12,8),'#6e4a30',[0,.56,.86],[.16,.12,.03]]);
       win(.56,.55,.62,PI/4);win(-.56,.55,.62,-PI/4);LN.push(...at(lanG(1),.32,.6,.95));
       for(let i=0;i<Math.min(15,Math.max(3,Math.round(DATA.scrolls.length/8)));i++)P.push([box(.22,.06,.3),JOBS[i%4][1],[.75+(i%3)*.05,.04+Math.floor(i/3)*.065,1.0],1,[0,(i%3)*.3,0]])}
+    else if(h.special==='home'){ // 農夫的家：和技能島一樣的圓角小洋房，屋頂是農夫的顏色；升級時整間變胖也變高，高等級往旁邊加蓋側屋
+      P.length=0;const WH=[.58,.68,.78,.88,.94,1][FL-1],fl=FL<3?1:2,Z=.78*fl+.14,wl='#fff8ec',trim=shadeHex(c,.72),fz=WH+.005,dx=WH*.32,rk=.75+.25*WH;
+      const sq=(x,y,z,a,k=1)=>{P.push([box(.3*k,.36*k,.05),'#ffffff',[x,y,z],1,[0,a,0]],[box(.36*k,.05,.11),'#ffffff',[x,y-.19*k,z],1,[0,a,0]]);G.push([box(.22*k,.27*k,.07),'#fff',[x,y,z],1,[0,a,0]])};
+      const roof=(R,y,x=0,z=0,k=1)=>P.push([loft([[.001,0],[R+.1,0],[R+.22,.05],[R+.24,.12],[R+.14,.3],[R-.06,.52*k],[R*.55,.74*k],[R*.2,.86*k],[.001,.88*k]],4.2,36),c,[x,y,z]]);
+      const us=WH<.75?[-.28,.28]:[-WH*.52,0,WH*.52];
+      P.push([block(WH+.1,.7,.05,8),'#d8bf9b',[0,-.6,0]],[block(WH,Z,.14,8),wl,[0,.04,0]]);
+      for(let q=0;q<4;q++)for(let f=0;f<fl;f++)for(const u of(q===0&&f===0?us.filter(u=>u<dx-.3):us)){const a=q*PI/2;sq(Math.sin(a)*fz+Math.cos(a)*u,.52+f*.78,Math.cos(a)*fz-Math.sin(a)*u,a)}
+      P.push([box(.34,.46,.07),trim,[dx,.3,WH]],[rod(.17,.07),trim,[dx,.53,WH],1,[PI/2,0,0]],[SPH(8,6),'#ffe9a8',[dx+.1,.32,WH+.05],.028],[block(.24,.1,.03,3),'#ecd7a9',[dx,-.06,WH+.24]]);
+      roof(WH,Z-.02,0,0,rk);P.push([SPH(),'#fffaf0',[0,Z+.88*rk,0],.085]);
+      P.push([block(.11,.46,.04),'#e6a68f',[WH*.55,Z+.3,-WH*.45]],[block(.14,.09,.03),'#fff3e3',[WH*.55,Z+.72,-WH*.45]]);
+      const mx=WH+.22;P.push([rod(.025,.4),'#a8764d',[mx,.2,WH+.32]],[box(.16,.12,.22),c,[mx,.44,WH+.32]],[box(.17,.03,.23),shadeHex(c,.8),[mx,.51,WH+.32]],[box(.02,.08,.05),'#e2463a',[mx+.09,.5,WH+.34]]);   // 信箱
+      for(let i=0;i<5;i++)P.push([SPH(8,6),['#f27fa8','#f2c94c','#fffaf0','#a78fdd','#f39a3d'][i],[-WH-.05+i*.1,.06,WH+.2+(i%2)*.1],.06],[SPH(6,4),'#6aaa55',[-WH-.05+i*.1,.02,WH+.2+(i%2)*.1],[.07,.03,.07]]);   // 小花圃
+      if(FL>=2){const x=us[0];P.push([box(.4,.1,.12),'#a8764d',[x,.25,WH+.08]],...[0,1,2,3].map(i=>[SPH(8,6),['#f27fa8','#f2c94c','#fffaf0','#e2463a'][i],[x-.14+i*.09,.33,WH+.08],.05]))}   // 2 級：窗台花箱
+      if(FL>=4){P.push([box(.62,.05,.34),c,[dx,.86,WH+.16],1,[.25,0,0]],[rod(.025,.82),'#fffaf0',[dx-.24,.42,WH+.3]],[rod(.025,.82),'#fffaf0',[dx+.24,.42,WH+.3]]);const n=Math.round(WH*7);for(let i=0;i<=n;i++)P.push([box(.04,.24,.04),'#fffaf0',[-WH-.2+i*(2*WH+.4)/n,.08,WH+.55]]);P.push([box(2*WH+.44,.04,.04),'#fffaf0',[0,.16,WH+.55]])}   // 4 級：門廊小屋簷、白色小圍籬
+      if(FL>=5){const sx=-WH-.4,R=.42,Zs=.92;P.push([block(R+.08,.7,.05,8),'#d8bf9b',[sx,-.6,0]],[block(R,Zs,.12,8),wl,[sx,.04,0]]);sq(sx,.52,R+.005,0);sq(sx-R-.005,.52,0,-PI/2);roof(R,Zs-.02,sx,0,.8)}   // 5 級：旁邊加蓋一間側屋
+      if(FL>=6){const y=Z+.88*rk+.05;P.push([rod(.012,.4),'#7a5a42',[0,y+.2,0]],[box(.3,.02,.02),'#7a5a42',[0,y+.25,0]],[SPH(8,6),'#f2c14e',[.03,y+.45,0],[.08,.06,.04]],[new T3.ConeGeometry(.05,.1,4),'#e2463a',[-.07,y+.47,0],1,[0,0,PI/2]]);LN.push(...at(lanG(1),dx-.32,.62,WH+.1),...at(lanG(1),dx+.32,.62,WH+.1));
+        const tx=WH+.55;P.push([rod(.07,.5),'#a8764d',[tx,.25,-.2]],[SPH(),'#6dbb79',[tx,.75,-.2],[.32,.34,.32]],[SPH(),'#86cb86',[tx-.12,.92,-.12],.2])}   // 6 級：屋頂風向雞、門口兩盞燈、旁邊一棵小樹
+      if(todayOf(h.i).off)P.push([box(.3,.18,.03),'#fff3dc',[dx,.36,WH+.07]],[box(.34,.22,.02),'#8a5a3c',[dx,.36,WH+.055]],[box(.2,.035,.035),'#cf4a36',[dx,.39,WH+.09]],[box(.15,.03,.035),'#cf4a36',[dx,.33,WH+.09]],[rod(.006,.14),'#8a5a3c',[dx-.07,.52,WH+.06],1,[0,0,.5]],[rod(.006,.14),'#8a5a3c',[dx+.07,.52,WH+.06],1,[0,0,-.5]])}   // 休假中：門上掛牌子
     else{ // 蘑菇屋：一間，件數越多整間越大，依序加上閣樓窗、煙囪、小陽台、窗台花箱、風向雞
       const Z=.95,w=W,hh=.95,y=.12,cy=y+Z-.05;P.push([loft([[.001,0],[w+.06,0],[w,Z*.5],[w*.94,Z],[.001,Z]],2,26),wall,[0,y,0]]);
       for(let q=0;q<4;q++){const a=q*PI/2+PI/4;win(Math.sin(a)*w*.97,y+Z*.5,Math.cos(a)*w*.97,a)}
@@ -334,13 +356,9 @@ function make3D(){
       if(FL>=3){const x=.38,z=-.3,yy=cy+hh*.45;P.push([box(.16,.5,.16),'#c46a4a',[x,yy+.1,z]],[box(.2,.06,.2),'#9a4f38',[x,yy+.37,z]]);for(let i=0;i<3;i++)P.push([SPH(8,6),'#f4f1ec',[x+.04*i,yy+.5+i*.14,z-.03*i],.07+.025*i])}
       if(FL>=4){const yy=y+Z*.72;P.push([rod(.42,.05),'#c98a5a',[0,yy,fz*.75],[1,1,.55]]);for(let i=0;i<7;i++){const a=-1.2+i*.4;P.push([rod(.012,.16),'#a8764d',[Math.sin(a)*.4,yy+.09,fz*.75+Math.cos(a)*.22]])}P.push([ring(.4,.015,PI),'#a8764d',[0,yy+.17,fz*.75],[1,.55,1],[PI/2,0,PI]]);win(0,yy+.15,w*.97,0,.85)}
       if(FL>=5)for(const a of[PI/4,-PI/4]){const x=Math.sin(a)*(w+.05),z=Math.cos(a)*(w+.05);P.push([box(.26,.07,.1),'#a8764d',[x,y+Z*.5-.15,z],1,[0,a,0]]);for(let i=0;i<3;i++)P.push([SPH(8,6),['#f27fa8','#f2c94c','#fffaf0'][i],[x+Math.cos(a)*(i-1)*.08,y+Z*.5-.09,z-Math.sin(a)*(i-1)*.08],.045])}
-      if(FL>=6){const yy=cy+hh+.02;P.push([rod(.012,.35),'#7a5a42',[0,yy+.17,0]],[box(.26,.02,.02),'#7a5a42',[0,yy+.22,0]],[SPH(8,6),'#e2463a',[.03,yy+.4,0],[.07,.06,.04]],[new T3.ConeGeometry(.05,.1,4),'#f2c14e',[-.06,yy+.42,0],1,[0,0,PI/2]],[SPH(6,4),'#f2c14e',[0,yy+.36,0],.03])}
-      if(h.special==='home'){ // 農夫的家：傘邊一圈草帽黃緞帶、門口自己顏色的信箱和小花圃
-        P.push([ring(w+.36,.045),'#f0d27a',[0,cy+.07,0],1,[PI/2,0,0]],[rod(.025,.4),'#a8764d',[.55,.2,fz+.28]],[box(.16,.12,.22),c,[.55,.44,fz+.28]],[box(.17,.03,.23),shadeHex(c,.8),[.55,.51,fz+.28]],[box(.02,.08,.05),'#e2463a',[.64,.5,fz+.3]]);
-        if(todayOf(h.i).off)P.push([box(.36,.2,.03),'#fff3dc',[0,.42,fz+.06]],[box(.4,.24,.02),'#8a5a3c',[0,.42,fz+.045]],[box(.24,.04,.035),'#cf4a36',[0,.45,fz+.08]],[box(.18,.03,.035),'#cf4a36',[0,.39,fz+.08]],[rod(.006,.16),'#8a5a3c',[-.08,.6,fz+.05],1,[0,0,.5]],[rod(.006,.16),'#8a5a3c',[.08,.6,fz+.05],1,[0,0,-.5]]); // 休假中：門上掛牌子
-        for(let i=0;i<5;i++)P.push([SPH(8,6),['#f27fa8','#f2c94c','#fffaf0','#a78fdd','#f39a3d'][i],[-.75+i*.09,.06,fz+.12+(i%2)*.1],.06],[SPH(6,4),'#6aaa55',[-.75+i*.09,.02,fz+.12+(i%2)*.1],[.07,.03,.07]])}}
+      if(FL>=6){const yy=cy+hh+.02;P.push([rod(.012,.35),'#7a5a42',[0,yy+.17,0]],[box(.26,.02,.02),'#7a5a42',[0,yy+.22,0]],[SPH(8,6),'#e2463a',[.03,yy+.4,0],[.07,.06,.04]],[new T3.ConeGeometry(.05,.1,4),'#f2c14e',[-.06,yy+.42,0],1,[0,0,PI/2]],[SPH(6,4),'#f2c14e',[0,yy+.36,0],.03])}}
     const g=new T3.Group();g.add(mesh(bake(P)),new T3.Mesh(bake(G),h.special==='home'&&todayOf(h.i).off?offM:winM),mesh(bake(LN),lantM));return g};
-  houses.forEach(h=>{const g=new T3.Group();h.vars=[];for(let f=1;f<=h.fl;f++){if(h.special&&h.special!=='home'&&f<h.fl)continue;const o=build(h,f);o.visible=f===h.fl;if(!h.special||h.special==='home')o.scale.setScalar(GROW(f)/GROW(h.fl));g.add(o);h.vars.push(o)}h.cur=h.special&&h.special!=='home'?1:h.fl;g.position.set(h.x,h.z+.02,h.y);g.rotation.y=h.rot;g.userData.h=h;scene.add(g);hs.push(g)});
+  houses.forEach(h=>{const g=new T3.Group();h.vars=[];for(let f=1;f<=h.fl;f++){if(h.special&&h.special!=='home'&&f<h.fl)continue;const o=build(h,f);o.visible=f===h.fl;if(!h.special)o.scale.setScalar(GROW(f)/GROW(h.fl));g.add(o);h.vars.push(o)}h.cur=h.special&&h.special!=='home'?1:h.fl;g.position.set(h.x,h.z+.02,h.y);g.rotation.y=h.rot;g.userData.h=h;scene.add(g);hs.push(g)});
   const fireM=new T3.MeshBasicMaterial({color:'#fff27a'}),fireO=fires.map(f=>{const o=new T3.Mesh(new T3.SphereGeometry(.05+.05*f.k,10,8),fireM);scene.add(o);o.userData=f;return o});
   // 山頂的森林老樹：每一年長一根枝，掛的螢火蟲燈越多，那年做的件數越多
   {const T=DATA.trees.length?DATA.trees:[[YEAR,0]],mx=Math.max(1,...T.map(t=>t[1])),B=[[rod(.26,2.2,.18),'#8a5a3c',[0,1.1,0]],[SPH(),'#5fae6b',[0,2.6,0],[1.25,.9,1.25]],[SPH(),'#76c07a',[-.55,2.95,.3],.75],[SPH(),'#86cb86',[.5,3.1,-.2],.7]],LB=[];
@@ -370,10 +388,13 @@ function make3D(){
   for(let i=0,n=Math.round(17*F);i<n;i++){const a=i/n*2*PI+rnd()*.22;if(Math.abs(angd(a,dockA))<.16||Math.abs(angd(a,lightA))<.14)continue;const[x,z,y]=shoreAt(a,1.35+rnd()*.5);if(i%4!==3)SHORE.push(...pine(x,z-.1,y,.85+rnd()*.5,rnd()))
     ;else{const c=['#cf4a36','#f5b83d','#5b9fe0','#e57aa5'][i>>2&3];SHORE.push([rod(.03,1.1),'#8a5a3c',[x,z+.5,y]],[loft([[.001,.3],[.3,.22],[.62,.02],[.6,0],[.28,.18],[.001,.26]].reverse(),2,8),c,[x,z+.9,y]],[box(.5,.06,.7),'#e8d3a6',[x+.5,z+.06,y+.2],1,[0,a,0]],[rod(.2,.14),'#a8764d',[x-.5,z+.08,y+.4]],[SPH(8,6),'#fffaf0',[x-.5,z+.2,y+.4],[.12,.06,.12]])}}
   for(let i=0;i<11*F;i++){const a=rnd()*2*PI,[x,z,y]=shoreAt(a,-.4+rnd()*1.2),k=.1+rnd()*rnd()*.26;SHORE.push([new T3.DodecahedronGeometry(1,0),rnd()>.5?'#b5aba1':'#cbc1b4',[x,z+k*.2,y],[k*1.2,k*.8,k],[rnd(),rnd()*6,0]])}
-  {const c=Math.cos(dockA),q=Math.sin(dockA),e=edge(dockA);for(let i=0;i<15;i++){const d=e-1.5+i*.34;SHORE.push([box(.28,.08,1.15),i%2?'#c9935f':'#d6a472',[c*d,SEA+.5,q*d],1,[0,-dockA,0]]);if(i%4===2)for(const w of[-.5,.5])SHORE.push([rod(.07,1.5),'#a8764d',[c*d-q*w,SEA+.1,q*d+c*w]])}}
+  {const c=Math.cos(dockA),q=Math.sin(dockA),e0=edge(dockA)-1.9,e1=dist(FARM,{x:0,y:0})-FARM.r+.6,n=Math.ceil((e1-e0)/.3),hy=t=>{const d=e0+(e1-e0)*t,z0=high(c*d,q*d);return Math.max(z0+.06,SEA+.7+.45*Math.sin(PI*t))}; // 碼頭小橋：走過去就是農夫之家
+    for(let i=0;i<=n;i++){const t=i/n,d=e0+(e1-e0)*t,y=hy(t),sl=Math.atan2(hy(Math.min(1,t+.02))-hy(Math.max(0,t-.02)),.04*(e1-e0));SHORE.push([box(.26,.08,1.2),i%2?'#c9935f':'#d6a472',[c*d,y,q*d],1,[0,-dockA,sl]]);
+      if(i%3===0)for(const w of[-.58,.58]){SHORE.push([rod(.05,.55),'#a8764d',[c*d-q*w,y+.27,q*d+c*w]]);if(y-SEA>.9&&i%6===0)SHORE.push([rod(.07,y-SEA+.4),'#8a5a3c',[c*d-q*w,(y+SEA)/2-.2,q*d+c*w]])}}
+    for(const w of[-.58,.58])for(let i=0;i<n;i+=3){const t0=i/n,t1=Math.min(1,(i+3)/n),d0=e0+(e1-e0)*t0,d1=e0+(e1-e0)*t1,y0=hy(t0)+.5,y1=hy(t1)+.5,l=Math.hypot(d1-d0,y1-y0);SHORE.push([box(l,.05,.06),'#c98a5a',[c*(d0+d1)/2-q*w,(y0+y1)/2,q*(d0+d1)/2+c*w],1,[0,-dockA,Math.atan2(y1-y0,d1-d0)]])}}
   scene.add(mesh(bake(SHORE)));
   {const[x,z,y]=shoreAt(lightA,2.3),L=[[block(.95,.5,.1,2),'#b5aba1',[x,z-.25,y]]];for(let i=0;i<5;i++)L.push([rod(.56-.055*i,.62,.505-.055*i),i%2?'#cf4a36':'#fffaf0',[x,z+.5+i*.6,y]]);L.push([rod(.46,.08),'#7c6a5d',[x,z+3.25,y]],[roofG(.3,.4,2,8),'#cf4a36',[x,z+3.68,y]]);scene.add(mesh(bake(L)),Object.assign(new T3.Mesh(bake([[rod(.24,.42),'#fff',[x,z+3.48,y]]]),lampM)))}
-  for(const[a,d,k]of[[2.75,6,1.5],[.62,7.5,1.1],[-2.5,6.5,1.25]]){const q=edge(a)+d,x=Math.cos(a)*q,y=Math.sin(a)*q;scene.add(mesh(bake([[SPH(20,12),'#f8e2b4',[x,SEA-.1,y],[k*1.25,.36,k]],[SPH(18,10),'#a6d787',[x-.1,SEA+.05,y],[k*.8,.4,k*.62]],...pine(x,SEA+.35,y,1.05*k,.3*k),...pine(x+.5*k,SEA+.3,y+.2,.8*k,.7)])))}
+  for(const[a,d,k]of[[.62,7.5,1.1],[-2.5,6.5,1.25]]){const q=edge(a)+d,x=Math.cos(a)*q,y=Math.sin(a)*q;scene.add(mesh(bake([[SPH(20,12),'#f8e2b4',[x,SEA-.1,y],[k*1.25,.36,k]],[SPH(18,10),'#a6d787',[x-.1,SEA+.05,y],[k*.8,.4,k*.62]],...pine(x,SEA+.35,y,1.05*k,.3*k),...pine(x+.5*k,SEA+.3,y+.2,.8*k,.7)])))}
   // 鄰居：技能島（圓胖的花園島，點了搭船過去）
   const SKA=-1.4,SKD=edge(SKA)+7.5*F,SKX=Math.cos(SKA)*SKD,SKY=Math.sin(SKA)*SKD,skG=new T3.Group();
   {const B=[[SPH(28,14),'#f8e2b4',[0,SEA-.2,0],[5.6,.6,4.6]],[SPH(28,14),'#9fd67f',[0,SEA+.1,0],[4.9,.75,3.9]],[SPH(20,12),'#b3e08f',[-1.3,SEA+.6,-1],[2.2,1.4,1.9]]],HC2=['#ffb5c8','#ffd36e','#9fd3ff','#c6a8ff','#ffa77a'];
@@ -430,7 +451,7 @@ function make3D(){
   const stars=new T3.Points(new T3.BufferGeometry(),new T3.PointsMaterial({color:'#fff',size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false}));{const a=[];for(let i=0;i<260;i++){const t=i*2.4,e=.05+(i%40)/60;a.push(Math.cos(t)*300*Math.cos(e),300*Math.sin(e),Math.sin(t)*300*Math.cos(e))}stars.geometry.setAttribute('position',new T3.Float32BufferAttribute(a,3));scene.add(stars)}
   // 鏡頭
   const oc=new T3.OrbitControls(cam,cv);oc.enableDamping=true;oc.dampingFactor=.08;oc.enablePan=false;oc.minDistance=4;oc.maxPolarAngle=1.38;oc.minPolarAngle=.25;oc.autoRotateSpeed=.7;
-  let W=1,H=1,far=32,want=null;const home=()=>{const t=new T3.Vector3(CX,-1.2*F,CY);want={t,p:new T3.Vector3(.3,.55,.86).normalize().multiplyScalar(far).add(t)}};
+  let W=1,H=1,far=32,want=null;const home=()=>{const t=new T3.Vector3(CX+(FARM.x-CX)*.3,-1.2*F,CY+(FARM.y-CY)*.3);want={t,p:new T3.Vector3(.3,.55,.86).normalize().multiplyScalar(far*1.18).add(t)}};   // 全景往農夫之家小島偏一點，才看得到
   const fit=first=>{W=$('stage').clientWidth;H=$('stage').clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();const o=far;far=Math.max(20.5,38.5/(W/H))*F;oc.maxDistance=far*2;scene.fog.near=far*2.2;scene.fog.far=far*5;if(first){home();cam.position.copy(want.p);oc.target.copy(want.t);want=null}else if(Math.abs(o-far)>.5)cam.position.sub(oc.target).multiplyScalar(far/o).add(oc.target)};
   fit(true);const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));oc.addEventListener('start',()=>want=null);
   // 點選
@@ -521,7 +542,7 @@ $('gName').oninput=e=>{crew[me].name=e.target.value;touch();team()};$('gHair').o
 {const o=put($('pick'),'optgroup','');o.label='農夫之家';put(o,'option','農夫之家（廣場）').value='farm';homes.forEach(h=>put(o,'option',(crew[h.i].name||'小農夫')+'的家').value=houses.indexOf(h))}
 CATS.forEach((q,i)=>{if(i>=STOVE||!cnt[i])return;const o=put($('pick'),'optgroup','');o.label=q[0]+'（'+q[2].join('、')+'）';houses.forEach((h,k)=>{if(h.cat===i)put(o,'option',h.name==='其他'?'其他單位':h.name).value=k})});
 $('pick').onchange=e=>{const v=e.target.value;pickHouse(v==='ledger'?LEDGER:v==='farm'?PLAZA:v==='tree'?TREE:v==='stove'?sp.stove:v==='acad'?sp.acad:houses[+v],true)};
-function pickHouse(h,fly){sel=h;if(fly&&view3)view3.focus(h.x,h.y,h.special==='ledger'||h.special==='tree'?.5:h.special==='farm'?FA+PI:h.special==='home'?h.rot:frontView(h),h.special==='tree'?11:h.special==='farm'?14:h.special==='home'?6.5:8,h.special==='home'?1.2:.9+.3*h.fl,.72);card()}
+function pickHouse(h,fly){sel=h;if(fly&&view3)view3.focus(h.x,h.y,h.special==='ledger'||h.special==='tree'?.5:h.special==='farm'?FA+PI:h.special==='home'?h.rot:frontView(h),h.special==='tree'?11:h.special==='farm'?14:h.special==='home'?12:8,h.special==='home'?1.2:.9+.3*h.fl,.72);card()}
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3800)};
 $('goSkill').onclick=()=>window.open(SKILL_ISLAND_URL+'#island','_blank','noopener');
 // ── 控制 ──
