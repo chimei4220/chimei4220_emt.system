@@ -105,7 +105,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink
 //  資料：父頁面 islandBridge() 給 { api, token }，呼叫 ?action=queryIsland
 // ══════════════════════════════════════════════
 // 農夫之家升級：每類別完成一張得幾分（要調整改這裡），累積到 HOME_LV 的分數各升一級，每年 1/1 重新開始
-const HOME_PTS={'影像處理':1,'其他':1,'衛教單張/手冊':1,'一般海報':1,'醫學海報':1,'網頁':1,'現場拍':2,'簡報':3,'視訊媒體':5};
+const HOME_PTS={'影像處理':1,'其他':1,'衛教單張/手冊':1,'一般海報':1,'醫學海報':1,'網頁':1,'現場拍':2,'簡報':3,'視訊媒體':1},HOME_VIDEO=10;   // HOME_VIDEO：「視訊影片」清單完成一支，製作人加幾分
 const HOME_LV=[0,15,45,90,150,220];   // 2024～2026 年平均每人一年約 260～340 分，一般 9～10 月到最高級
 const SKILL_ISLAND_URL='https://chimei4220.github.io/chimei4230_ccc.system/';   // 技能中心管理系統（技能島）
 const $=i=>document.getElementById(i);
@@ -250,7 +250,7 @@ const look4=()=>({show:showNames,c:crew.map(({name,hair,tone,col})=>({name,hair,
 const wear=s=>{if(!s||!Array.isArray(s.c))return;s.c.forEach((c,i)=>crew[i]&&c&&Object.assign(crew[i],{name:String(c.name??'').slice(0,8),hair:c.hair&3,tone:Math.abs(c.tone|0)%3,col:Math.abs(c.col|0)%6}));showNames=s.show!==false};
 const DEF=look4();wear(DATA.looks);let saved=JSON.stringify(look4());
 let night=false,day=TODAY,playing=false,sel=LEDGER,me=0,view3=null;
-const doneL=i=>((crew[i].st[4])||[]).filter(d=>d[0]<=day),doneN=i=>doneL(i).length,score=i=>doneL(i).reduce((a,d)=>a+ptOf(d),0);   // 今年到那天結案幾件（房子等級）
+const doneL=i=>((crew[i].st[4])||[]).filter(d=>d[0]<=day),doneN=i=>doneL(i).length,vidN=i=>((crew[i].st[5])||[]).filter(d=>d<=day).length,score=i=>doneL(i).reduce((a,d)=>a+ptOf(d),0)+HOME_VIDEO*vidN(i);   // 今年到那天結案幾件（房子等級）
 const todayOf=i=>{const c=(DATA.status||{})[crew[i].st[0]]||'';if(/公出/.test(c))return{t:'公出中',off:true,c};if(!/年-|時-|補休|婚|喪|病|職|事|產|檢|陪|生|健|育|公(?!出)/.test(c))return{t:'上班',off:false,c};let n=0;(c.match(/-\d+(\.\d+)?/g)||[]).forEach(x=>n+=Math.abs(+x));return!n||n>=8?{t:'休假中',off:true,c}:{t:'請假 '+n+' 小時',off:false,c}};
 const isIn=f=>f.day<=day&&!f.dead,seen=f=>f.day<=day; // isIn＝算件數（播種那天起，枯萎的不算）；seen＝田裡看得到
 const stage=f=>f.day>day?0:f.dead?(f.rp<=day?3:1):f.rp<=day?2:1; // 0 沒種、1 小苗、2 結果、3 枯萎
@@ -517,9 +517,9 @@ function card(){const h=sel,I=$('cInfo'),B=$('cBars');I.textContent='';B.textCon
   else if(h.special==='stove'){$('cName').textContent='影片樹屋（視訊影片）';kv([['製作中',DATA.stoves.length+' 支（螢火蟲飛越高越接近完成）'],[YEAR+' 年完成',Object.values(DATA.pills).reduce((a,b)=>a+b,0)+' 支']]);DATA.stages.forEach(s=>bar(B,s,'#e2604d'));fill(B,DATA.stages.map((s,i)=>DATA.stoves.filter(x=>x===i).length))}
   else if(h.special==='acad'){$('cName').textContent='輔導書屋（輔導教材）';const L=DATA.scrolls.filter(s=>s[2]<=day);kv([['書',L.length+' 本（一筆輔導一本）']]);DATA.tmCats.forEach(c=>bar(B,c,'#7fb85a'));fill(B,DATA.tmCats.map((c,i)=>L.filter(s=>s[0]===i).length))}
   else if(h.special==='home'){const i=h.i,p=crew[i],n=doneN(i),pt=score(i),lv=lvOf(pt),o=todayOf(i);$('cName').textContent=(p.name||'小農夫')+'的家';
-    kv([['今天',o.t==='上班'?'上班中':o.t+(o.c&&o.t!=='公出中'?'（'+o.c+'）':'')],[(day<TODAY?'到 '+label(day):YEAR+' 年')+'完成',n+' 張單'],['完成影片',(p.st[3]||0)+' 支'],['房子等級',lv+' 級，'+pt+' 分'+(lv<LV.length?'（再 '+(LV[lv]-pt)+' 分升級）':'（最高級）')],['下面是','完成的各類別件數']]);
+    kv([['今天',o.t==='上班'?'上班中':o.t+(o.c&&o.t!=='公出中'?'（'+o.c+'）':'')],[(day<TODAY?'到 '+label(day):YEAR+' 年')+'完成',n+' 張單'],['完成影片',vidN(i)+' 支（每支 '+HOME_VIDEO+' 分）'],['房子等級',lv+' 級，'+pt+' 分'+(lv<LV.length?'（再 '+(LV[lv]-pt)+' 分升級）':'（最高級）')],['下面是','完成的各類別件數']]);
     const D=doneL(i),C=CATS.slice(0,STOVE).map((c,k)=>[c[0],c[1],D.filter(d=>shopOf(DATA.cats[d[1]])===k).length]).sort((a,b)=>b[2]-a[2]);C.forEach(c=>bar(B,c[0],c[1]));fill(B,C.map(c=>c[2]))}
-  else if(h.special==='farm'){$('cName').textContent='農夫之家';kv([['說明','四位小農夫的家，今年完成越多房子越高級；中間的廣場留給之後的新功能'],['升級方式','完成一張單依類別得分：'+Object.entries(HOME_PTS).map(([k,v])=>k.replace('/手冊','')+' '+v).join('、')+'；累積 '+LV.slice(1).join('／')+' 分各升一級，每年 1/1 重新開始'],['下面是','今年的分數']]);
+  else if(h.special==='farm'){$('cName').textContent='農夫之家';kv([['說明','四位小農夫的家，今年完成越多房子越高級；中間的廣場留給之後的新功能'],['升級方式','完成一張單依類別得分：'+Object.entries(HOME_PTS).map(([k,v])=>k.replace('/手冊','')+' '+v).join('、')+'；視訊影片清單完成一支 '+HOME_VIDEO+' 分；累積 '+LV.slice(1).join('／')+' 分各升一級，每年 1/1 重新開始'],['下面是','今年的分數']]);
     crew.forEach((p,i)=>bar(B,(p.name||'小農夫')+' · '+todayOf(i).t,BAND[p.col]));fill(B,crew.map((p,i)=>score(i)))}
   else if(h.special==='vill'){const k=h.cat,c=CATS[k];$('cName').textContent=c[0]+'＝'+c[2].join('、');const L=flowers.filter(f=>isIn(f)&&f.h&&f.h.cat===k),H=houses.filter(o=>o.cat===k&&!o.special).map(o=>[o.name==='其他'?'其他單位':o.name,used(o).filter(isIn).length]).sort((a,b)=>b[1]-a[1]);kv([['申請單類別',c[2].join('、')],['種的蔬果',CROPS[k]],[YEAR+' 年',L.length+' 件'],['說明','一間房子＝一個送單的師，下面是各師件數']]);H.forEach(q=>bar(B,q[0],c[1]));fill(B,H.map(q=>q[1]))}
   else{$('cName').textContent=CATS[h.cat][0]+' · '+(h.name==='其他'?'其他單位':h.name);const L=used(h).filter(isIn);kv([['類別',CATS[h.cat][2].join('、')],['送單的師',h.name==='其他'?'其他單位':h.name],[YEAR+' 年',L.length+' 件'],['房子等級',Math.min(h.fl,1+Math.floor(L.length/PER))+' 級']]);HERBS.forEach((q,t)=>bar(B,q[1],['#e2463a','#5fb86a','#f2b33d'][t]));fill(B,HERBS.map((q,t)=>L.filter(f=>f.t===t).length))}
