@@ -105,8 +105,8 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink
 //  資料：父頁面 islandBridge() 給 { api, token }，呼叫 ?action=queryIsland
 // ══════════════════════════════════════════════
 // 農夫之家升級：每類別完成一張得幾分（要調整改這裡），累積到 HOME_LV 的分數各升一級，每年 1/1 重新開始
-const HOME_PTS={'影像處理':1,'其他':1,'衛教單張/手冊':2,'一般海報':2,'醫學海報':3,'簡報':3,'網頁':5,'視訊媒體':8,'現場拍':8};
-const HOME_LV=[0,20,60,120,200,300];
+const HOME_PTS={'影像處理':1,'其他':1,'衛教單張/手冊':1,'一般海報':1,'醫學海報':1,'網頁':1,'現場拍':2,'簡報':3,'視訊媒體':5};
+const HOME_LV=[0,15,45,90,150,220];   // 2024～2026 年平均每人一年約 260～340 分，一般 9～10 月到最高級
 const SKILL_ISLAND_URL='https://chimei4220.github.io/chimei4230_ccc.system/';   // 技能中心管理系統（技能島）
 const $=i=>document.getElementById(i);
 const link=()=>{try{return window.parent!==window&&window.parent.islandBridge?window.parent.islandBridge():null}catch(e){return null}};
