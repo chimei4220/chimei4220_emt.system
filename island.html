@@ -48,8 +48,8 @@ body.drawn #load{opacity:0;pointer-events:none}
 <div id="app">
 <section id="stage" aria-label="製作島">
   <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait" hidden></p>
-  <div id="top"><div><h1>製作島</h1><p>拖曳轉動、滾輪拉近，點房子看統計</p></div></div>
-  <div id="tools"><button id="night" aria-pressed="false">夜晚</button><button id="spin" aria-pressed="false">自轉</button><button id="home">全景</button><button id="zin" aria-label="拉近">＋</button><button id="zout" aria-label="拉遠">－</button><button id="full">全螢幕</button></div>
+  <div id="top"><div><h1>製作島</h1><p>拖曳移動、右鍵（手機雙指）轉動、滾輪拉近，點房子看統計</p></div></div>
+  <div id="tools"><button id="night" aria-pressed="false">夜晚</button><button id="spin" aria-pressed="false">自轉</button><button id="home">全景</button><button id="goFarm">農夫之家</button><button id="zin" aria-label="拉近">＋</button><button id="zout" aria-label="拉遠">－</button><button id="full">全螢幕</button></div>
   <div id="toast" role="status" hidden></div>
   <div id="time"><button id="play" class="go">播放這一年</button><input id="day" type="range" min="1" max="354" value="354" aria-label="日期"><span id="date"></span></div>
 </section>
@@ -471,7 +471,9 @@ function make3D(){
   const WH=new T3.Color('#ffffff'),SK=[lin('#cfeff0'),lin('#22386a')],SE=[lin('#7fd6d6'),lin('#2c5f93')],HC=[new T3.Color('#fdf6ff'),new T3.Color('#8da2f0')],SC=[new T3.Color('#ffeccb'),new T3.Color('#a9b8ff')];scene.background=SK[0].clone();scene.fog=new T3.Fog(SK[0].clone(),45,95);let nk=0;
   const stars=new T3.Points(new T3.BufferGeometry(),new T3.PointsMaterial({color:'#fff',size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false}));{const a=[];for(let i=0;i<260;i++){const t=i*2.4,e=.05+(i%40)/60;a.push(Math.cos(t)*300*Math.cos(e),300*Math.sin(e),Math.sin(t)*300*Math.cos(e))}stars.geometry.setAttribute('position',new T3.Float32BufferAttribute(a,3));scene.add(stars)}
   // 鏡頭
-  const oc=new T3.OrbitControls(cam,cv);oc.enableDamping=true;oc.dampingFactor=.08;oc.enablePan=false;oc.minDistance=4;oc.maxPolarAngle=1.38;oc.minPolarAngle=.25;oc.autoRotateSpeed=.7;
+  const oc=new T3.OrbitControls(cam,cv);oc.enableDamping=true;oc.dampingFactor=.08;oc.enablePan=true;oc.screenSpacePanning=false;oc.mouseButtons={LEFT:T3.MOUSE.PAN,MIDDLE:T3.MOUSE.DOLLY,RIGHT:T3.MOUSE.ROTATE};oc.touches={ONE:T3.TOUCH.PAN,TWO:T3.TOUCH.DOLLY_ROTATE};   // 左鍵／單指拖曳＝移動，右鍵／雙指＝轉動
+  {const B=[Math.min(x0,FARM.x-FARM.r*1.3),Math.max(x1,FARM.x+FARM.r*1.3),Math.min(y0,FARM.y-FARM.r*1.3),Math.max(y1,FARM.y+FARM.r*1.3)],D=new T3.Vector3();oc.addEventListener('change',()=>{const t=oc.target,x=Math.max(B[0],Math.min(B[1],t.x)),z=Math.max(B[2],Math.min(B[3],t.z));if(x!==t.x||z!==t.z){D.set(x-t.x,0,z-t.z);t.add(D);cam.position.add(D)}})}   // 移動範圍限制在兩座島附近，不會拖到空海
+  oc.minDistance=4;oc.maxPolarAngle=1.38;oc.minPolarAngle=.25;oc.autoRotateSpeed=.7;
   let W=1,H=1,far=32,want=null;const home=()=>{const t=new T3.Vector3(CX+(FARM.x-CX)*.36,-1.2*F,CY+(FARM.y-CY)*.36);want={t,p:new T3.Vector3(.3,.55,.86).normalize().multiplyScalar(far*1.3).add(t)}};   // 全景往農夫之家小島偏一點，才看得到
   const fit=first=>{W=$('stage').clientWidth;H=$('stage').clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();const o=far;far=Math.max(20.5,38.5/(W/H))*F;oc.maxDistance=far*2;scene.fog.near=far*2.2;scene.fog.far=far*5;if(first){home();cam.position.copy(want.p);oc.target.copy(want.t);want=null}else if(Math.abs(o-far)>.5)cam.position.sub(oc.target).multiplyScalar(far/o).add(oc.target)};
   fit(true);const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));oc.addEventListener('start',()=>want=null);
@@ -570,7 +572,7 @@ $('goSkill').onclick=()=>window.open(SKILL_ISLAND_URL+'#island','_blank','noopen
 function sync(){$('day').value=day;$('date').textContent=label(day);$('play').textContent=playing?'暫停':'播放這一年';stats()}
 $('night').onclick=()=>{night=!night;$('night').textContent=night?'白天':'夜晚'};
 $('spin').onclick=e=>{const b=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',b);view3&&view3.spin(b)};
-$('home').onclick=()=>view3&&view3.home();$('zin').onclick=()=>view3&&view3.zoom(.75);$('zout').onclick=()=>view3&&view3.zoom(1.33);
+$('home').onclick=()=>view3&&view3.home();$('goFarm').onclick=()=>pickHouse(PLAZA,true);$('zin').onclick=()=>view3&&view3.zoom(.75);$('zout').onclick=()=>view3&&view3.zoom(1.33);
 DATA.years.forEach(y=>put($('year'),'option',y+' 年').value=y);if(!DATA.years.includes(YEAR))put($('year'),'option',YEAR+' 年').value=YEAR;$('year').value=YEAR;$('year').onchange=e=>{location.search='?year='+e.target.value+'&v='+Date.now()};$('day').max=TODAY;
 $('play').onclick=()=>{playing=!playing;if(playing&&day>=TODAY)day=1;sync()};$('day').oninput=e=>{playing=false;day=+e.target.value;sync()};
 $('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('stage').requestFullscreen()}catch(e){toast('這裡不能開全螢幕，請把網頁單獨開啟再試')}};
