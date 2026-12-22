@@ -428,7 +428,10 @@ function make3D(){
       B.push([rod(big?.07:.045,big?.62:.48),'#d8c07a',[p.x,z+(big?.27:.21),p.y]]);if(big)B.push([SPH(8,6),c,[p.x,z+.63,p.y],end?.12:.085]);
       if(!q.gate){const z2=high(q.x,q.y),l=dist(p,q);if(l<1)for(const e of[.14,.33])B.push([box(Math.hypot(l,z2-z)+.02,.05,.05),'#e3cf92',[(p.x+q.x)/2,(z+z2)/2+e,(p.y+q.y)/2],1,[0,Math.atan2(-(q.y-p.y),q.x-p.x),Math.atan2(z2-z,l)]])}});if(B.length)scene.add(mesh(bake(B)))});
   // 船和鯨魚
-  const RS=blur(ER,14),rs=a=>RS[Math.floor((((a/(2*PI))%1+1)%1)*EN)%EN],loop=(a,off,L,w,sp,ph=0)=>m=>{const d=rs(a)+off,c=Math.cos(a),q=Math.sin(a),t=m*sp+ph,u=L*Math.cos(t),v=w*Math.sin(t);return[c*(d+v)-q*u,q*(d+v)+c*u]},RO=Math.max(...RS),orbit=(off,sp,ph)=>m=>{const t=m*sp+ph;return[Math.cos(t)*(RO+off),Math.sin(t)*(RO+off)]};
+  const RS=blur(ER,14),rs=a=>RS[Math.floor((((a/(2*PI))%1+1)%1)*EN)%EN],loop=(a,off,L,w,sp,ph=0)=>m=>{const d=rs(a)+off,c=Math.cos(a),q=Math.sin(a),t=m*sp+ph,u=L*Math.cos(t),v=w*Math.sin(t);return[c*(d+v)-q*u,q*(d+v)+c*u]},RO=Math.max(...RS),angd2=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),
+    // 外圈航線遇到農夫之家小島、技能島時往外繞一個大彎，不會從島上穿過去
+    BUMP=[[Math.hypot(FARM.x,FARM.y),Math.atan2(FARM.y,FARM.x),FARM.r*1.25],[Math.hypot(SKX,SKY),Math.atan2(SKY,SKX),5.6*F]],
+    orbit=(off,sp,ph)=>m=>{const t=m*sp+ph;let r=RO+off;for(const[D,A,R]of BUMP){const need=D+R+2.5+off*.45,w=1.7*Math.asin(Math.min(1,(R+2.5)/D));if(need>r)r+=(need-r)*Math.exp(-((angd2(t,A)/w)**2))}return[Math.cos(t)*r,Math.sin(t)*r]};
   const hull=c=>[loft([[.001,0],[.3,.02],[.5,.2],[.56,.42],[.5,.42],[.42,.26],[.001,.24]],2.3),c,[0,-.1,0],[1,1,1.9]];
   // 古風帆船：一片片橫條的帆
   const junk=(c,k)=>{const B=[hull(c),[box(.7,.3,.5),'#e8d3a6',[0,.42,-.55]],[roofG(.25,.2,6),'#cf4a36',[0,.58,-.55],[1.2,1,1.4]],[rod(.035,1.9),'#a67b58',[0,1.1,.1]]];for(let i=0;i<4;i++)B.push([box(.04,.32,.9-.08*i),i%2?k:shadeHex(k,.92),[0,.65+i*.34,.15]],[box(.05,.03,.95-.08*i),'#8a5a3c',[0,.5+i*.34,.15]]);B.push([box(.02,.18,.3),'#cf4a36',[0,2.1,.25]]);return bake(B)};
@@ -436,7 +439,7 @@ function make3D(){
   const rowb=bake([[loft([[.001,0],[.24,.02],[.4,.2],[.43,.32],[.37,.32],[.3,.18],[.001,.16]],2.3),'#c9935f',[0,-.08,0],[1,1,1.8]],[box(.6,.04,.16),'#e8bd8d',[0,.18,.2]],[box(.6,.04,.16),'#e8bd8d',[0,.18,-.25]],[rod(.02,1.5),'#8a5a3c',[0,.28,0],1,[0,0,PI/2+.12]]]);
   const WHALE=[[SPH(20,14),'#5b93cf',[0,0,0],[.8,.62,1.15]],[SPH(20,14),'#e8f4fb',[0,-.12,.1],[.76,.55,1.08]],[loft([[.001,0],[.3,.05],[.14,.7],[.1,.9],[.001,.95]]),'#5b93cf',[0,.05,-.85],1,[-1,0,0]],[SPH(),'#5b93cf',[-.28,.66,-1.5],[.32,.09,.2],[.3,.4,0]],[SPH(),'#5b93cf',[.28,.66,-1.5],[.32,.09,.2],[.3,-.4,0]],[SPH(),'#22323f',[-.68,.1,.62],.07],[SPH(),'#22323f',[.68,.1,.62],.07],[SPH(),'#f7a9b5',[-.7,-.05,.5],[.05,.06,.1]],[SPH(),'#f7a9b5',[.7,-.05,.5],[.05,.06,.1]]],whaleG=bake(WHALE),whaleP=bake(WHALE.map(q=>[q[0],q[1]==='#5b93cf'?'#8f9fe0':q[1],...q.slice(2)]));
   const FLEET=[[junk('#a8764d','#f08a80'),loop(1.55,4.6,4.5,1.2,.11),1,0],[fisher,loop(-.75,4.8,4.5,1.2,.09,2),1.05,0],[junk('#8a5a3c','#f5c850'),loop(3.28,5,3.6,1.2,.12,1),1,0],[rowb,loop(1.95,3.6,1.6,.7,.16,3),.9,0],[junk('#a8764d','#fff1dc'),orbit(8,.03,.4),1.15,0],[junk('#8a5a3c','#62c09b'),orbit(10.5,-.024,3.4),1.1,0],[fisher,orbit(12.5,.02,4.9),1.1,0],
-    [whaleG,loop(1.06,6.6,3,1.3,.1,.5),1.25,1],[whaleG,loop(1.06,6.6,3,1.3,.1,-.15),.62,2],[whaleP,loop(-1.75,6.5,4,1.5,.08,1),1.3,1],[whaleG,loop(-.33,6.5,2.6,1.2,.09,4),1.1,1],[whaleP,orbit(6,-.028,1.9),1,1]].map(([g,at,k,w],i)=>{const o=mesh(g);o.scale.setScalar(k);scene.add(o);return{o,at,k,w,i}});
+    [whaleG,loop(1.06,6.6,3,1.3,.1,.5),1.25,1],[whaleG,loop(1.06,6.6,3,1.3,.1,-.15),.62,2],[whaleP,loop(-2.05,6.5,4,1.5,.08,1),1.3,1],[whaleG,loop(-.33,6.5,2.6,1.2,.09,4),1.1,1],[whaleP,orbit(6,-.028,1.9),1,1]].map(([g,at,k,w],i)=>{const o=mesh(g);o.scale.setScalar(k);scene.add(o);return{o,at,k,w,i}});
   const dropG=SPH(8,6),SP=FLEET.filter(f=>f.w),spout=new T3.InstancedMesh(dropG,new T3.MeshBasicMaterial({color:'#f2fdff'}),SP.length*10);spout.frustumCulled=false;scene.add(spout);
   // 蔬果：每個村子種一種（一顆＝一張申請單），保持自然顏色
   const lf=SPH(6,4),cone=(r,h)=>new T3.ConeGeometry(r,h,8);
