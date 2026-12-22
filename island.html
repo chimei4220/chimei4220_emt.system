@@ -47,7 +47,7 @@ body.drawn #load{opacity:0;pointer-events:none}
 <div id="load" aria-live="polite"><div class="run"></div><div class="ground"></div><p>小農夫正在趕來<span>.</span><span>.</span><span>.</span></p></div>
 <div id="app">
 <section id="stage" aria-label="製作島">
-  <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張結案的申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait" hidden></p>
+  <canvas id="cv" role="img" aria-label="可以轉動的 3D 小島：村子是申請單類別，一顆蔬果是一張申請單，四位小農夫在島上採收"></canvas><div id="tags" aria-hidden="true"></div><p id="wait" hidden></p>
   <div id="top"><div><h1>製作島</h1><p>拖曳轉動、滾輪拉近，點房子看統計</p></div></div>
   <div id="tools"><button id="night" aria-pressed="false">夜晚</button><button id="spin" aria-pressed="false">自轉</button><button id="home">全景</button><button id="zin" aria-label="拉近">＋</button><button id="zout" aria-label="拉遠">－</button><button id="full">全螢幕</button></div>
   <div id="toast" role="status" hidden></div>
@@ -76,7 +76,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink
   <section><label>哪一年的島<select id="year"></select></label></section>
   <section id="card"><h2 id="cName"></h2><dl id="cInfo"></dl><div id="cBars" style="display:grid;gap:6px"></div>
     <label>找房子<select id="pick"></select></label></section>
-  <section id="secStat"><h2 id="sHead"></h2><div class="big" id="sBig"></div><p class="sub" id="sSub"></p><p class="sub" style="margin-top:6px">申請單類型</p><div id="bars" style="display:grid;gap:6px"></div><p class="sub" style="margin-top:6px">申請職類</p><div id="jobs" style="display:grid;gap:6px"></div></section>
+  <section id="secStat"><h2 id="sHead"></h2><div class="big" id="sBig"></div><p class="sub" id="sSub" style="white-space:pre-line"></p><p class="sub" style="margin-top:6px">申請單類型</p><div id="bars" style="display:grid;gap:6px"></div><p class="sub" style="margin-top:6px">申請職類</p><div id="jobs" style="display:grid;gap:6px"></div></section>
   <section><h2>每月件數</h2><div class="mon" id="mon"></div><div class="monl" id="monl"></div></section>
   <section><h2>四位小農夫</h2><div id="crew" class="crew"></div><p class="sub">點一下，鏡頭會飛到他面前。<br>件數和工時只算系統裡的申請單。</p></section>
   <section><h2>鄰居的島</h2><p class="sub">搭渡船去臨床技能中心的技能島看看，會在新分頁打開，要用那邊的帳號登入。</p><button id="goSkill" class="soft">⛵ 搭船去技能島</button></section>
@@ -100,7 +100,7 @@ label.ck{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink
 // ══════════════════════════════════════════════
 //  製作島：教材組的森林蘑菇村（純展示，不能改資料；只有小農夫造型可以在設定裡改）
 //  ・一個村子＝一種申請單類別；村裡一間房子＝送單來的一種「師」（護理師、西醫師…），越常送單房子越大
-//  ・一顆蔬果＝一張結案的申請單，每個村子種一種（CROPS），種在整齊的田畦；每 10 件蘑菇屋長大一級並多一樣裝飾
+//  ・一顆蔬果＝一張申請單（派單播種、結案交件結果、取消枯萎），每個村子種一種（CROPS），種在整齊的田畦；每 10 件蘑菇屋長大一級並多一樣裝飾
 //  ・後山：影片樹屋＝視訊影片（螢火蟲＝還在做的影片）、輔導書屋＝輔導教材、山頂森林老樹＝歷年件數；中央大蘑菇＝帳房總覽
 //  資料：父頁面 islandBridge() 給 { api, token }，呼叫 ?action=queryIsland
 // ══════════════════════════════════════════════
@@ -224,11 +224,11 @@ const BIG=k=>k===2||k===4,LAT=k=>BIG(k)?[.66,.54]:[.5,.37];
 function spot(h){if(h){if(!h.cells){const v=vill[h.cat],th=ang(h.cat),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(h.cat),L=[];for(let ru=-16;ru<=16;ru++)for(let cw=-22;cw<=22;cw++){const q={x:v.x+ru*RS*c-cw*CS*sn,y:v.y+ru*RS*sn+cw*CS*c,row:ru,col:cw},d=dist(q,h);if(d>1.05&&d<7)L.push([d+((ru*7+cw*3)&3)*.02,q])}h.cells=L.sort((a,b)=>a[0]-b[0]).map(e=>e[1]);h.ci=0}
   while(h.ci<h.cells.length){const q=h.cells[h.ci++];if(fits(q))return q}}
   let r=h?h.r||1.9:0;for(let n=0;n<600;n++){let p;if(h){if(n%20===19)r+=.15;const a=rnd()*6.283,q=1.1+Math.sqrt(rnd())*(r-1.1),v=vill[h.cat],th=ang(h.cat),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(h.cat),x0=h.x+Math.cos(a)*q-v.x,y0=h.y+Math.sin(a)*q-v.y,ru=Math.round((x0*c+y0*sn)/RS),cw=Math.round((-x0*sn+y0*c)/CS);p={x:v.x+ru*RS*c-cw*CS*sn,y:v.y+ru*RS*sn+cw*CS*c,row:ru,col:cw}}else{const a=rnd()*6.283,q=Math.sqrt(rnd())*ISL;p={x:CX+Math.cos(a)*q,y:CY+Math.sin(a)*q}}if(fits(p)){if(h)h.r=Math.max(1.9,r-.1);return p}}return null}
-DATA.herbs.forEach(([c,t,j,d],i)=>{const h=herbH[i],p=spot(h)||spot(null)||{x:(rnd()-.5)*6,y:6*(rnd()-.5)+9};const f={...p,h,c:h?h.cat:shopOf(DATA.cats[c]),t:Math.max(0,Math.min(2,t)),r:j>=0&&j<4?j:4,day:d,s:1,w:.85+rnd()*.35,a:rnd()*6};if(h&&f.row!==undefined)f.a=ang(h.cat)+(rnd()-.5)*.5;flowers.push(f);f.z=high(f.x,f.y)+(f.row!==undefined?.05:0);const k=cell(f.x,f.y);grid.has(k)?grid.get(k).push(f):grid.set(k,[f])});
+DATA.herbs.forEach(([c,t,j,d,rp,dead],i)=>{const h=herbH[i],p=spot(h)||spot(null)||{x:(rnd()-.5)*6,y:6*(rnd()-.5)+9};const f={...p,h,c:h?h.cat:shopOf(DATA.cats[c]),t:Math.max(0,Math.min(2,t)),r:j>=0&&j<4?j:4,day:d,rp:rp===undefined?d:rp>0?rp:1e9,dead:!!dead,s:1,p:0,k:0,w:.85+rnd()*.35,a:rnd()*6};if(h&&f.row!==undefined)f.a=ang(h.cat)+(rnd()-.5)*.5;flowers.push(f);f.z=high(f.x,f.y)+(f.row!==undefined?.05:0);const k=cell(f.x,f.y);grid.has(k)?grid.get(k).push(f):grid.set(k,[f])});
 // 田畦：同一排連在一起的蔬果下面鋪一條土
 const soil=[];{const R=new Map();flowers.forEach(f=>{if(f.row===undefined)return;const k=f.h.cat+':'+f.row;if(!R.has(k))R.set(k,[]);R.get(k).push(f)});R.forEach(L=>{const k=L[0].h.cat,v=vill[k],th=ang(k),c=Math.cos(th),sn=Math.sin(th),[RS,CS]=LAT(k),cols=[...new Set(L.map(f=>f.col))].sort((a,b)=>a-b);let st=0;for(let i=1;i<=cols.length;i++)if(i===cols.length||cols[i]>cols[i-1]+1){const a=cols[st],b=cols[i-1],m=(a+b)/2,x=v.x+L[0].row*RS*c-m*CS*sn,y=v.y+L[0].row*RS*sn+m*CS*c;const run=L.filter(f=>f.col>=a&&f.col<=b);soil.push({x,y,len:(b-a+1)*CS+.12,wd:RS*.72,th,z:high(x,y),L:run,s:0});st=i}})}
 const uses=new Map();flowers.forEach(f=>{if(f.h){if(!uses.has(f.h))uses.set(f.h,[]);uses.get(f.h).push(f)}});const used=h=>uses.get(h)||[];
-houses.forEach(h=>{const L=used(h);h.born=h.special?1:L.length?Math.min(...L.map(f=>f.day)):TODAY+1;h.s=h.born<=TODAY?1:0}); // 第一張單那天才蓋房子
+houses.forEach(h=>{const L=used(h).filter(f=>!f.dead).length?used(h).filter(f=>!f.dead):used(h);h.born=h.special?1:L.length?Math.min(...L.map(f=>f.day)):TODAY+1;h.s=h.born<=TODAY?1:0}); // 第一張單那天才蓋房子
 // ── 小農夫資料 ──
 let showNames=true;
 const crew=['沈俞汎','王馨珮','歐馨憶','楊琇淳'].map((name,i)=>({name,hair:i,tone:i%3,col:i,x:[-2,2,1.6,-1.6][i],y:[1.6,-1.6,2,-2][i],dir:i*1.6,step:0,wait:.3+i*.7,task:null,say:'',sayT:0,st:(DATA.crew.find(c=>c[0]===name)||[name,0,0,0])}));
@@ -236,7 +236,8 @@ const look4=()=>({show:showNames,c:crew.map(({name,hair,tone,col})=>({name,hair,
 const wear=s=>{if(!s||!Array.isArray(s.c))return;s.c.forEach((c,i)=>crew[i]&&c&&Object.assign(crew[i],{name:String(c.name??'').slice(0,8),hair:c.hair&3,tone:Math.abs(c.tone|0)%3,col:Math.abs(c.col|0)%6}));showNames=s.show!==false};
 const DEF=look4();wear(DATA.looks);let saved=JSON.stringify(look4());
 let night=false,day=TODAY,playing=false,sel=LEDGER,me=0,view3=null;
-const isIn=f=>f.day<=day;
+const isIn=f=>f.day<=day&&!f.dead,seen=f=>f.day<=day; // isIn＝算件數（播種那天起，枯萎的不算）；seen＝田裡看得到
+const stage=f=>f.day>day?0:f.dead?(f.rp<=day?3:1):f.rp<=day?2:1; // 0 沒種、1 小苗、2 結果、3 枯萎
 
 // ══ 3D ══ 全部用程式捏出來，沒有載入外部模型檔
 function make3D(){
@@ -371,9 +372,9 @@ function make3D(){
   const FLEET=[[junk('#a8764d','#f08a80'),loop(1.55,4.6,4.5,1.2,.11),1,0],[fisher,loop(-.75,4.8,4.5,1.2,.09,2),1.05,0],[junk('#8a5a3c','#f5c850'),loop(3.28,5,3.6,1.2,.12,1),1,0],[rowb,loop(1.95,3.6,1.6,.7,.16,3),.9,0],[junk('#a8764d','#fff1dc'),orbit(8,.03,.4),1.15,0],[junk('#8a5a3c','#62c09b'),orbit(10.5,-.024,3.4),1.1,0],[fisher,orbit(12.5,.02,4.9),1.1,0],
     [whaleG,loop(1.06,6.6,3,1.3,.1,.5),1.25,1],[whaleG,loop(1.06,6.6,3,1.3,.1,-.15),.62,2],[whaleP,loop(-1.75,6.5,4,1.5,.08,1),1.3,1],[whaleG,loop(-.33,6.5,2.6,1.2,.09,4),1.1,1],[whaleP,orbit(6,-.028,1.9),1,1]].map(([g,at,k,w],i)=>{const o=mesh(g);o.scale.setScalar(k);scene.add(o);return{o,at,k,w,i}});
   const dropG=SPH(8,6),SP=FLEET.filter(f=>f.w),spout=new T3.InstancedMesh(dropG,new T3.MeshBasicMaterial({color:'#f2fdff'}),SP.length*10);spout.frustumCulled=false;scene.add(spout);
-  // 蔬果：每個村子種一種（一顆＝一張結案申請單），保持自然顏色
+  // 蔬果：每個村子種一種（一顆＝一張申請單），保持自然顏色
   const lf=SPH(6,4),cone=(r,h)=>new T3.ConeGeometry(r,h,8);
-  const cropG=k=>{const p=[],G='#5faa58',D='#4a9448';
+  const cropG=(k,wl)=>{const p=[],G='#5faa58',D='#4a9448';
     if(k===0){for(let i=0;i<6;i++){const a=i*1.05;p.push([lf,'#7fbf6a',[Math.cos(a)*.15,.1,Math.sin(a)*.15],[.17,.06,.13],[0,-a,.5]])}p.push([SPH(12,10),'#c8e6a0',[0,.17,0],.16],[SPH(10,8),'#a9d98a',[.05,.2,.06],[.12,.12,.1]])}
     else if(k===1){p.push([rod(.025,.85,.03),'#7cb24f',[0,.42,0]]);for(let i=0;i<4;i++){const a=i*1.6;p.push([lf,i%2?G:D,[Math.cos(a)*.13,.25+i*.13,Math.sin(a)*.13],[.2,.025,.05],[0,-a,-.5]])}p.push([SPH(10,8),'#f7d046',[.06,.48,.03],[.055,.13,.055],[0,0,-.25]],[lf,'#9ccc6a',[.08,.42,.04],[.05,.1,.04],[0,0,-.4]],[cone(.03,.12),'#e8c26a',[0,.9,0]])}
     else if(k===2){for(let i=0;i<6;i++){const a=i*1.05;p.push([SPH(10,8),'#f08a2c',[Math.cos(a)*.07,.11,Math.sin(a)*.07],[.11,.11,.11]])}p.push([rod(.02,.08),'#6e8a3a',[0,.24,0]],[ring(.2,.014,PI*1.4),'#5f9a3a',[.12,.02,0],1,[PI/2,0,0]],[ring(.12,.012,PI),'#5f9a3a',[-.14,.02,.05],1,[PI/2,0,2]],[lf,G,[.3,.03,.08],[.12,.025,.1]],[lf,D,[-.24,.03,-.1],[.12,.025,.1]],[lf,G,[.05,.03,.26],[.1,.02,.09]],[ring(.03,.006),'#5f9a3a',[.32,.05,-.12],1,[0,.5,0]])}
@@ -382,13 +383,18 @@ function make3D(){
     else if(k===5){for(let i=0;i<4;i++){const a=i*1.57+.4;p.push([lf,i%2?G:D,[Math.cos(a)*.1,.08,Math.sin(a)*.1],[.11,.03,.09],[0,-a,.4]])}for(const[x,z]of[[.12,.05],[-.06,.12],[.02,-.13]])p.push([cone(.05,.09),'#e8343f',[x,.07,z],1,[PI,0,0]],[SPH(8,6),'#e8343f',[x,.1,z],[.05,.035,.05]],[lf,'#4a9448',[x,.13,z],[.04,.012,.04]]);p.push([SPH(6,4),'#fffaf0',[0,.17,0],.03],[SPH(6,4),'#f7d046',[0,.18,0],.012])}
     else if(k===6){p.push([rod(.018,.45,.022),'#5a7a3a',[0,.22,0]]);for(let i=0;i<4;i++){const a=i*1.57+.3;p.push([lf,i%2?G:D,[Math.cos(a)*.12,.22+i*.06,Math.sin(a)*.12],[.14,.03,.08],[0,-a,.3]])}for(const[x,z,y]of[[.09,.05,.22],[-.08,-.04,.28]])p.push([SPH(10,8),'#6a3d9a',[x,y,z],[.05,.12,.05],[0,0,x>0?-.3:.3]],[cone(.04,.06),'#5a8a3a',[x*.9,y+.12,z]])}
     else{for(let i=0;i<8;i++){const a=i*.785;p.push([lf,i%2?'#4f9a6a':'#62ad78',[Math.cos(a)*.1,.08,Math.sin(a)*.1],[.15,.02,.035],[0,-a,.6]])}p.push([SPH(12,10),'#f2b33d',[0,.22,0],[.1,.14,.1]]);for(let i=0;i<6;i++){const a=i*1.05;p.push([cone(.025,.16),'#4f9a6a',[Math.cos(a)*.03,.42,Math.sin(a)*.03],1,[Math.sin(a)*.4,0,-Math.cos(a)*.4]])}for(let i=0;i<10;i++){const a=i*2.4;p.push([SPH(6,4),'#c98a2a',[Math.cos(a)*.095,.14+(i%4)*.045,Math.sin(a)*.095],.018])}}
-    return bake(p)};
+    return bake(wl?p.map(q=>[q[0],wl(q[1]),...q.slice(2)]):p)};
+  const DRY=new T3.Color('#7a5434'),wl=c=>'#'+new T3.Color(c).lerp(DRY,.74).getHexString();
+  // 小苗：一小撮土和兩片嫩葉（派單那天播種）
+  const sproutG=bake([[SPH(8,6),'#a8774c',[0,.02,0],[.12,.05,.12]],[rod(.012,.16),'#6fb85a',[0,.09,0]],[lf,'#8fd06a',[.06,.17,0],[.075,.02,.04],[0,0,.35]],[lf,'#7cc25e',[-.06,.15,0],[.07,.02,.04],[0,0,-.35]]]);
   // 田畦：那一排第一顆蔬果種下去才挖（播放時跟著出現）
   const soilO=new T3.InstancedMesh(bake([[box(1,1,1),'#9b6b45',[0,.5,0]],[box(.94,.25,.35),'#b07d52',[0,1,0]]]),clay,Math.max(1,soil.length));soilO.count=soil.length;soilO.receiveShadow=true;soilO.frustumCulled=false;scene.add(soilO);
-  const dig=()=>{soil.forEach((q,i)=>{const on=q.L.some(isIn);if(on!==!!q.on||q.i===undefined){q.on=on;q.i=1;soilO.setMatrixAt(i,M.compose(V.set(q.x,q.z-.02,q.y),Q.setFromEuler(E.set(0,-Math.atan2(Math.cos(q.th),-Math.sin(q.th)),0)),S3.set(on?q.len:.0001,on?.08:.0001,on?q.wd:.0001)));soilO.instanceMatrix.needsUpdate=true}})};
-  const beds=[];CROPS.forEach((n,k)=>{const L=flowers.filter(f=>f.c===k);if(!L.length)return;const o=new T3.InstancedMesh(cropG(k),clay,L.length);o.castShadow=flowers.length<700;o.receiveShadow=true;o.frustumCulled=false;o.userData.L=L;scene.add(o);beds.push(o)});
+  const dig=()=>{soil.forEach((q,i)=>{const on=q.L.some(seen);if(on!==!!q.on||q.i===undefined){q.on=on;q.i=1;soilO.setMatrixAt(i,M.compose(V.set(q.x,q.z-.02,q.y),Q.setFromEuler(E.set(0,-Math.atan2(Math.cos(q.th),-Math.sin(q.th)),0)),S3.set(on?q.len:.0001,on?.08:.0001,on?q.wd:.0001)));soilO.instanceMatrix.needsUpdate=true}})};
+  const beds=[],bedI=(g,L,key,sy,tilt)=>{const o=new T3.InstancedMesh(g,clay,L.length);o.castShadow=flowers.length<700;o.receiveShadow=true;o.frustumCulled=false;Object.assign(o.userData,{L,key,sy,tilt});scene.add(o);beds.push(o)};
+  CROPS.forEach((n,k)=>{const L=flowers.filter(f=>f.c===k);if(L.length)bedI(cropG(k),L,'s',1,0);const W=L.filter(f=>f.dead);if(W.length)bedI(cropG(k,wl),W,'k',.5,.4)});   // 結果的、枯萎的（垂頭、變褐色）
+  {const L=flowers.filter(f=>f.rp>f.day||f.dead);if(L.length)bedI(sproutG,L,'p',1,0)}
   const V=new T3.Vector3(),S3=new T3.Vector3();
-  const plant=o=>{o.userData.L.forEach((f,i)=>{const s=Math.max(.0001,f.s*f.w*1.45);o.setMatrixAt(i,M.compose(V.set(f.x,f.z,f.y),Q.setFromEuler(E.set(0,f.a,0)),S3.set(s,s,s)))});o.instanceMatrix.needsUpdate=true};beds.forEach(plant);dig();
+  const plant=o=>{const{key,sy,tilt}=o.userData;o.userData.L.forEach((f,i)=>{const s=Math.max(.0001,f[key]*f.w*1.45);o.setMatrixAt(i,M.compose(V.set(f.x,f.z,f.y),Q.setFromEuler(E.set(tilt*Math.sin(f.a*3),f.a,tilt*Math.cos(f.a*3))),S3.set(s,Math.max(.0001,s*sy),s)))});o.instanceMatrix.needsUpdate=true};beds.forEach(plant);dig();
   // 小農夫公仔：戴草帽、提菜籃
   const KIT=dollKit(),doll=p=>KIT.doll(p);
   let dolls=[];const rebuild=i=>{if(dolls[i])scene.remove(dolls[i]);dolls[i]=doll(crew[i]);dolls[i].scale.setScalar(1.12);scene.add(dolls[i])};crew.forEach((p,i)=>rebuild(i));
@@ -466,7 +472,7 @@ function card(){const h=sel,I=$('cInfo'),B=$('cBars');I.textContent='';B.textCon
   else if(h.special==='vill'){const k=h.cat,c=CATS[k];$('cName').textContent=c[0]+'＝'+c[2].join('、');const L=flowers.filter(f=>isIn(f)&&f.h&&f.h.cat===k),H=houses.filter(o=>o.cat===k&&!o.special).map(o=>[o.name==='其他'?'其他單位':o.name,used(o).filter(isIn).length]).sort((a,b)=>b[1]-a[1]);kv([['申請單類別',c[2].join('、')],['種的蔬果',CROPS[k]],[YEAR+' 年',L.length+' 件'],['說明','一間房子＝一個送單的師，下面是各師件數']]);H.forEach(q=>bar(B,q[0],c[1]));fill(B,H.map(q=>q[1]))}
   else{$('cName').textContent=CATS[h.cat][0]+' · '+(h.name==='其他'?'其他單位':h.name);const L=used(h).filter(isIn);kv([['類別',CATS[h.cat][2].join('、')],['送單的師',h.name==='其他'?'其他單位':h.name],[YEAR+' 年',L.length+' 件'],['房子等級',Math.min(h.fl,1+Math.floor(L.length/PER))+' 級']]);HERBS.forEach((q,t)=>bar(B,q[1],['#e2463a','#5fb86a','#f2b33d'][t]));fill(B,HERBS.map((q,t)=>L.filter(f=>f.t===t).length))}
   $('pick').value=h.special==='vill'?'':h.special?h.special:houses.indexOf(h)}
-let last='';function stats(){const n=HERBS.map(()=>0),j=JOBS.map(()=>0);flowers.forEach(f=>{if(isIn(f)){n[f.t]++;j[f.r]++}});const key=n.join()+'|'+j.join();if(key===last)return;last=key;$('sHead').textContent=day<TODAY?`到 ${label(day)}，島上長了`:`${YEAR} 年島上長了`;$('sBig').textContent=n.reduce((a,b)=>a+b,0)+' 顆蔬果';$('sSub').textContent='一張結案的申請單是一顆蔬果，取消的不算；每個村子種一種蔬果。';fill($('bars'),n);fill($('jobs'),j);[...$('jobs').children].forEach((b,i)=>b.hidden=i===4&&!j[4]);card()}
+let last='';function stats(){const n=HERBS.map(()=>0),j=JOBS.map(()=>0);flowers.forEach(f=>{if(isIn(f)){n[f.t]++;j[f.r]++}});const key=n.join()+'|'+j.join()+'|'+flowers.reduce((a,f)=>a+stage(f),0);if(key===last)return;last=key;$('sHead').textContent=day<TODAY?`到 ${label(day)}，島上長了`:`${YEAR} 年島上長了`;$('sBig').textContent=n.reduce((a,b)=>a+b,0)+' 顆蔬果';{let a=0,b=0;flowers.forEach(f=>{const q=stage(f);if(q===1&&!f.dead)a++;else if(q===3)b++});$('sSub').textContent='一張申請單是一顆蔬果：派單那天播種，結案交件那天結果；每個村子種一種。'+(a||b?`\n現在有 ${a} 顆還是小苗`+(b?`，另有 ${b} 顆取消的枯萎了（不算件數）`:'')+'。':'')}fill($('bars'),n);fill($('jobs'),j);[...$('jobs').children].forEach((b,i)=>b.hidden=i===4&&!j[4]);card()}
 HERBS.forEach((q,t)=>bar($('bars'),q[1],['#e2463a','#5fb86a','#f2b33d'][t]));JOBS.forEach(q=>bar($('jobs'),q[0],q[1]==='#ffffff'?'#d9ccb8':q[1]));
 {const mx=Math.max(1,...DATA.months);DATA.months.forEach((n,i)=>{const d=put($('mon'),'div','');d.style.height=Math.max(2,n/mx*100)+'%';d.title=(i+1)+' 月 '+n+' 件';put($('monl'),'span',i+1)})}
 const ROWS=['crew','crew2'];
@@ -513,7 +519,7 @@ touch();
 let pv=0,drawn=false;function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.1,(ms-pv)/1000);if(dt<.012)return;pv=ms;
   if(playing){day=Math.min(TODAY,day+dt*TODAY/30);if(day>=TODAY)playing=false;sync()}
   houses.forEach(h=>{const g=h.born<=day?1:0;if(reduce){h.s=g;return}h.v+=((g-h.s)*120-h.v*13)*Math.min(dt,.03);h.s=Math.max(0,h.s+h.v*Math.min(dt,.03))});
-  flowers.forEach(f=>{const g=isIn(f)?1:0;f.d=Math.abs(g-f.s)>.002;if(f.d)f.s=reduce?g:f.s+(g-f.s)*Math.min(1,dt*7);else if(f.s!==g){f.s=g;f.d=true}});
+  flowers.forEach(f=>{const st=stage(f);f.d=false;for(const[k,on]of[['s',st===2],['p',st===1],['k',st===3]]){const g=on?1:0;if(Math.abs(g-f[k])>.002){f[k]=reduce?g:f[k]+(g-f[k])*Math.min(1,dt*7);f.d=true}else if(f[k]!==g){f[k]=g;f.d=true}}});
   if(!reduce)crew.forEach(p=>move(p,dt));if(view3){view3.frame(ms/1000,dt);if(!drawn){drawn=true;requestAnimationFrame(()=>document.body.classList.add('drawn'))}}}
 requestAnimationFrame(loop);
 
