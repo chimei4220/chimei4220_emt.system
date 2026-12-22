@@ -4327,7 +4327,8 @@ function apFiltered(){
 // 上面的卡片點了可以篩選清單（再點一次取消）
 //  進行中：所有還沒結案的（不分月份）；其他 5 張：本月（看派單日期）
 // 篩選和卡片的年月：看派單日期，還沒派單的看填單日期
-function apD(x){ return x.派單日期 || x.填單日期 || ''; }
+// 年份、月份歸屬跟編號一樣照填單日期（派單日可能早一點，例如 12 月就先派 1 月的單）
+function apD(x){ return x.填單日期 || x.派單日期 || ''; }
 // 卡片跟著上面選的年份、月份算；月份選「全部」時算整年
 function apPeriod(){
   const y = document.getElementById('apFYear').value, m = document.getElementById('apFMonth').value;
