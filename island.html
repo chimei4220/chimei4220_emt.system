@@ -213,8 +213,8 @@ const PLAZA={special:'farm',name:'農夫之家',x:FARM.x,y:FARM.y,sc:1.6,s:1,fl:
 const WHEEL={special:'wheel',name:'摩天輪',x:FARM.x+Math.cos(FA+1.3)*8.1,y:FARM.y+Math.sin(FA+1.3)*8.1,sc:1,s:1,fl:3,spin:null,win:-1};WHEEL.rot=Math.atan2(.3,.86);   // 輪面朝向一打開的全景鏡頭
 // 通靈營火（發洩：丟一根柴）與祝福熱氣球（全島一顆，祝福越多越亮、飛越高）；紀錄存在後端「製作島心情」工作表
 const FIRE={special:'fire',name:'通靈營火',x:FARM.x+Math.cos(FA)*6.2,y:FARM.y+Math.sin(FA)*6.2,sc:1,s:1,fl:1,rot:Math.atan2(.3,.86)};
-const BALLOON={special:'balloon',name:'祝福熱氣球',x:FARM.x+Math.cos(FA+.95)*7,y:FARM.y+Math.sin(FA+.95)*7,ox:Math.cos(FA+.95)*1.8,oy:Math.sin(FA+.95)*1.8,sc:1,s:1,fl:6,rot:Math.atan2(.3,.86)};
-const FIRE_LV=[1,50,150,350,700],BAL_LV=[1,30,100,250,500],FIRE_NAME=['還沒點火','小火苗','小營火','大營火','熊熊烈火','巨型火炬'],lvN=(n,L)=>L.filter(v=>n>=v).length;   // 0 級＝還沒點火／還沒祝福
+const BALLOON={special:'balloon',name:'祝福熱氣球',x:FARM.x+Math.cos(FA+2.35)*6.3,y:FARM.y+Math.sin(FA+2.35)*6.3,ox:Math.cos(FA+2.35)*2.2,oy:Math.sin(FA+2.35)*2.2,sc:1,s:1,fl:6,rot:Math.atan2(.3,.86)};
+const FIRE_LV=[1,150,600,1500,3000],BAL_LV=[1,100,400,1000,2000],FIRE_NAME=['還沒點火','小火苗','小營火','大營火','熊熊烈火','巨型火炬'],lvN=(n,L)=>L.filter(v=>n>=v).length;   // 0 級＝還沒點火／還沒祝福
 const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const BUMPS=[[HILL.x,HILL.y,4.1,3.5],[HILL.x-2.7,HILL.y+1.3,2.7,2.1],[HILL.x+2.8,HILL.y+1.1,2.5,1.75]];
 // 地面高度：沙灘慢慢下到海裡、草地有起伏、後面有一座山、旁邊有蓮池
