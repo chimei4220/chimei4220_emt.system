@@ -105,7 +105,6 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 /* 連假：灰底（比非本月的淡灰深一點） */
 .cal-cell.long{background:#e8eaed;}
 .cal-cell.long:hover{background:#e0e3e7;}
-.cal-cell.long.out .cal-dnum{color:#80868b;}
 .cal-cell.long .cal-lv i{background:#fff;border-color:#e8eaed;}
 .cal-dnum{text-align:center;font-size:.82rem;font-weight:600;color:#3c4043;margin-bottom:3px;position:relative;}
 /* 請假人員：日期右側的灰色小圓圈（名字尾字） */
@@ -5600,7 +5599,7 @@ function renderCalendar(){
     return A.start < B.start ? -1 : A.start > B.start ? 1 : 0;
   };
   const MAX = calMax; let html = '';
-  const longD = calLongDays(r.start, r.weeks * 7);   // 連假灰底，跟小月曆的黃底同一套判斷
+  const longD = calLongDays(r.start, r.weeks * 7);   // 連假灰底（只標本月，上/下個月的日期維持淡灰）
   const wkLeave = Array.from({ length: r.weeks }, (_, w) => Array.from({ length: 7 }, (_, k) => calLeaveList(calAddDays(r.start, w * 7 + k)).length).some(Boolean));
   for (let i = 0; i < r.weeks * 7; i++) {
     const d = calAddDays(r.start, i);
@@ -5619,7 +5618,7 @@ function renderCalendar(){
         : `<div class="cal-ev" title="${tip}" onclick="event.stopPropagation();openCalModal(${idx})"><span class="cal-dot" style="background:${col}"></span><span class="cal-t">${ev.start.slice(11)}</span> ${escapeHtml(ev.title)}</div>`;
     }).join('');
     const more = list.length > MAX ? `<div class="cal-more" onclick="event.stopPropagation();openCalDay('${d}')">還有 ${list.length - (MAX - 1)} 項</div>` : '';
-    html += `<div class="cal-cell ${inMonth ? '' : 'out'} ${longD[d] ? 'long' : ''}" onclick="openCalModal(null,'${d}')">
+    html += `<div class="cal-cell ${!inMonth ? 'out' : longD[d] ? 'long' : ''}" onclick="openCalModal(null,'${d}')">
       <div class="cal-dnum"><span class="${d === today ? 'today' : ''}">${label}</span>${calLeaveHtml(d, wkLeave[Math.floor(i / 7)])}</div>${evHtml}${more}</div>`;
   }
   document.getElementById('calGrid').innerHTML = html;
