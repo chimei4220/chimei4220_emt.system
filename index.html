@@ -1547,13 +1547,13 @@ a{color:var(--ac-dk);}
           <th style="width:100px;text-align:center">需用日</th>
           <th style="width:140px;text-align:center">部門</th>
           <th style="width:72px;text-align:center">申請人</th>
-          <th style="width:23%;text-align:center">用途及內容說明</th>
+          <th style="width:26%;text-align:center">用途及內容說明</th>
           <th style="width:88px;text-align:center">類別</th>
           <th style="width:190px;text-align:center">尺寸・張數</th>
           <th style="width:76px;text-align:center">製作日</th>
           <th style="width:76px;text-align:center">交件日</th>
           <th style="width:86px;text-align:center">狀態</th>
-          <th style="width:84px;text-align:center">操作</th>
+          <th style="width:52px;text-align:center">操作</th>
         </tr></thead>
         <tbody id="apBody"></tbody>
       </table>
@@ -4411,8 +4411,7 @@ function renderApps(){
       <td style="text-align:center;white-space:nowrap">${apSlash(x.製作日期)}</td>
       <td style="text-align:center;white-space:nowrap" ${days}>${apSlash(x.交件日期)}</td>
       <td style="text-align:center">${badge}</td>
-      <td style="text-align:center;white-space:nowrap"><button class="btn btn-primary tm-edit" onclick="openApModal('${escapeHtml(x.申請單編號)}')" title="編輯整張申請單"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-outline-primary tm-edit" onclick="openApCopy('${escapeHtml(x.申請單編號)}')" title="複製成新的申請單"><i class="bi bi-files"></i></button></td>
+      <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openApModal('${escapeHtml(x.申請單編號)}')" title="編輯整張申請單"><i class="bi bi-pencil"></i></button></td>
     </tr>`;
   }).join('') : '<tr><td colspan="13" class="text-center text-muted py-4">沒有符合的申請單</td></tr>';
 }
@@ -4520,7 +4519,6 @@ function openApModal(no, step){
 // ── 從舊單複製 ──
 //  帶入：申請者資料、每一項的用途、類型、類別、尺寸、張數
 //  不帶：編號、填單日期、需用日期、接單人、派單和結單資料（狀態、製作人、日期、工時）
-function openApCopy(no){ openApModal(); apCopyFrom(no); }
 function apCopyToggle(){
   const p = document.getElementById('apCopyPanel'), show = p.style.display === 'none';
   p.style.display = show ? '' : 'none';
