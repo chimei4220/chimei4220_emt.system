@@ -203,7 +203,14 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .ap-step.on b{background:var(--ac);color:#fff;}
 .ap-step.locked{opacity:.5;}
 .ap-step-line{width:24px;height:2px;background:#e2e8f0;}
-.ap-guide{background:#f8fafc;border-radius:8px;padding:8px 12px;color:#475569;font-size:.82rem;margin-bottom:12px;}
+.ap-copy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:10px;}
+.ap-copy-note{font-size:.8rem;color:#475569;}
+.ap-copy-panel{flex-basis:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fcfcfd;}
+.ap-copy-rows{max-height:250px;overflow-y:auto;margin-top:8px;}
+.ap-copy-row{display:flex;align-items:baseline;gap:12px;width:100%;border:0;border-bottom:1px solid #eef2f6;background:none;padding:7px 8px;text-align:left;font-size:.84rem;color:#1e293b;}
+.ap-copy-row:hover,.ap-copy-row:focus-visible{background:#fdf6f6;}
+.ap-copy-row .d{flex:1;min-width:0;}
+.ap-copy-row .w{flex:none;color:#64748b;font-size:.78rem;}
 .ap-summary{display:flex;flex-wrap:wrap;gap:6px 22px;background:#f8fafc;border-radius:8px;padding:8px 14px;margin-bottom:12px;font-size:.86rem;color:#1e293b;font-weight:600;}
 .ap-summary em{font-style:normal;color:#94a3b8;font-weight:600;margin-right:6px;font-size:.78rem;}
 .ap-close-tb{font-size:.84rem;}
@@ -1540,13 +1547,13 @@ a{color:var(--ac-dk);}
           <th style="width:100px;text-align:center">需用日</th>
           <th style="width:140px;text-align:center">部門</th>
           <th style="width:72px;text-align:center">申請人</th>
-          <th style="width:26%;text-align:center">用途及內容說明</th>
+          <th style="width:23%;text-align:center">用途及內容說明</th>
           <th style="width:88px;text-align:center">類別</th>
           <th style="width:190px;text-align:center">尺寸・張數</th>
           <th style="width:76px;text-align:center">製作日</th>
           <th style="width:76px;text-align:center">交件日</th>
           <th style="width:86px;text-align:center">狀態</th>
-          <th style="width:52px;text-align:center">操作</th>
+          <th style="width:84px;text-align:center">操作</th>
         </tr></thead>
         <tbody id="apBody"></tbody>
       </table>
@@ -1570,7 +1577,15 @@ a{color:var(--ac-dk);}
       <div class="modal-body ap-form" style="font-size:.85rem">
         <!-- 第 1 步：接單 -->
         <div id="apStep1">
-          <div class="ap-guide">接單時只要填申請單上的內容。存檔後組長派單，製作人做完再按鉛筆，到「2 派單與結單」填製作日期、交件日期、工時。</div>
+          <div id="apCopyBox" class="ap-copy">
+            <button class="btn btn-outline-primary btn-sm" type="button" id="apCopyBtn" onclick="apCopyToggle()"><i class="bi bi-files me-1"></i>從舊單複製</button>
+            <span id="apCopyNote" class="ap-copy-note"></span>
+            <button class="btn btn-outline-primary btn-sm" type="button" id="apMonthBtn" style="display:none" onclick="apNextMonth()"></button>
+            <div id="apCopyPanel" class="ap-copy-panel" style="display:none">
+              <input type="search" class="form-control form-control-sm" id="apCopyQ" placeholder="搜尋內容、部門、申請人、編號，例如：門診時刻表" autocomplete="off" oninput="apCopyList()">
+              <div id="apCopyRows" class="ap-copy-rows"></div>
+            </div>
+          </div>
           <div class="ap-sec">接單</div>
           <div class="row g-2 mb-3">
             <div class="col-6 col-md-3"><label class="form-label">申請單編號</label><input type="text" class="form-control form-control-sm" id="apFNo" readonly placeholder="儲存後自動產生" style="background:#f8fafc"></div>
@@ -4396,7 +4411,8 @@ function renderApps(){
       <td style="text-align:center;white-space:nowrap">${apSlash(x.製作日期)}</td>
       <td style="text-align:center;white-space:nowrap" ${days}>${apSlash(x.交件日期)}</td>
       <td style="text-align:center">${badge}</td>
-      <td style="text-align:center"><button class="btn btn-primary tm-edit" onclick="openApModal('${escapeHtml(x.申請單編號)}')" title="編輯整張申請單"><i class="bi bi-pencil"></i></button></td>
+      <td style="text-align:center;white-space:nowrap"><button class="btn btn-primary tm-edit" onclick="openApModal('${escapeHtml(x.申請單編號)}')" title="編輯整張申請單"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-outline-primary tm-edit" onclick="openApCopy('${escapeHtml(x.申請單編號)}')" title="複製成新的申請單"><i class="bi bi-files"></i></button></td>
     </tr>`;
   }).join('') : '<tr><td colspan="13" class="text-center text-muted py-4">沒有符合的申請單</td></tr>';
 }
@@ -4491,12 +4507,69 @@ function openApModal(no, step){
   apNoHint();
   document.querySelectorAll('#apModal .is-invalid').forEach(e => e.classList.remove('is-invalid')); document.getElementById('apMsg').textContent = '';
   document.querySelector('#apModal .ap-step[data-step="2"]').classList.toggle('locked', !h);
-  document.querySelector('#apModal .ap-guide').style.display = h ? 'none' : '';
+  document.getElementById('apCopyBox').style.display = h ? 'none' : '';   // 只有新增時可以從舊單複製
+  document.getElementById('apCopyPanel').style.display = 'none'; document.getElementById('apCopyNote').textContent = '';
+  document.getElementById('apMonthBtn').style.display = 'none';
   document.getElementById('apCloseBody').innerHTML = '';   // 清掉上一張單的結單欄位，避免狀態、日期被帶到新單
   apRenderItems();
   // 已經存過的單：按鉛筆直接到「派單與結單」；要改申請內容再點「1 接單」
   apGoStep(step || (h ? 2 : 1));
   bootstrap.Modal.getOrCreateInstance(document.getElementById('apModal')).show();
+}
+
+// ── 從舊單複製 ──
+//  帶入：申請者資料、每一項的用途、類型、類別、尺寸、張數
+//  不帶：編號、填單日期、需用日期、接單人、派單和結單資料（狀態、製作人、日期、工時）
+function openApCopy(no){ openApModal(); apCopyFrom(no); }
+function apCopyToggle(){
+  const p = document.getElementById('apCopyPanel'), show = p.style.display === 'none';
+  p.style.display = show ? '' : 'none';
+  if (show) { const q = document.getElementById('apCopyQ'); q.value = ''; apCopyList(); q.focus(); }
+}
+const AP_COPY_MAX = 30;
+function apCopyList(){
+  const words = document.getElementById('apCopyQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const map = {}; apItems.forEach(x => (map[x.申請單編號] = map[x.申請單編號] || []).push(x));
+  const hit = Object.keys(map).sort((a, b) => b.localeCompare(a)).filter(no => {
+    const t = map[no].map(x => [no, x.部門代號, x.部門名稱, x.申請人, x.用途及內容說明].join(' ')).join(' ').toLowerCase();
+    return words.every(w => t.includes(w)); });
+  document.getElementById('apCopyRows').innerHTML = hit.slice(0, AP_COPY_MAX).map(no => {
+    const rows = map[no].slice().sort((a, b) => a.項次 - b.項次), h = rows[0];
+    return `<button type="button" class="ap-copy-row" onclick="apCopyFrom('${escapeHtml(no)}')"><span class="vd-code">${escapeHtml(no)}</span>
+      <span class="d">${apDescHtml(h.用途及內容說明)}${rows.length > 1 ? `<span class="w">（共 ${rows.length} 項）</span>` : ''}</span>
+      <span class="w">${escapeHtml([h.部門名稱 || h.部門代號, h.申請人].filter(Boolean).join('・'))}</span></button>`; }).join('')
+    + (hit.length > AP_COPY_MAX ? `<div class="text-muted p-2" style="font-size:.78rem">還有 ${hit.length - AP_COPY_MAX} 張，請輸入關鍵字縮小範圍</div>` : '')
+    || '<div class="text-muted text-center p-3">找不到符合的申請單</div>';
+}
+function apCopyFrom(no){
+  const all = apItems.filter(x => x.申請單編號 === no).sort((a, b) => a.項次 - b.項次); if (!all.length) return;
+  const live = all.filter(x => x.狀態 !== '已取消'), rows = live.length ? live : all, h = rows[0];   // 已取消的項目不帶
+  [['apFDeptCode', '部門代號'], ['apFDeptName', '部門名稱'], ['apFPerson', '申請人'], ['apFExt', '分機'], ['apFBoss', '單位主管'], ['apFMail', '校稿E-mail'], ['apFJob', '職類']]
+    .forEach(([id, k]) => document.getElementById(id).value = h[k] || '');
+  apJobToggle();
+  _apRows = rows.map(r => { const it = apBlankItem();
+    ['用途及內容說明', '類型', '類別', '尺寸類別', '其他尺寸(寬)', '其他尺寸(長)', '張數'].forEach(k => it[k] = r[k] ?? ''); return it; });
+  apRenderItems();
+  document.querySelectorAll('#apModal .is-invalid').forEach(e => e.classList.remove('is-invalid')); document.getElementById('apMsg').textContent = '';
+  document.getElementById('apCopyPanel').style.display = 'none';
+  document.getElementById('apCopyNote').textContent = '已帶入 ' + no + ' 的內容，請填需用日期並確認說明文字';
+  apMonthHint();
+}
+// 每個月重複的單：說明裡有「1月」時，可以一鍵改成下個月（12月 → 1月，前面有寫年份就一起加 1）
+const AP_MONTH_RE = /(?:(\d{2,4})(\s*年\s*))?(?<!\d)(0?[1-9]|1[0-2])(\s*月)(?!齡)/g;
+function apShiftMonth(t){
+  return t.replace(AP_MONTH_RE, (_, y, ys, m, u) => { const n = Number(m) % 12 + 1;
+    return (y ? (n === 1 ? Number(y) + 1 : y) + ys : '') + (m[0] === '0' ? String(n).padStart(2, '0') : n) + u; });
+}
+function apMonthHint(){
+  const found = _apRows.map(it => (String(it.用途及內容說明).match(AP_MONTH_RE) || [])[0]).find(Boolean), b = document.getElementById('apMonthBtn');
+  b.style.display = found ? '' : 'none';
+  if (found) b.textContent = found + ' 改成 ' + apShiftMonth(found);
+}
+function apNextMonth(){
+  apSyncItems();
+  _apRows.forEach(it => it.用途及內容說明 = apShiftMonth(it.用途及內容說明));
+  apRenderItems(); apMonthHint();
 }
 
 function apRenderItems(){
