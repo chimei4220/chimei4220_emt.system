@@ -623,7 +623,7 @@ a{color:var(--ac-dk);}
   <button class="mnav-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="開啟選單"><i class="bi bi-list"></i></button>
   <nav class="topnav" aria-label="主選單">
     <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
-    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單<span class="sb-badge ap-nav-n" title="進行中的項數" hidden></span></a>
+    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單<span class="sb-badge ap-nav-n" title="進行中和尚未派單的項數" hidden></span></a>
     <a class="sb-link" data-panel="shift" onclick="showPanel('shift',this)"><i class="bi bi-calendar2-week"></i>班表</a>
     <div class="nav-group dropdown">
       <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-briefcase"></i>行政管理<i class="bi bi-chevron-down dd-caret"></i></a>
@@ -661,7 +661,7 @@ a{color:var(--ac-dk);}
   <div class="offcanvas-body">
     <div class="mnav-sec">主要功能</div>
     <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
-    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單<span class="sb-badge ap-nav-n" title="進行中的項數" hidden></span></a>
+    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單<span class="sb-badge ap-nav-n" title="進行中和尚未派單的項數" hidden></span></a>
     <a class="sb-link" data-panel="shift" onclick="showPanel('shift',this)"><i class="bi bi-calendar2-week"></i>班表</a>
     <div class="mnav-sec">行政管理</div>
     <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
@@ -4370,9 +4370,9 @@ function apCurrentList(){
   return list;
 }
 
-// 上方選單「申請單」旁的數字：所有年度進行中的項數（算法跟「進行中」卡片一樣），0 項不顯示
+// 上方選單「申請單」旁的數字：所有年度還沒結案的項數（進行中＋尚未派單），0 項不顯示
 function apNavCount(items){
-  const n = items.filter(apDoing).length;
+  const n = items.filter(apOpen).length;
   document.querySelectorAll('.ap-nav-n').forEach(el => { el.textContent = n; el.hidden = !n; });
 }
 // 登入後在背景讀，不跳遮罩；讀不到就不顯示數字
