@@ -1528,7 +1528,7 @@ a{color:var(--ac-dk);}
 
   <div class="card mb-3">
     <div class="card-hd flex-wrap gap-2">
-      <span><i class="bi bi-card-list me-2" style="color:var(--ac)"></i>申請單清單 <span id="apCount" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span>
+      <span>申請單清單 <span id="apCount" style="font-weight:400;color:#94a3b8;font-size:.78rem"></span></span>
       <div class="vd-filter">
         <select class="form-select form-select-sm" id="apFYear" onchange="renderApps()"></select>
         <select class="form-select form-select-sm" id="apFMonth" onchange="renderApps()"></select>
@@ -1578,7 +1578,7 @@ a{color:var(--ac-dk);}
         <!-- 第 1 步：接單 -->
         <div id="apStep1">
           <div id="apCopyBox" class="ap-copy">
-            <button class="btn btn-outline-primary btn-sm" type="button" id="apCopyBtn" onclick="apCopyToggle()"><i class="bi bi-files me-1"></i>從舊單複製</button>
+            <button class="btn btn-outline-primary btn-sm" type="button" id="apCopyBtn" onclick="apCopyToggle()">從舊單複製</button>
             <span id="apCopyNote" class="ap-copy-note"></span>
             <button class="btn btn-outline-primary btn-sm" type="button" id="apMonthBtn" style="display:none" onclick="apNextMonth()"></button>
             <div id="apCopyPanel" class="ap-copy-panel" style="display:none">
