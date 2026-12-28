@@ -46,6 +46,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);display:fl
 .nav-group .dropdown-menu .sb-link i{width:16px;text-align:center;}
 .dropdown-divider{margin:4px 6px;border-color:#f1f5f9;}
 .sb-badge{font-size:.65rem;background:#fff;color:var(--ac);font-weight:700;padding:1px 7px;border-radius:10px;line-height:1.6;}
+.ap-nav-n{min-width:20px;height:20px;padding:0 6px;line-height:20px;text-align:center;font-size:.7rem;}
 /* 手機版：漢堡按鈕 + 側拉選單 */
 .mnav-btn{display:none;width:38px;height:38px;border:none;border-radius:9px;background:rgba(255,255,255,.15);color:#fff;font-size:1.35rem;align-items:center;justify-content:center;}
 .mnav-cur{display:none;color:#fff;font-weight:600;font-size:.95rem;white-space:nowrap;}
@@ -622,7 +623,7 @@ a{color:var(--ac-dk);}
   <button class="mnav-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="開啟選單"><i class="bi bi-list"></i></button>
   <nav class="topnav" aria-label="主選單">
     <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
-    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單</a>
+    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單<span class="sb-badge ap-nav-n" title="進行中的項數" hidden></span></a>
     <a class="sb-link" data-panel="shift" onclick="showPanel('shift',this)"><i class="bi bi-calendar2-week"></i>班表</a>
     <div class="nav-group dropdown">
       <a class="nav-dd" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="bi bi-briefcase"></i>行政管理<i class="bi bi-chevron-down dd-caret"></i></a>
@@ -660,7 +661,7 @@ a{color:var(--ac-dk);}
   <div class="offcanvas-body">
     <div class="mnav-sec">主要功能</div>
     <a class="sb-link active" data-panel="calendar" onclick="showPanel('calendar',this)"><i class="bi bi-calendar3"></i>行事曆</a>
-    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單</a>
+    <a class="sb-link" data-panel="apply" onclick="showPanel('apply',this)"><i class="bi bi-file-earmark-text"></i>申請單<span class="sb-badge ap-nav-n" title="進行中的項數" hidden></span></a>
     <a class="sb-link" data-panel="shift" onclick="showPanel('shift',this)"><i class="bi bi-calendar2-week"></i>班表</a>
     <div class="mnav-sec">行政管理</div>
     <a class="sb-link" data-panel="assets" onclick="showPanel('assets',this)"><i class="bi bi-archive"></i>財產總覽</a>
@@ -2097,7 +2098,7 @@ async function doLogin(){
       sessionStorage.setItem('jczLoginName', r.name);
       document.getElementById('loginPage').classList.add('hidden');
       document.getElementById('currentUser').textContent = r.name;
-      showSavedVersion(); loadCalendar(); loadChangelog(true);   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
+      showSavedVersion(); loadCalendar(); loadChangelog(true); loadApNavCount();   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
       if(location.hash==='#island') showPanel('island');   // 從技能島搭船過來
     } else {
       errEl.textContent = r.message || '帳號或密碼錯誤';
@@ -2139,7 +2140,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     _token = savedToken;
     document.getElementById('loginPage').classList.add('hidden');
     document.getElementById('currentUser').textContent = savedName;
-    showSavedVersion(); loadCalendar(); loadChangelog(true);   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
+    showSavedVersion(); loadCalendar(); loadChangelog(true); loadApNavCount();   // 財產清單點進頁籤才讀；更新日誌在背景讀（不跳遮罩）
       if(location.hash==='#island') showPanel('island');   // 從技能島搭船過來
   }
 });
@@ -2160,7 +2161,7 @@ function showPanel(name,el){
   document.querySelectorAll('.sb-link').forEach(l=>l.classList.toggle('active',l.dataset.panel===name));
   document.querySelectorAll('.topnav .nav-group').forEach(g=>g.classList.toggle('active',!!g.querySelector('.sb-link[data-panel="'+name+'"]')));
   const curLink=document.querySelector('#mobileNav .sb-link[data-panel="'+name+'"]');
-  const cur=document.getElementById('mnavCur'); if(cur&&curLink) cur.textContent=curLink.textContent.trim();
+  const cur=document.getElementById('mnavCur'); if(cur&&curLink) cur.textContent=[...curLink.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();   // 只取文字，不含旁邊的數字
   const mn=document.getElementById('mobileNav'); if(mn&&mn.classList.contains('show')) bootstrap.Offcanvas.getInstance(mn)?.hide();
   const mu=document.getElementById('mnavUser'),cu=document.getElementById('currentUser'); if(mu&&cu) mu.textContent=cu.textContent;
   if(name==='assets'&&!allAssets.length) loadAssets();
@@ -4369,7 +4370,22 @@ function apCurrentList(){
   return list;
 }
 
+// 上方選單「申請單」旁的數字：所有年度進行中的項數（算法跟「進行中」卡片一樣），0 項不顯示
+function apNavCount(items){
+  const n = items.filter(apDoing).length;
+  document.querySelectorAll('.ap-nav-n').forEach(el => { el.textContent = n; el.hidden = !n; });
+}
+// 登入後在背景讀，不跳遮罩；讀不到就不顯示數字
+async function loadApNavCount(){
+  const before = apItems;
+  try{
+    const data = await fetchJson(API + '?action=queryApplications&token=' + encodeURIComponent(getToken()));
+    if (data.success && apItems === before) apNavCount(data.items || []);   // 等待時申請單頁已經讀到新的，就用那邊的
+  }catch(err){}
+}
+
 function renderApps(){
+  apNavCount(apItems);
   const mon = apThisMonth();
   // 教材類／衛教類／其他類：本月各幾張申請單（一張單有好幾項時只算一次，跟原本的統計表一樣）
   const byType = t => new Set(mon.filter(x => x.類型 === t).map(x => x.申請單編號)).size;
