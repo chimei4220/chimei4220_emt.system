@@ -364,7 +364,7 @@ tr.vd-cancel .vd-name{text-decoration:line-through;}
 .sf-tb tr.sf-duty td.sf-ovr{color:var(--ac);}
 .sf-tb tr.sf-gap td{height:8px;padding:0;background:#f8fafc;border-right:0;}
 .sf-legend{font-size:.76rem;color:#94a3b8;display:flex;gap:2px 14px;flex-wrap:wrap;padding:8px 14px;}
-.sf-legend .sf-tip{flex:0 0 100%;line-height:1.7;}
+.sf-legend .sf-tip{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 14px;text-align:right;}
 .sf-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;}
 .sf-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
 @media(max-width:900px){.sf-cards{grid-template-columns:repeat(2,1fr);}}
@@ -1286,7 +1286,7 @@ a{color:var(--ac-dk);}
   </div>
   <div class="sf-cards" id="sfCards"></div>
   <div class="card mb-2"><div class="sf-wrap"><table class="sf-tb" id="sfTable"></table></div>
-    <div class="sf-legend"><span><i style="background:#fbe9e9"></i>週末</span><span><i style="background:#fdf0e1"></i>國定假日</span><div class="sf-tip"><div>點格子可以填假或加班；點臨床技能、值日生可以換人</div><div id="sfRot"></div></div></div>
+    <div class="sf-legend"><span><i style="background:#fbe9e9"></i>週末</span><span><i style="background:#fdf0e1"></i>國定假日</span><div class="sf-tip"><span>點格子可以填假或加班；點臨床技能、值日生可以換人</span><span id="sfRot"></span></div></div>
   </div>
 </div>
 
