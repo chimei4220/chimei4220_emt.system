@@ -847,7 +847,7 @@ a{color:var(--ac-dk);}
         </div>
         <div class="ms-auto">
           <button class="btn btn-sm btn-outline-danger" id="showRetiredBtn" onclick="toggleRetiredView()" style="font-size:.82rem">
-            <i class="bi bi-archive me-1"></i>查看報廢項目
+            查看報廢項目
           </button>
         </div>
       </div>
@@ -890,7 +890,7 @@ a{color:var(--ac-dk);}
   <div id="assetListView">
     <div class="card">
       <div class="card-hd">
-        <span><i class="bi bi-table me-2" style="color:var(--ac)"></i>財產清冊列表</span>
+        <span>財產清冊列表</span>
         <span id="assetListCount" style="font-size:.78rem;color:#94a3b8"></span>
       </div>
       <div class="table-responsive">
@@ -3052,13 +3052,13 @@ function toggleRetiredView() {
     rv.style.display  = '';
     lv.style.display  = 'none';
     btn.className     = 'btn btn-sm btn-danger';
-    btn.innerHTML     = '<i class="bi bi-arrow-left me-1"></i>返回財產清單';
+    btn.innerHTML     = '返回財產清單';
     if (!retiredLoaded) loadRetired();
   } else {
     rv.style.display  = 'none';
     lv.style.display  = '';
     btn.className     = 'btn btn-sm btn-outline-danger';
-    btn.innerHTML     = '<i class="bi bi-archive me-1"></i>查看報廢項目';
+    btn.innerHTML     = '查看報廢項目';
   }
 }
 
