@@ -94,7 +94,7 @@ function compress(it, target, image = false) {
   return new Promise(async (resolve) => {
     const fail = (code) => { it.state = 'error'; it.msg.className = 'msg bad'; it.msg.textContent = ERR[code] || ERR.FAILED; resolve(); };
     try {
-      worker ??= new Worker('worker.js', { type: 'module' });
+      worker ??= new Worker('worker.js?v=2', { type: 'module' });
       worker.onerror = () => { worker.terminate(); worker = null; fail('ENGINE'); };
       worker.onmessage = ({ data: d }) => {
         if (d.type === 'engine') it.msg.textContent = `第一次使用，正在載入壓縮引擎（${d.mb.toFixed(0)} / 15 MB）`;
