@@ -14,7 +14,7 @@
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 畫面 |
-| `worker.js` | 壓縮流程，`LEVELS` 是由畫質好到差的 6 種設定 |
+| `worker.js` | 壓縮流程，`LEVELS` 是由畫質好到差的 6 種設定；`IMAGE_LEVELS` 是壓不到目標時，使用者按「轉成圖片」才用的 5 種設定 |
 | `engine/gs.js`、`engine/gs.wasm` | Ghostscript 10.8.1（npm `@okathira/ghostpdl-wasm@10.8.1`，未修改），約 15 MB |
 | `engine/LICENSE.txt` | AGPL-3.0 授權 |
 

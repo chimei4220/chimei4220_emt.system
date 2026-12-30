@@ -32,7 +32,10 @@ li > div { flex:1; min-width:0 }
 .msg { color:var(--sub); font-size:15px }
 .warn { color:var(--warn); font-size:15px }
 .bad { color:var(--bad) }
-.dl { flex:none }
+.dl, .alt { flex:none }
+.alt { background:#fff; color:var(--main-dark); box-shadow:inset 0 0 0 1px var(--main) }
+.alt:hover { background:var(--bg) }
+.acts { display:flex; flex-direction:column; gap:8px; text-align:center }
 footer { color:var(--sub); font-size:13px; margin-top:28px }
 footer a { color:inherit }
 </style>
@@ -80,13 +83,14 @@ function add(files) {
 function refresh() {
   $('go').disabled = busy || location.protocol === 'file:' || ![...items.values()].some((i) => i.state === 'wait');
   $('target').disabled = busy;
+  for (const b of document.querySelectorAll('.alt')) b.disabled = busy;
 }
 $('file').onchange = (e) => { add(e.target.files); e.target.value = ''; };
 addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
 addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files); });
 
-function compress(it, target) {
+function compress(it, target, image = false) {
   return new Promise(async (resolve) => {
     const fail = (code) => { it.state = 'error'; it.msg.className = 'msg bad'; it.msg.textContent = ERR[code] || ERR.FAILED; resolve(); };
     try {
@@ -96,27 +100,57 @@ function compress(it, target) {
         if (d.type === 'engine') it.msg.textContent = `第一次使用，正在載入壓縮引擎（${d.mb.toFixed(0)} / 15 MB）`;
         if (d.type === 'step') it.msg.textContent = `壓縮中，嘗試第 ${d.n} 種設定（最多 ${d.of} 種）`;
         if (d.type === 'error') fail(d.code);
-        if (d.type === 'done') { it.state = 'done'; show(it, d, target); resolve(); }
+        if (d.type === 'done') { it.state = 'done'; image ? showImage(it, d, target) : show(it, d, target); resolve(); }
       };
       it.msg.textContent = '準備中';
       const buffer = await it.f.arrayBuffer();
-      worker.postMessage({ id: it.id, buffer, target }, [buffer]);
+      worker.postMessage({ id: it.id, buffer, target, image }, [buffer]);
     } catch (e) { console.error(e); fail('FAILED'); }
   });
 }
 function show(it, d, target) {
   if (d.already) { it.msg.textContent = `${kb(it.f.size)}，已經在 ${kb(target)} 以內，不用壓縮。`; return; }
-  if (d.noGain) { it.msg.textContent = `${kb(it.f.size)}，已經無法再縮小，請直接用原檔。`; return; }
+  if (d.noGain) { it.msg.textContent = `${kb(it.f.size)}，已經無法再縮小，請直接用原檔。`; offerImage(it, target); return; }
   const size = d.bytes.length;
   it.msg.textContent = `${kb(it.f.size)} → ${kb(size)}，小了 ${Math.round((1 - size / it.f.size) * 100)}%（${d.level}）`;
   const notes = [...d.warnings];
-  if (!d.reached) notes.unshift(`壓不到 ${kb(target)} 以內，這是能壓到的最小檔。`);
+  if (!d.reached) notes.unshift(`一般壓法壓不到 ${kb(target)} 以內，這是能壓到的最小檔。`);
   for (const n of notes) { const p = document.createElement('div'); p.className = 'warn'; p.textContent = n; it.box.append(p); }
+  addDownload(it, d, '下載', '_壓縮');
+  if (!d.reached) { it.small = size; offerImage(it, target); }
+}
+function acts(it) {
+  if (!it.acts) { it.acts = document.createElement('div'); it.acts.className = 'acts'; it.li.append(it.acts); }
+  return it.acts;
+}
+function addDownload(it, d, label, suffix) {
   const a = document.createElement('a');
-  a.className = 'dl'; a.textContent = '下載';
+  a.className = 'dl'; a.textContent = label;
   a.href = URL.createObjectURL(new Blob([d.bytes], { type: 'application/pdf' }));
-  a.download = it.f.name.replace(/\.pdf$/i, '') + '_壓縮.pdf';
-  it.li.append(a);
+  a.download = it.f.name.replace(/\.pdf$/i, '') + suffix + '.pdf';
+  acts(it).append(a);
+}
+// 一般壓法壓不到目標時，讓使用者自己決定要不要把整頁轉成圖片
+function offerImage(it, target) {
+  const p = document.createElement('div'), b = document.createElement('button');
+  p.className = 'msg'; p.textContent = '轉成圖片可能更小，但文字不能搜尋或複製，放大或列印會比較糊。';
+  it.box.append(p);
+  b.type = 'button'; b.className = 'alt'; b.textContent = '轉成圖片'; b.disabled = busy;
+  b.onclick = async () => {
+    if (busy) return;
+    busy = true; b.remove(); refresh();
+    const first = it.msg; it.msg = p;
+    await compress(it, target, true);
+    it.msg = first; busy = false; refresh();
+  };
+  acts(it).append(b);
+}
+function showImage(it, d, target) {
+  const size = d.bytes?.length;
+  if (d.noGain || size >= (it.small ?? it.f.size)) { it.msg.textContent = '轉成圖片沒有更小，' + (it.small ? '請用一般壓縮的檔案。' : '請直接用原檔。'); return; }
+  it.msg.textContent = `轉成圖片：${kb(size)}（${d.level}）` + (d.reached ? '' : `，還是壓不到 ${kb(target)} 以內`);
+  for (const n of d.warnings) if (!it.box.textContent.includes(n)) { const p = document.createElement('div'); p.className = 'warn'; p.textContent = n; it.box.append(p); }
+  addDownload(it, d, '下載圖片版', '_圖片版');
 }
 $('go').onclick = async () => {
   const n = Number($('target').value);
