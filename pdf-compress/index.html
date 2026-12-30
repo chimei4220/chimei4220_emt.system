@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>PDF 壓縮</title>
+<style>
+/* 要配合系統配色，改這幾個變數就好 */
+:root { --main:#BF6766; --main-dark:#9E4F4E; --bg:#f7f4f4; --card:#fff; --text:#2f2626; --sub:#6b5c5c; --line:#EFD3D2; --warn:#8a5200; --bad:#b3261e; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif }
+main { max-width:680px; margin:0 auto; padding:32px 16px }
+h1 { font-size:26px; margin:0 0 4px }
+.sub { color:var(--sub); margin:0 0 20px }
+#drop { display:block; background:var(--card); border:2px dashed var(--line); border-radius:12px; padding:36px 16px; text-align:center; cursor:pointer }
+#drop:hover, #drop.over { border-color:var(--main) }
+#drop:focus-within { outline:3px solid var(--main); outline-offset:2px }
+#drop strong { display:block; font-size:18px }
+#drop span { color:var(--sub) }
+#file { position:absolute; opacity:0; width:1px; height:1px }
+.row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:16px 0 }
+.row input { width:100px; font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px }
+button, .dl { font:inherit; font-weight:700; border:0; border-radius:8px; padding:10px 20px; background:var(--main); color:#fff; cursor:pointer; text-decoration:none; display:inline-block }
+button:hover, .dl:hover { background:var(--main-dark) }
+button:disabled { opacity:.45; cursor:not-allowed }
+#go { margin-left:auto }
+ul { list-style:none; padding:0; margin:0 }
+li { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; display:flex; gap:14px; align-items:center }
+li > div { flex:1; min-width:0 }
+.name { font-weight:700; overflow-wrap:anywhere }
+.msg { color:var(--sub); font-size:15px }
+.warn { color:var(--warn); font-size:15px }
+.bad { color:var(--bad) }
+.dl { flex:none }
+footer { color:var(--sub); font-size:13px; margin-top:28px }
+footer a { color:inherit }
+</style>
+</head>
+<body>
+<main>
+  <h1>PDF 壓縮</h1>
+  <p class="sub">在你的電腦上直接壓縮，檔案不會上傳。</p>
+  <label id="drop"><input type="file" id="file" accept="application/pdf,.pdf" multiple>
+    <strong>選擇 PDF，或拖曳到這裡</strong><span>可一次選多個檔案</span></label>
+  <div class="row">
+    <label for="target">壓到</label><input id="target" type="number" min="20" step="10" value="300"><span>KB 以內</span>
+    <button id="go" disabled>開始壓縮</button>
+  </div>
+  <p id="top" class="bad" role="alert"></p>
+  <ul id="list" aria-live="polite"></ul>
+  <footer>壓縮引擎為 <a href="https://ghostscript.com/">Ghostscript</a> 10.8.1，採 <a href="engine/LICENSE.txt">AGPL-3.0</a> 授權。
+    原始碼：<a href="https://github.com/okathira/ghostpdl-wasm">引擎（ghostpdl-wasm）</a>、<a href="worker.js">本頁程式</a>。</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const items = new Map();
+let worker, busy = false, nextId = 1;
+const kb = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
+const ERR = {
+  ENGINE: '壓縮引擎載入失敗，請確認網路後再試一次。',
+  PASSWORD: '這個 PDF 有密碼保護，請先解除密碼。',
+  FAILED: '這個 PDF 無法處理，檔案可能已損壞。',
+};
+if (location.protocol === 'file:') $('top').textContent = '這個頁面要放到網站上才能用，直接點兩下開啟無法壓縮。';
+
+function add(files) {
+  for (const f of files) {
+    const li = document.createElement('li'), box = document.createElement('div');
+    const name = document.createElement('div'), msg = document.createElement('div');
+    name.className = 'name'; name.textContent = f.name; msg.className = 'msg';
+    box.append(name, msg); li.append(box); $('list').append(li);
+    const ok = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+    msg.textContent = ok ? `${kb(f.size)}，等待壓縮` : '這不是 PDF 檔。';
+    if (!ok) { msg.classList.add('bad'); continue; }
+    items.set(nextId, { id: nextId++, f, li, box, msg, state: 'wait' });
+  }
+  refresh();
+}
+function refresh() {
+  $('go').disabled = busy || location.protocol === 'file:' || ![...items.values()].some((i) => i.state === 'wait');
+  $('target').disabled = busy;
+}
+$('file').onchange = (e) => { add(e.target.files); e.target.value = ''; };
+addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files); });
+
+function compress(it, target) {
+  return new Promise(async (resolve) => {
+    const fail = (code) => { it.state = 'error'; it.msg.className = 'msg bad'; it.msg.textContent = ERR[code] || ERR.FAILED; resolve(); };
+    try {
+      worker ??= new Worker('worker.js', { type: 'module' });
+      worker.onerror = () => { worker.terminate(); worker = null; fail('ENGINE'); };
+      worker.onmessage = ({ data: d }) => {
+        if (d.type === 'engine') it.msg.textContent = `第一次使用，正在載入壓縮引擎（${d.mb.toFixed(0)} / 15 MB）`;
+        if (d.type === 'step') it.msg.textContent = `壓縮中，嘗試第 ${d.n} 種設定（最多 ${d.of} 種）`;
+        if (d.type === 'error') fail(d.code);
+        if (d.type === 'done') { it.state = 'done'; show(it, d, target); resolve(); }
+      };
+      it.msg.textContent = '準備中';
+      const buffer = await it.f.arrayBuffer();
+      worker.postMessage({ id: it.id, buffer, target }, [buffer]);
+    } catch (e) { console.error(e); fail('FAILED'); }
+  });
+}
+function show(it, d, target) {
+  if (d.already) { it.msg.textContent = `${kb(it.f.size)}，已經在 ${kb(target)} 以內，不用壓縮。`; return; }
+  if (d.noGain) { it.msg.textContent = `${kb(it.f.size)}，已經無法再縮小，請直接用原檔。`; return; }
+  const size = d.bytes.length;
+  it.msg.textContent = `${kb(it.f.size)} → ${kb(size)}，小了 ${Math.round((1 - size / it.f.size) * 100)}%（${d.level}）`;
+  const notes = [...d.warnings];
+  if (!d.reached) notes.unshift(`壓不到 ${kb(target)} 以內，這是能壓到的最小檔。`);
+  for (const n of notes) { const p = document.createElement('div'); p.className = 'warn'; p.textContent = n; it.box.append(p); }
+  const a = document.createElement('a');
+  a.className = 'dl'; a.textContent = '下載';
+  a.href = URL.createObjectURL(new Blob([d.bytes], { type: 'application/pdf' }));
+  a.download = it.f.name.replace(/\.pdf$/i, '') + '_壓縮.pdf';
+  it.li.append(a);
+}
+$('go').onclick = async () => {
+  const n = Number($('target').value);
+  if (!(n >= 20)) { $('top').textContent = '目標大小請填 20 KB 以上。'; return; }
+  $('top').textContent = '';
+  busy = true; refresh();
+  for (const it of items.values()) if (it.state === 'wait') await compress(it, n * 1024);
+  busy = false; refresh();
+};
+</script>
+</body>
+</html>
